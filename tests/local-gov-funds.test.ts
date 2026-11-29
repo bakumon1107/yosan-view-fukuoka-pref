@@ -136,6 +136,12 @@ test('fundFlows: 特別会計の中の基金の出入りを、自治体の規則
   assert.equal(plain.has('減債基金') && plain.get('減債基金')!.deposit.length > 0, false);
 });
 
+test('fundFlows: 積み立ての目の額が読めないときは、読めた事項の額を数える', () => {
+  const f = { basis: 'initial', accounts: [{ id: 'general', name: '一般会計' }],
+    rows: [row('general/expense/2-1-7', 'expense', '宿泊税基金積立金', null, [{ name: '宿泊税基金積立金', amount: v(1_839_000_000) }])] } as unknown as LocalBudgetFile;
+  assert.deepEqual(fundFlows(f).byFund.get('宿泊税基金')?.deposit.map(x => x.amount), [1_839_000_000]);
+});
+
 test('mergeFlows: 当初と補正の回ごとの出入りを足す（補正の減額は負）', () => {
   const sup = { basis: 'supplementary', supplementary: { round: '9月補正（第3号）', kind: '定例' }, accounts: [{ id: 'general', name: '一般会計' }],
     rows: [row('general/revenue/12-2-1', 'revenue', '財政調整基金繰入金', -5_000_000_000)] } as unknown as LocalBudgetFile;
@@ -160,9 +166,10 @@ test('fundEstimate: 最新の年度末 + 積み立て − 取り崩し。数え�
   assert.match(fundEstimate({ name: '県営林造成事業振興基金', deposit: 0, withdraw: 0 }, balances, 2026).reason ?? '', /載っていない/);
   const neg = fundEstimate({ name: '子育て応援基金', deposit: 0, withdraw: 900_000_000 }, balances, 2026);
   assert.ok(neg.latest && neg.estimate === null && /0 円未満/.test(neg.reason ?? ''));
-  // 予算の年度が最新の年度の次でなければ、実績だけ
+  // 予算の年度が最新の年度の次でなければ、実績だけ（読めていないのか年度が違うのかを分けて書く）
   const off = fundEstimate({ name: '減債基金', deposit: 0, withdraw: 0 }, balances, 2027);
-  assert.ok(off.latest && off.estimate === null);
+  assert.ok(off.latest && off.estimate === null && /令和9年度.*次の年度でない/.test(off.reason ?? ''));
+  assert.match(fundEstimate({ name: '減債基金', deposit: 0, withdraw: 0 }, balances, null).reason ?? '', /予算を読み込めていない/);
   assert.match(fundEstimate({ name: '減債基金', deposit: 0, withdraw: 0 }, undefined, 2026).reason ?? '', /取り込んでいない/);
   // 予算の出入りを確かめていない基金（自治体の規則）は、実績だけで試算しない
   const rules = { fundAccounts: {}, aliases: [], noEstimate: { 子育て応援基金: '確かめていない' } };

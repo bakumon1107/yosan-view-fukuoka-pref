@@ -11,6 +11,7 @@ import { useState } from 'react';
 import type { FundYearValue } from '@/types/local-gov';
 import { niceStep, type FundEstimate } from '@/app/lib/local-gov/funds';
 import { formatBudgetFromYen } from '@/client/lib/formatBudget';
+import { formatSignedYen } from '@/client/lib/local-gov-yen';
 import { eraLabel } from './FundsTrendChart';
 
 /** 目盛りの額の末尾の 0 を外す（「1.50億円」→「1.5億円」、「2.00億円」→「2億円」） */
@@ -70,7 +71,7 @@ export function FundHistoryChart({ name, history, estimate, budgetLabel = '予�
       text: `${eraLabel(latest.year)}年度末 ${formatBudgetFromYen(latest.end)}（基金積立状況。出納閉鎖日の額）` });
     const est = estimate?.estimate;
     if (est && est.year === latest.year + 1) {
-      const signed = (v: number) => (v < 0 ? `△${formatBudgetFromYen(-v)}` : formatBudgetFromYen(v));
+      const signed = formatSignedYen;
       bars.push({ year: est.year, end: est.end, kind: 'estimate',
         text: `${eraLabel(est.year)}年度末の試算 ${formatBudgetFromYen(est.end)}（${eraLabel(latest.year)}年度末 ＋ ${budgetLabel}の積み立て ${signed(est.deposit)} − 取り崩し ${signed(est.withdraw)}。このサイトの試算で、県の見込みではありません）` });
     }
@@ -193,7 +194,7 @@ export function FundHistoryChart({ name, history, estimate, budgetLabel = '予�
         {latest && (
           <span className="block">
             {closing !== null
-              ? `枠は出納閉鎖日（5月31日）の額で、枠どうしで比べられます（${eraLabel(history[lastStatement].year)}の右の枠は調書の出納閉鎖日現在高、${eraLabel(latest.year)}は基金積立状況の年度末）`
+              ? `枠は出納閉鎖日（5月31日）の額で、枠どうしで比べられます（${eraLabel(history[lastStatement].year)}の右の枠は調書の出納閉鎖日現在高${closing === 0 ? 'で 0 円のため高さがない' : ''}、${eraLabel(latest.year)}は基金積立状況の年度末）`
               : `${eraLabel(latest.year)}は基金積立状況の年度末（出納閉鎖日の5月31日の額。塗らない枠）`}
             {bars[last].kind === 'estimate' &&
               `、${eraLabel(bars[last].year)}は${eraLabel(latest.year)}年度末に${budgetLabel}の積み立てを足し取り崩しを引いた、このサイトの試算（点線の枠。県の見込みではありません）`}

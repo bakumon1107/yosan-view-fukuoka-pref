@@ -9,9 +9,11 @@ import Link from 'next/link';
 import { Fragment, useState } from 'react';
 import type { FundEstimate, FundRow } from '@/app/lib/local-gov/funds';
 import { formatBudgetFromYen } from '@/client/lib/formatBudget';
+import { formatSignedYen } from '@/client/lib/local-gov-yen';
 import { FundHistoryChart } from './FundHistoryChart';
 
-const yen = (v: number) => (v === 0 ? '—' : formatBudgetFromYen(v));
+// 負の額（補正で減額した積み立て・取り崩しの計など）は △ で出す
+const yen = (v: number) => (v === 0 ? '—' : formatSignedYen(v));
 
 function Spark({ values }: { values: number[] }) {
   if (values.length < 2) return null;
@@ -165,7 +167,7 @@ export function FundsTable({ rows, asOfLabel, budgetLabel, budgetHead = budgetLa
                               ) : (
                                 x.label
                               )}{' '}
-                              {formatBudgetFromYen(x.amount)}
+                              {formatSignedYen(x.amount)}
                               <span className="text-mirai-text-muted">
                                 （{x.basis}・{x.accountName}の{x.row.includes('/expense/') ? '歳出' : '歳入'}の目 {x.row.split('/').pop()}）
                               </span>

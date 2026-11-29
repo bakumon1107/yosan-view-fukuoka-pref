@@ -357,6 +357,8 @@ def test_fund_balances_fails_on_mismatch_missing_and_year():
     assert "≠ 調書の出納閉鎖日現在高" in ex.fund_balances(_fb(("減債基金", 778, 759), ("地域づくり基金", 36, 35)), funds)[1]
     assert "基金積立状況にない" in ex.fund_balances(_fb(("減債基金", 777, 759)), funds)[1]
     assert "前年度末が 0 でない" in ex.fund_balances(_fb(("減債基金", 777, 759), ("地域づくり基金", 36, 35), ("謎基金", 5, 5)), funds)[1]
-    assert "次でない" in ex.fund_balances(_fb(("減債基金", 777, 759), ("地域づくり基金", 36, 35), year=2026), funds)[1]
+    # 年度が合わない（新しい決算の調書を取り込み、次の年度の基金積立状況がまだない）ときは止めずに、書かないと知らせる
+    out, problem, line = ex.fund_balances(_fb(("減債基金", 777, 759), ("地域づくり基金", 36, 35), year=2026), funds)
+    assert out is None and problem is None and "次でない" in line
     assert "funds がない" in ex.fund_balances(_fb(), None)[1]
     assert ex.fund_balances(None, funds) == (None, None, None)

@@ -23,6 +23,7 @@ import type { LocalGovIndex } from '@/types/local-gov';
 import { FundsTable } from '@/client/components/local-gov/FundsTable';
 import { fundEstimate, fundFlows, fundRows, fundRulesFor, mergeFlows } from '@/app/lib/local-gov/funds';
 import { formatBudgetFromYen } from '@/client/lib/formatBudget';
+import { formatSignedYen } from '@/client/lib/local-gov-yen';
 
 export default function LocalFundsPage() {
   return (
@@ -179,18 +180,15 @@ function LocalFundsContent() {
           <p className="text-xs text-mirai-text-muted">
             現在高は{funds.as_of.label}（決算）、積み立て・取り崩しは{budgetLabel}の予定で、時点が違います
             {plan === 'ready'
-              ? `（${budgetLabel}の積み立て 計 ${formatBudgetFromYen(deposit)}・取り崩し 計 ${formatBudgetFromYen(withdraw)}）`
+              ? `（${budgetLabel}の積み立て 計 ${formatSignedYen(deposit)}・取り崩し 計 ${formatSignedYen(withdraw)}）`
               : budget.status === 'loading'
                 ? '（予算を読み込み中）'
                 : `（予算を読み込めませんでした: ${budget.status === 'error' ? budget.message : ''}）`}
             。
-            取り崩しは歳入「〇〇基金繰入金」、積み立ては歳出の「〇〇基金積立金」などを名前で結んだもの（一般会計と特別会計。公債管理特別会計の県債償還金の積立金は減債基金に数えます）。
+            取り崩しは歳入「〇〇基金繰入金」、積み立ては歳出の「〇〇基金積立金」などを名前で結んだもの（一般会計と特別会計{rules.flowNote ? `。${rules.flowNote}` : ''}）。
             基金の名前を押すと、その基金の現在高の推移のグラフと内訳を開きます。
           </p>
-          <p className="text-xs text-mirai-text-muted">
-            財政調整基金への決算剰余金の積み立て（前年度の実質収支の2分の1以上。地方自治法第233条の2）は予算を通らないので、表の積み立てに出ません
-            （R6 の積み立て約 300億円のうち約 59億円がこの分でした）。
-          </p>
+          {rules.outsideBudgetNote && <p className="text-xs text-mirai-text-muted">{rules.outsideBudgetNote}。</p>}
           <FundsTable rows={rows} asOfLabel={funds.as_of.label} budgetLabel={budgetLabel} budgetHead={budgetHead} gov={gov} plan={plan} estimates={estimates}
             latest={budget.status === 'ready' && budget.rounds > 0} />
         </section>
@@ -268,12 +266,22 @@ function LocalFundsContent() {
                 </li>
                 {fiscal.file.fund_balances && (
                   <li>
-                    基金ごとの詳細グラフの{eraLabel(fiscal.file.fund_balances.year)}年度末は基金積立状況（出納閉鎖日の5月31日の額）、
+                    基金ごとの詳細グラフの{eraLabel(fiscal.file.fund_balances.year)}年度末は基金積立状況（
+                    <SourceLinks
+                      ids={[fiscal.file.fund_balances.source]}
+                      index={fiscal.index}
+                      label={() => `${eraLabel(fiscal.file.fund_balances!.year)}・PDF の ${fiscal.file.fund_balances!.page} ページ目`}
+                    />
+                    。出納閉鎖日の5月31日の額）、
                     {eraLabel(fiscal.file.fund_balances.year + 1)}年度末はこのサイトの試算（
                     {eraLabel(fiscal.file.fund_balances.year)}年度末 ＋ {budgetLabel}の積み立て − 取り崩し）です。県の見込みではありません。
                     基金積立状況の前年度末（{eraLabel(fiscal.file.fund_balances.year - 1)}年度末）が、調書の出納閉鎖日現在高（グラフの
                     {eraLabel(fiscal.file.fund_balances.year - 1)}の右の枠）と一致することを確かめています
-                    （財政調整基金・土地開発基金は数え方が違うので、棒を出していません）
+                    {(() => {
+                      // 数え方の違う基金（書き出しで理由を付けたもの）はデータから並べる
+                      const differs = fiscal.file.fund_balances!.items.filter(i => i.differs).map(i => i.name);
+                      return differs.length > 0 ? `（${differs.join('・')}は数え方が違うので、棒を出していません）` : '';
+                    })()}
                   </li>
                 )}
                 <li>

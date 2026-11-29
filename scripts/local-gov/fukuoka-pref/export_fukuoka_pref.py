@@ -709,6 +709,11 @@ def fund_balances(fb, funds) -> tuple[dict | None, str | None, str | None]:
         return None, None, None
     if not funds:
         return None, "基金ごとの残高を調書の基金に結べない（決算のファイルに funds がない）", None
+    # 新しい決算の調書を取り込み、次の年度の基金積立状況がまだ出ていない間は、基金ごとの年度末だけを書かない（止めない。
+    # 画面は調書の年度の次の年度の棒しか出さないので、書いても描かない）
+    if isinstance(fb, dict) and isinstance(funds.get("as_of"), dict) and fb.get("year") != funds["as_of"].get("year", 0) + 1:
+        return None, None, (f"基金ごとの残高: 基金積立状況の年度 {fb.get('year')} が調書の年度 {funds['as_of'].get('year')} の次でない"
+                            "ので書かない（次の年度の基金積立状況を足す）")
     try:
         by_name = {f["name"]: f for f in funds["items"]}
         items, problems, new = [], [], []
@@ -729,8 +734,6 @@ def fund_balances(fb, funds) -> tuple[dict | None, str | None, str | None]:
         for f in funds["items"]:
             if f["name"] not in seen and f["after_closing"] != 0:
                 problems.append(f"{f['name']}: 基金積立状況にない（調書の出納閉鎖日現在高 {f['after_closing']:,} 円）")
-        if fb["year"] != funds["as_of"]["year"] + 1:
-            problems.append(f"基金積立状況の年度 {fb['year']} が調書の年度 {funds['as_of']['year']} の次でない")
     except (KeyError, TypeError) as e:
         return None, f"fund_balances の形が崩れている（{type(e).__name__}: {e}）", None
     if problems:

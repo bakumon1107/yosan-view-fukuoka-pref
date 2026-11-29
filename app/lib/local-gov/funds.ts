@@ -40,6 +40,10 @@ export interface FundRules {
   ignore?: { account: string; name: string }[];
   /** 予算のどこが積み立て・取り崩しか確かめられていない基金 → 理由（次の年度末の試算を出さない） */
   noEstimate?: Record<string, string>;
+  /** 基金の表の説明に足す、この自治体の拾い方の断り（名前の規則で結べないものの説明） */
+  flowNote?: string;
+  /** 予算を通らない積み立て（決算剰余金の編入など）の断り */
+  outsideBudgetNote?: string;
 }
 
 const NO_RULES: FundRules = { fundAccounts: {}, aliases: [] };
@@ -68,6 +72,11 @@ export const FUND_RULES: Record<string, FundRules> = {
     noEstimate: {
       県営住宅敷金積立基金: '敷金の出入り（住宅管理特別会計の県営住宅敷金管理費）と基金の積み立て・取り崩しの関係を確かめていない',
     },
+    flowNote: '公債管理特別会計の県債償還金の積立金は減債基金に数えます',
+    // R6: 財政調整基金の積立額 299.9億円（基金積立状況）のうち 59.2億円が R5 決算の剰余金の編入（決算概要説明書の「財政調整基金繰入額」）
+    outsideBudgetNote:
+      '財政調整基金への決算剰余金の積み立て（前年度の実質収支の2分の1以上。地方自治法第233条の2）は予算を通らないので、表の積み立てに出ません' +
+      '（R6 の積み立て約 300億円のうち約 59億円がこの分でした）',
   },
 };
 
@@ -131,9 +140,11 @@ export function fundFlows(file: LocalBudgetFile, rules: FundRules = NO_RULES): F
     }
     // 目そのものが積み立ての目なら目の額で数える（額が読めた目だけ。事項はその内訳なので重ねない）。
     // 数えないと決めた繰出金（''）も、事項を重ねて数えないよう、ここで止める
+    // 目の額が読めないとき（null）は、事項へ進んで読めた事項の額を数える
     const mf = depositFund(r.account, r.moku.name);
-    if (mf !== null) {
-      if (mf && r.amount.v != null) push(mf, 'deposit', r.moku.name, r.amount.v);
+    if (mf === '') continue;
+    if (mf !== null && r.amount.v != null) {
+      push(mf, 'deposit', r.moku.name, r.amount.v);
       continue;
     }
     // 事項: 数えた事項の内訳（parent が数えた事項）は重ねない。親が基金の名前でない事項（「基金積立金」）なら内訳を数える
@@ -200,7 +211,12 @@ export function fundEstimate(
   const latest = { year: balances.year, end: b.end };
   const unknown = rules.noEstimate?.[row.name];
   if (unknown) return { latest, estimate: null, reason: unknown };
-  if (budgetYear !== balances.year + 1) return { latest, estimate: null, reason: '次の年度の予算を読み込めていない' };
+  if (budgetYear === null) return { latest, estimate: null, reason: '予算を読み込めていない' };
+  if (budgetYear !== balances.year + 1) {
+    // 予算は読めたが、基金積立状況の次の年度の予算でない（新しい年度の予算を足し、基金積立状況がまだ出ていないときなど）
+    const era = (y: number) => (y >= 2019 ? `令和${y === 2019 ? '元' : y - 2018}年度` : `平成${y - 1988}年度`);
+    return { latest, estimate: null, reason: `予算（${era(budgetYear)}）が基金積立状況（${era(balances.year)}末）の次の年度でない` };
+  }
   const end = b.end + row.deposit - row.withdraw;
   if (end < 0) return { latest, estimate: null, reason: '試算が 0 円未満になる（予算から拾えていない出入りがある）' };
   return { latest, estimate: { year: budgetYear, end, deposit: row.deposit, withdraw: row.withdraw }, reason: null };
