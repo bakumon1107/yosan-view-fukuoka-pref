@@ -29,8 +29,10 @@ interface Props {
   asOfLabel: string;
   budgetLabel: string;
   gov: string;
-  /** 当初予算の読み込みの状態。ready のときだけ予定の額を出す（読み込み中・失敗を「予定なし」と見せない） */
+  /** 予算（補正後。補正がなければ当初）の読み込みの状態。ready のときだけ予定の額を出す（読み込み中・失敗を「予定なし」と見せない） */
   plan: 'loading' | 'error' | 'ready';
+  /** 列の見出しの時点（短い名前。省略時は budgetLabel） */
+  budgetHead?: string;
   /** 基金の名前 → 詳細グラフの最新の年度末と次の年度末の試算 */
   estimates?: Map<string, FundEstimate>;
 }
@@ -45,7 +47,7 @@ function AmountHead({ label, when }: { label: string; when: string }) {
   );
 }
 
-export function FundsTable({ rows, asOfLabel, budgetLabel, gov, plan, estimates }: Props) {
+export function FundsTable({ rows, asOfLabel, budgetLabel, budgetHead = budgetLabel, gov, plan, estimates }: Props) {
   const [open, setOpen] = useState<string | null>(null);
   const planCell = (v: number) => (plan === 'ready' ? yen(v) : plan === 'loading' ? '…' : '?');
   // 額の列: 小さい画面でも横にはみ出さないよう、表の幅は画面に合わせ（最小幅を付けない）、基金の名前の列を早めに折り返す。
@@ -72,8 +74,8 @@ export function FundsTable({ rows, asOfLabel, budgetLabel, gov, plan, estimates 
             <th className="overflow-hidden p-0 py-1 text-center align-bottom font-normal">
               <span className="hidden sm:inline">推移</span>
             </th>
-            <AmountHead label="積み立て" when={`${budgetLabel}`} />
-            <AmountHead label="取り崩し" when={`${budgetLabel}`} />
+            <AmountHead label="積み立て" when={budgetHead} />
+            <AmountHead label="取り崩し" when={budgetHead} />
           </tr>
         </thead>
         <tbody>
@@ -146,7 +148,7 @@ export function FundsTable({ rows, asOfLabel, budgetLabel, gov, plan, estimates 
                       )}
                       {plan !== 'ready' ? (
                         <p className="text-mirai-text-muted">
-                          {plan === 'loading' ? '当初予算を読み込み中です' : '当初予算を読み込めなかったので、予定は分かりません'}
+                          {plan === 'loading' ? '予算を読み込み中です' : '予算を読み込めなかったので、予定は分かりません'}
                         </p>
                       ) : r.refs.length > 0 ? (
                         <ul className="list-disc pl-4">

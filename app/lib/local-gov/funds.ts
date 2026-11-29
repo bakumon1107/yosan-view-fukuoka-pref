@@ -36,6 +36,8 @@ export interface FundRules {
   fundAccounts: Record<string, string>;
   /** 名前が基金と違う目・事項 → 基金（会計を限る）。kind: 積み立てか取り崩しか */
   aliases: { account: string; name: string; fund: string; kind: 'deposit' | 'withdraw' }[];
+  /** 名前の規則には当たるが、基金の出入りではない目（会計と名前） */
+  ignore?: { account: string; name: string }[];
 }
 
 const NO_RULES: FundRules = { fundAccounts: {}, aliases: [] };
@@ -45,6 +47,8 @@ const NO_RULES: FundRules = { fundAccounts: {}, aliases: [] };
  * - 財政調整基金特別会計・災害救助基金特別会計: 会計の歳出「積立金」「基金積立金」が基金への積み立て
  * - 公債管理特別会計: 事項「県債元金償還金積立金」「県債利子償還金積立金」が減債基金への積み立て（満期一括償還の分と運用益）
  * - 国民健康保険特別会計: 「財政安定化基金繰入金」「財政安定化基金積立金」は国民健康保険財政安定化基金
+ * - 一般会計の「市町村振興基金特別会計繰入金」は数えない: 特別会計の諸収入（貸付金の利息など）を一般会計へ移すもので、
+ *   基金の額は動かない（R6 決算で特別会計の一般会計繰出金 2,989万円、基金積立状況の R6・R7 の取崩額は 0）
  */
 export const FUND_RULES: Record<string, FundRules> = {
   'fukuoka-pref': {
@@ -55,6 +59,7 @@ export const FUND_RULES: Record<string, FundRules> = {
       { account: 'special:kokumin-kenko-hoken', name: '財政安定化基金積立金', fund: '国民健康保険財政安定化基金', kind: 'deposit' },
       { account: 'special:kokumin-kenko-hoken', name: '財政安定化基金繰入金', fund: '国民健康保険財政安定化基金', kind: 'withdraw' },
     ],
+    ignore: [{ account: 'general', name: '市町村振興基金特別会計繰入金' }],
   },
 };
 
@@ -104,7 +109,9 @@ export function fundFlows(file: LocalBudgetFile, rules: FundRules = NO_RULES): F
     }
     return null;
   };
+  const ignored = (account: string, name: string) => (rules.ignore ?? []).some(x => x.account === account && x.name === name);
   for (const r of file.rows) {
+    if (ignored(r.account, r.moku.name)) continue;
     const push = (fund: string, kind: 'deposit' | 'withdraw', label: string, amount: Yen) =>
       at(fund)[kind].push({ row: r.id, label, amount, basis, account: r.account, accountName: accountNames.get(r.account) ?? r.account });
     if (r.side === 'revenue') {

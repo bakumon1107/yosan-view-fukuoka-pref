@@ -109,6 +109,8 @@ function LocalFundsContent() {
   const { index } = settlement;
   const budgetLabel =
     budget.status === 'ready' ? `${budget.label}${budget.rounds > 0 ? `補正後（当初＋補正${budget.rounds}回）` : '当初予算'}` : '予算';
+  // 表の列の見出しは狭いので短く（回数は表の上の文に出る）
+  const budgetHead = budget.status === 'ready' ? `${budget.label}${budget.rounds > 0 ? '補正後' : '当初予算'}` : '予算';
   // 予算の予定は、予算を読めたときだけ額を出す（読み込み中・失敗を「予定なし（0円）」と見せない）
   const plan = budget.status;
   const latest = funds.totals[funds.totals.length - 1];
@@ -183,7 +185,7 @@ function LocalFundsContent() {
             財政調整基金への決算剰余金の積み立て（前年度の実質収支の2分の1以上。地方自治法第233条の2）は予算を通らないので、表の積み立てに出ません
             （R6 の積み立て約 300億円のうち約 59億円がこの分でした）。
           </p>
-          <FundsTable rows={rows} asOfLabel={funds.as_of.label} budgetLabel={budgetLabel} gov={gov} plan={plan} estimates={estimates} />
+          <FundsTable rows={rows} asOfLabel={funds.as_of.label} budgetLabel={budgetLabel} budgetHead={budgetHead} gov={gov} plan={plan} estimates={estimates} />
         </section>
 
         {fiscal.status === 'ready' && (

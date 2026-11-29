@@ -110,6 +110,8 @@ const special = {
     srow('special:kokumin-kenko-hoken', '2-1-1', 'expense', '財政安定化基金積立金', 171_312_000),
     // 特別会計の「一般会計繰入金」は基金の取り崩しではない
     srow('special:kosai-kanri', '1-1-1', 'revenue', '一般会計繰入金', 260_149_738_000),
+    // 市町村振興基金特別会計の諸収入を一般会計へ移すもの（基金の額は動かない）。福岡県の規則では数えない
+    srow('general', '12-1-3', 'revenue', '市町村振興基金特別会計繰入金', 52_018_000),
   ],
 } as unknown as LocalBudgetFile;
 
@@ -121,6 +123,7 @@ test('fundFlows: 特別会計の中の基金の出入りを、自治体の規則
   assert.deepEqual(byFund.get('国民健康保険財政安定化基金')?.withdraw.map(x => x.amount), [4_695_000_000]);
   assert.deepEqual(byFund.get('国民健康保険財政安定化基金')?.deposit.map(x => x.amount), [171_312_000]);
   assert.equal(byFund.has('財政安定化基金'), false);
+  assert.equal(byFund.has('市町村振興基金'), false);
   const ref = byFund.get('減債基金')!.withdraw[0];
   assert.equal(ref.accountName, '公債管理特別会計');
   assert.equal(ref.basis, '当初');
