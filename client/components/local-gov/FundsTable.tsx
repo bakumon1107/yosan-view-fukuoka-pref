@@ -7,7 +7,7 @@
  */
 import Link from 'next/link';
 import { Fragment, useState } from 'react';
-import type { FundRow } from '@/app/lib/local-gov/funds';
+import type { FundEstimate, FundRow } from '@/app/lib/local-gov/funds';
 import { formatBudgetFromYen } from '@/client/lib/formatBudget';
 import { FundHistoryChart } from './FundHistoryChart';
 
@@ -31,6 +31,8 @@ interface Props {
   gov: string;
   /** 当初予算の読み込みの状態。ready のときだけ予定の額を出す（読み込み中・失敗を「予定なし」と見せない） */
   plan: 'loading' | 'error' | 'ready';
+  /** 基金の名前 → 詳細グラフの最新の年度末と次の年度末の試算 */
+  estimates?: Map<string, FundEstimate>;
 }
 
 /** 額の列の見出し（「現在高」＋2行目に時点）。長い見出しが変なところで折り返さないよう、行を分けて小さく出す */
@@ -43,7 +45,7 @@ function AmountHead({ label, when }: { label: string; when: string }) {
   );
 }
 
-export function FundsTable({ rows, asOfLabel, budgetLabel, gov, plan }: Props) {
+export function FundsTable({ rows, asOfLabel, budgetLabel, gov, plan, estimates }: Props) {
   const [open, setOpen] = useState<string | null>(null);
   const planCell = (v: number) => (plan === 'ready' ? yen(v) : plan === 'loading' ? '…' : '?');
   // 額の列: 小さい画面でも横にはみ出さないよう、表の幅は画面に合わせ（最小幅を付けない）、基金の名前の列を早めに折り返す。
@@ -113,7 +115,7 @@ export function FundsTable({ rows, asOfLabel, budgetLabel, gov, plan }: Props) {
                       {/* その基金の年度末現在高の推移（大きめの棒グラフ） */}
                       {r.fund && !r.fund.no_figures && r.fund.history.length > 1 && r.fund.history.some(h => h.end > 0) && (
                         <div className="rounded-xl bg-card p-2">
-                          <FundHistoryChart name={r.name} history={r.fund.history} />
+                          <FundHistoryChart name={r.name} history={r.fund.history} estimate={estimates?.get(r.name)} budgetLabel={budgetLabel} />
                         </div>
                       )}
                       {r.fund && (
@@ -149,8 +151,9 @@ export function FundsTable({ rows, asOfLabel, budgetLabel, gov, plan }: Props) {
                       ) : r.refs.length > 0 ? (
                         <ul className="list-disc pl-4">
                           {r.refs.map(x => (
-                            <li key={`${x.row}-${x.label}`}>
-                              {x.row.includes('/expense/') ? (
+                            <li key={`${x.basis}-${x.row}-${x.label}`}>
+                              {/* サンキー図で選べるのは一般会計の歳出の目（特別会計の目は全会計の見方でないと箱がない） */}
+                              {x.account === 'general' && x.row.includes('/expense/') ? (
                                 <Link href={`/local/${gov}?sel=${encodeURIComponent(`moku:${x.row}`)}`} className="text-primary-accent underline">
                                   {x.label}
                                 </Link>
@@ -158,7 +161,9 @@ export function FundsTable({ rows, asOfLabel, budgetLabel, gov, plan }: Props) {
                                 x.label
                               )}{' '}
                               {formatBudgetFromYen(x.amount)}
-                              <span className="text-mirai-text-muted">（{x.row.includes('/expense/') ? '歳出' : '歳入'}の目 {x.row.split('/').pop()}）</span>
+                              <span className="text-mirai-text-muted">
+                                （{x.basis}・{x.accountName}の{x.row.includes('/expense/') ? '歳出' : '歳入'}の目 {x.row.split('/').pop()}）
+                              </span>
                             </li>
                           ))}
                         </ul>

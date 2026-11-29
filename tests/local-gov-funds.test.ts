@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fundFlows, fundRows, niceStep } from '../app/lib/local-gov/funds';
-import type { LocalBudgetFile, LocalFunds, MokuRow, Value } from '../types/local-gov';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fundEstimate, fundFlows, fundRows, fundRulesFor, mergeFlows, niceStep } from '../app/lib/local-gov/funds';
+import type { LocalBudgetFile, LocalFiscalFile, LocalFunds, LocalGovIndex, MokuRow, Value } from '../types/local-gov';
 
 test('基金ごとのグラフの目盛りの間隔は 1・2・5 × 10^k で、最大値を 4 本前後で区切る', () => {
   assert.equal(niceStep(749_256_000_000), 200_000_000_000); // 減債基金 7492.56億円 → 2000億円ごと
@@ -80,4 +82,102 @@ test('fundRows: 年度末現在高の多い順。予算にだけある基金は�
   const culture = rows.find(r => r.name === '文化芸術振興基金');
   assert.equal(culture?.fund, null);
   assert.equal(culture?.deposit, 4_841_361_000);
+});
+
+function srow(account: string, id: string, side: 'revenue' | 'expense', moku: string, amount: number | null, items: MokuRow['items'] = undefined): MokuRow {
+  return { ...row(`general/${side}/${id}`, side, moku, amount, items), id: `${account}/${side}/${id}`, account } as MokuRow;
+}
+
+const special = {
+  basis: 'initial',
+  accounts: [{ id: 'general', name: '一般会計' }, { id: 'special:kosai-kanri', name: '公債管理特別会計' },
+    { id: 'special:zaisei-chosei-kikin', name: '財政調整基金特別会計' }, { id: 'special:kokumin-kenko-hoken', name: '国民健康保険特別会計' }],
+  rows: [
+    // R8 当初の形（2026-11-29 に確かめた名前と額）
+    srow('special:kosai-kanri', '2-1-1', 'revenue', '減債基金繰入金', 78_831_025_000),
+    srow('special:kosai-kanri', '2-1-1', 'expense', '元金', 494_587_882_000, [
+      { name: '県債元金償還金', amount: v(369_363_292_000) },
+      { name: '県債元金償還金積立金', amount: v(125_224_590_000) },
+    ]),
+    srow('special:kosai-kanri', '2-1-2', 'expense', '利子', 44_536_401_000, [
+      { name: '県債利子償還金', amount: v(37_907_376_000) },
+      { name: '県債利子償還金積立金', amount: v(6_629_025_000) },
+    ]),
+    srow('special:zaisei-chosei-kikin', '1-1-1', 'expense', '積立金', 451_898_000),
+    // 会計そのものが基金の特別会計への繰出金は、特別会計の積立金と重なるので数えない
+    srow('general', '13-2-1', 'expense', '財政調整基金特別会計繰出金', 100, [{ name: '財政調整基金特別会計繰出金', amount: v(100) }]),
+    srow('special:kokumin-kenko-hoken', '6-1-1', 'revenue', '財政安定化基金繰入金', 4_695_000_000),
+    srow('special:kokumin-kenko-hoken', '2-1-1', 'expense', '財政安定化基金積立金', 171_312_000),
+    // 特別会計の「一般会計繰入金」は基金の取り崩しではない
+    srow('special:kosai-kanri', '1-1-1', 'revenue', '一般会計繰入金', 260_149_738_000),
+  ],
+} as unknown as LocalBudgetFile;
+
+test('fundFlows: 特別会計の中の基金の出入りを、自治体の規則で基金に結ぶ。会計としての基金への繰出金は重ねない', () => {
+  const { byFund } = fundFlows(special, fundRulesFor('fukuoka-pref'));
+  assert.deepEqual(byFund.get('減債基金')?.withdraw.map(x => x.amount), [78_831_025_000]);
+  assert.deepEqual(byFund.get('減債基金')?.deposit.map(x => x.amount), [125_224_590_000, 6_629_025_000]);
+  assert.deepEqual(byFund.get('財政調整基金')?.deposit.map(x => x.amount), [451_898_000]);
+  assert.deepEqual(byFund.get('国民健康保険財政安定化基金')?.withdraw.map(x => x.amount), [4_695_000_000]);
+  assert.deepEqual(byFund.get('国民健康保険財政安定化基金')?.deposit.map(x => x.amount), [171_312_000]);
+  assert.equal(byFund.has('財政安定化基金'), false);
+  const ref = byFund.get('減債基金')!.withdraw[0];
+  assert.equal(ref.accountName, '公債管理特別会計');
+  assert.equal(ref.basis, '当初');
+  // 規則がない自治体では、会計としての基金も名前の規則だけで数える（繰出金は積み立て）
+  const plain = fundFlows(special).byFund;
+  assert.deepEqual(plain.get('財政調整基金')?.deposit.map(x => x.amount), [100]);
+  assert.equal(plain.has('減債基金') && plain.get('減債基金')!.deposit.length > 0, false);
+});
+
+test('mergeFlows: 当初と補正の回ごとの出入りを足す（補正の減額は負）', () => {
+  const sup = { basis: 'supplementary', supplementary: { round: '9月補正（第3号）', kind: '定例' }, accounts: [{ id: 'general', name: '一般会計' }],
+    rows: [row('general/revenue/12-2-1', 'revenue', '財政調整基金繰入金', -5_000_000_000)] } as unknown as LocalBudgetFile;
+  const merged = mergeFlows([fundFlows(budget), fundFlows(sup)]);
+  const w = merged.byFund.get('財政調整基金')!.withdraw;
+  assert.deepEqual(w.map(x => [x.basis, x.amount]), [['当初', 21_899_939_000], ['9月補正（第3号）', -5_000_000_000]]);
+});
+
+test('fundEstimate: 最新の年度末 + 積み立て − 取り崩し。数え方の違う基金・載っていない基金・0 円未満は試算しない', () => {
+  const balances = { year: 2025, source: 'r7-kikin', page: 2, items: [
+    { name: '減債基金', end: 759_872_514_000 },
+    { name: '財政調整基金', end: 71_668_655_000, differs: '一般会計への貸付金を含まない' },
+    { name: '子育て応援基金', end: 834_405_000 },
+  ] };
+  const e = fundEstimate({ name: '減債基金', deposit: 132_113_615_000, withdraw: 87_038_605_000 }, balances, 2026);
+  assert.deepEqual(e.latest, { year: 2025, end: 759_872_514_000 });
+  assert.equal(e.estimate?.end, 759_872_514_000 + 132_113_615_000 - 87_038_605_000);
+  assert.equal(e.reason, null);
+  const f = fundEstimate({ name: '財政調整基金', deposit: 0, withdraw: 1 }, balances, 2026);
+  assert.equal(f.latest, null);
+  assert.match(f.reason ?? '', /貸付金/);
+  assert.match(fundEstimate({ name: '県営林造成事業振興基金', deposit: 0, withdraw: 0 }, balances, 2026).reason ?? '', /載っていない/);
+  const neg = fundEstimate({ name: '子育て応援基金', deposit: 0, withdraw: 900_000_000 }, balances, 2026);
+  assert.ok(neg.latest && neg.estimate === null && /0 円未満/.test(neg.reason ?? ''));
+  // 予算の年度が最新の年度の次でなければ、実績だけ
+  const off = fundEstimate({ name: '減債基金', deposit: 0, withdraw: 0 }, balances, 2027);
+  assert.ok(off.latest && off.estimate === null);
+  assert.match(fundEstimate({ name: '減債基金', deposit: 0, withdraw: 0 }, undefined, 2026).reason ?? '', /取り込んでいない/);
+});
+
+// 公開データ（R8 当初＋補正・R6 の調書・R7 の基金積立状況）で、拾い方と試算が崩れていないか（データがまだなければ飛ばす）
+const PREF = path.join(process.cwd(), 'public', 'data', 'local-gov', 'fukuoka-pref');
+const readJson = <T,>(name: string) => JSON.parse(fs.readFileSync(path.join(PREF, name), 'utf-8')) as T;
+const hasData = fs.existsSync(path.join(PREF, 'index.json'));
+test('公開データ: 補正後の出入りで各基金の試算が 0 円以上になり、減債基金に公債管理特別会計の出入りが入る', { skip: hasData ? false : 'データがない' }, () => {
+  const index = readJson<LocalGovIndex>('index.json');
+  const files = index.datasets.filter(d => d.year === 2026 && d.basis !== 'settlement').map(d => readJson<LocalBudgetFile>(d.file));
+  const flows = mergeFlows(files.map(f => fundFlows(f, fundRulesFor('fukuoka-pref'))));
+  const settlement = readJson<LocalBudgetFile>('settlement-2024.json');
+  const rows = fundRows(settlement.funds!, flows);
+  const debt = rows.find(r => r.name === '減債基金')!;
+  assert.ok(debt.refs.some(x => x.account === 'special:kosai-kanri' && x.label === '県債元金償還金積立金'));
+  assert.ok(debt.withdraw > 78_831_025_000);
+  if (!index.fiscal) return;
+  const fiscal = readJson<LocalFiscalFile>(index.fiscal);
+  if (!fiscal.fund_balances) return;
+  const bad = rows
+    .map(r => [r.name, fundEstimate(r, fiscal.fund_balances, 2026)] as const)
+    .filter(([, e]) => e.latest && !e.estimate);
+  assert.deepEqual(bad.map(([n, e]) => `${n}: ${e.reason}`), []);
 });

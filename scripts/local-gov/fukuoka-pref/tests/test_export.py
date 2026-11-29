@@ -331,3 +331,32 @@ def test_fiscal_problem_accepts_a_complete_output_and_names_each_problem():
     bad["indicators"][0]["values"][0]["source"] = None
     bad["indicators"][1]["values"][0]["source"] = "r9-x"
     assert "sources.json にない" in ex.fiscal_problem(bad, ids)
+
+
+def _funds(*items):
+    return {"as_of": {"year": 2024}, "items": [{"name": n, "after_closing": a} for n, a in items]}
+
+
+def _fb(*items, year=2025):
+    return {"year": year, "source": "r7-kikin", "page": 2, "items": [{"name": n, "start": s, "end": e} for n, s, e in items]}
+
+
+def test_fund_balances_links_names_and_checks_the_previous_year_end():
+    funds = _funds(("減債基金", 777), ("財政調整基金", 907), ("職員退職手当基金", 0), ("県営林造成事業振興基金", 0))
+    fb = _fb(("減債基金", 777, 759), ("財政調整基金", 674, 716), ("退職手当基金", 0, 68), ("ふるさと福岡県応援基金", 0, 1))
+    out, problem, line = ex.fund_balances(fb, funds)
+    assert problem is None
+    # 名前は調書の名前に直す。調書の後に設けた基金（前年度末 0）は入れない。財政調整基金は額の違いの理由を付ける
+    assert [i["name"] for i in out["items"]] == ["減債基金", "財政調整基金", "職員退職手当基金"]
+    assert "貸付金" in out["items"][1]["differs"] and "differs" not in out["items"][0]
+    assert "調書の後に設けた基金 1" in line
+
+
+def test_fund_balances_fails_on_mismatch_missing_and_year():
+    funds = _funds(("減債基金", 777), ("地域づくり基金", 36))
+    assert "≠ 調書の出納閉鎖日現在高" in ex.fund_balances(_fb(("減債基金", 778, 759), ("地域づくり基金", 36, 35)), funds)[1]
+    assert "基金積立状況にない" in ex.fund_balances(_fb(("減債基金", 777, 759)), funds)[1]
+    assert "前年度末が 0 でない" in ex.fund_balances(_fb(("減債基金", 777, 759), ("地域づくり基金", 36, 35), ("謎基金", 5, 5)), funds)[1]
+    assert "次でない" in ex.fund_balances(_fb(("減債基金", 777, 759), ("地域づくり基金", 36, 35), year=2026), funds)[1]
+    assert "funds がない" in ex.fund_balances(_fb(), None)[1]
+    assert ex.fund_balances(None, funds) == (None, None, None)

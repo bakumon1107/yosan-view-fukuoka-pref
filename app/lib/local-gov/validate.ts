@@ -486,6 +486,22 @@ export function validateFiscalFile(file: LocalFiscalFile, index?: LocalGovIndex)
       src(`${where} ${v.year}`, v.source);
     }
   }
+  const fb = file.fund_balances;
+  if (fb !== undefined) {
+    if (!Number.isInteger(fb?.year) || !Array.isArray(fb?.items)) errors.push('fund_balances: year・items がない');
+    else {
+      const names = new Set<string>();
+      for (const it of fb.items) {
+        const where = `fund_balances ${it.name}`;
+        if (typeof it.name !== 'string' || !it.name) errors.push('fund_balances: 名前のない基金');
+        if (names.has(it.name)) errors.push(`${where}: 名前が重複`);
+        names.add(it.name);
+        if (!isYen(it.end)) errors.push(`${where}: end が円の整数でない`);
+        if (it.differs !== undefined && (typeof it.differs !== 'string' || !it.differs)) errors.push(`${where}: differs が文でない`);
+      }
+      src('fund_balances', fb.source);
+    }
+  }
   return errors;
 }
 

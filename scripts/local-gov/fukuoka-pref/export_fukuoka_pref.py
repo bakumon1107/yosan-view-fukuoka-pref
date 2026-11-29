@@ -691,6 +691,56 @@ FISCAL_UNIT_GOOD = {"fiscal_capacity": ("", "high"), "current_balance": ("%", "l
                     "debt_service": ("%", "low"), "future_burden": ("%", "low")}
 
 
+# 基金積立状況の基金の名前 → 財産に関する調書の名前（「福岡県」を除いた名前。違うものだけ。2026-11-29 に R7 で確認）
+KIKIN_NAMES = {"退職手当基金": "職員退職手当基金", "福岡県立美術館美術品取得基金": "県立美術館美術品取得基金"}
+# 基金積立状況の前年度末と、調書の出納閉鎖日現在高が合わない基金（理由を確かめたもの。各基金の詳細グラフに R7・R8 の棒を出さない）
+KIKIN_DIFFERS = {
+    "財政調整基金": "基金積立状況は一般会計への貸付金を含まない（調書の現金の出納閉鎖日現在高と一致）",
+    "土地開発基金": "運用基金。基金積立状況の額は調書の現在高と違う（理由は資料で確かめていない）",
+}
+
+
+def fund_balances(fb, funds) -> tuple[dict | None, str | None, str | None]:
+    """最新の年度の基金積立状況の基金ごとの額（fiscal.json の fund_balances）を、調書（決算のファイルの funds）の基金に結ぶ。
+    返り値: (fiscal-indicators.json の fund_balances, 書き出せない理由, 要約の行)。
+    確かめ: 基金積立状況の前年度末 = 調書の出納閉鎖日現在高（KIKIN_DIFFERS は除く）。調書にない基金は前年度末が 0（その後に設けた）。
+    調書にあって基金積立状況にない基金は、調書の出納閉鎖日現在高が 0（廃止・残高なし）"""
+    if fb is None:
+        return None, None, None
+    if not funds:
+        return None, "基金ごとの残高を調書の基金に結べない（決算のファイルに funds がない）", None
+    try:
+        by_name = {f["name"]: f for f in funds["items"]}
+        items, problems, new = [], [], []
+        seen = set()
+        for i in fb["items"]:
+            name = KIKIN_NAMES.get(i["name"], i["name"])
+            f = by_name.get(name)
+            if f is None:
+                if i["start"] != 0:
+                    problems.append(f"{i['name']}: 調書に同じ名前の基金がなく、前年度末が 0 でない（{i['start']:,} 円）")
+                new.append(name)
+                continue
+            seen.add(name)
+            differs = KIKIN_DIFFERS.get(name)
+            if differs is None and i["start"] != f["after_closing"]:
+                problems.append(f"{name}: 基金積立状況の前年度末 {i['start']:,} ≠ 調書の出納閉鎖日現在高 {f['after_closing']:,}（円）")
+            items.append({"name": name, "end": i["end"], **({"differs": differs} if differs else {})})
+        for f in funds["items"]:
+            if f["name"] not in seen and f["after_closing"] != 0:
+                problems.append(f"{f['name']}: 基金積立状況にない（調書の出納閉鎖日現在高 {f['after_closing']:,} 円）")
+        if fb["year"] != funds["as_of"]["year"] + 1:
+            problems.append(f"基金積立状況の年度 {fb['year']} が調書の年度 {funds['as_of']['year']} の次でない")
+    except (KeyError, TypeError) as e:
+        return None, f"fund_balances の形が崩れている（{type(e).__name__}: {e}）", None
+    if problems:
+        return None, "基金ごとの残高:\n" + "\n".join(problems), None
+    out = {"year": fb["year"], "source": fb["source"], "page": fb["page"], "items": items}
+    line = (f"基金ごとの残高: {fb['year']} 年度末 {len(items)} 基金を調書に結んだ（額の違いを確かめた基金 {len(KIKIN_DIFFERS)}・"
+            f"調書の後に設けた基金 {len(new)}）")
+    return out, None, line
+
+
 def fiscal_problem(fiscal, source_ids: set[str]) -> str | None:
     """fiscal.json（extract_fiscal.py の出力）を書き出せない理由（書き出せるなら None）。
     画面は実績・見込み・目標と4つの指標があることを前提に描く（validate.ts の validateFiscalFile と同じ条件の一部）"""
@@ -958,12 +1008,21 @@ def main():
         hosei_lines += lines
 
     # 三基金の推移と見込み・財政の指標（上で読んで確かめた fiscal.json）。なければ書かない（index にも載せない）
-    fiscal_file, fiscal_line = None, None
+    fiscal_file, fiscal_line, balances_line = None, None, None
+    if fiscal is not None:
+        # 基金ごとの最新の年度末（基金積立状況）を調書の基金に結ぶ。結べなければ財政の指標と同じく止める（回帰は書かずに続ける）
+        balances, problem, balances_line = fund_balances(fiscal.get("fund_balances"), settlement.get("funds"))
+        if problem:
+            if not a.allow_missing_fiscal:
+                sys.exit(f"財政の指標: {problem}\n財政の指標を書かずに書き出すなら --allow-missing-fiscal")
+            print(f"財政の指標: {problem}\n→ fiscal-indicators.json を書かない", file=sys.stderr)
+            fiscal = None
     if fiscal is not None:
         res = fiscal["reserve"]
         fiscal_file = "fiscal-indicators.json"
         with open(os.path.join(a.out, fiscal_file), "w", encoding="utf-8") as f:
-            json.dump({"schema_version": 1, "gov_id": GOV_ID, "reserve": res, "indicators": fiscal["indicators"]},
+            json.dump({"schema_version": 1, "gov_id": GOV_ID, "reserve": res, "indicators": fiscal["indicators"],
+                       **({"fund_balances": balances} if balances else {})},
                       f, ensure_ascii=False, indent=1, allow_nan=False)
             f.write("\n")
         ys = sorted({v["year"] for ind in fiscal["indicators"] for v in ind["values"]})
@@ -986,6 +1045,8 @@ def main():
     }
     if fiscal_line:
         print(fiscal_line, file=sys.stderr)
+    if fiscal_file and balances_line:
+        print(balances_line, file=sys.stderr)
     with open(os.path.join(a.out, "index.json"), "w", encoding="utf-8") as f:
         json.dump(index, f, ensure_ascii=False, indent=1)
         f.write("\n")

@@ -3,12 +3,13 @@
 /**
  * 1つの基金の年度末現在高の推移（表示専用）。基金の表で行を開いたときに出す大きめの棒グラフ。
  * 全体の推移（FundsTrendChart）と同じ見た目にそろえる（目盛り・年度のラベル・OCR の年度の *）。
- * 額は資料の数字そのまま（推計しない）。最初・最後・最大の年度は棒の上に額を出し、ほかの年度は棒を押すと図の上に出す
- * （ツールチップの <title> はスマートフォンで出ないため）。
+ * 調書の年度（塗った棒）のあとに、最新の年度末の実績（基金積立状況。出納閉鎖日。塗らない実線の枠）と
+ * 次の年度末の試算（点線の枠）を足す（設計: docs/local-gov/tasks/20261129_2158_基金のR8試算と予算現額の内訳の設計.md 2章）。
+ * 最初・最後・最大の年度は棒の上に額を出し、ほかの年度は棒を押すと図の上に出す（ツールチップの <title> はスマートフォンで出ないため）。
  */
 import { useState } from 'react';
 import type { FundYearValue } from '@/types/local-gov';
-import { niceStep } from '@/app/lib/local-gov/funds';
+import { niceStep, type FundEstimate } from '@/app/lib/local-gov/funds';
 import { formatBudgetFromYen } from '@/client/lib/formatBudget';
 import { eraLabel } from './FundsTrendChart';
 
@@ -18,9 +19,48 @@ function tickLabel(v: number): string {
   return formatBudgetFromYen(v).replace(/(\.\d*?[1-9])0+(?=\D)/, '$1').replace(/\.0+(?=\D)/, '');
 }
 
-export function FundHistoryChart({ name, history }: { name: string; history: FundYearValue[] }) {
+interface Bar {
+  year: number;
+  end: number;
+  /** statement: 調書（3月31日） / closing: 基金積立状況（出納閉鎖日） / estimate: このサイトの試算 */
+  kind: 'statement' | 'closing' | 'estimate';
+  /** 押したときと <title> の説明 */
+  text: string;
+  ocr?: boolean;
+}
+
+interface Props {
+  name: string;
+  history: FundYearValue[];
+  /** 最新の年度末と次の年度末の試算（なければ調書の年度だけ） */
+  estimate?: FundEstimate;
+  /** 試算に使った予算の名前（「令和8年度補正後（当初＋補正4回）」） */
+  budgetLabel?: string;
+}
+
+export function FundHistoryChart({ name, history, estimate, budgetLabel = '予算' }: Props) {
   const [picked, setPicked] = useState<number | null>(null);
-  const max = Math.max(...history.map(h => h.end), 0);
+  const bars: Bar[] = history.map(h => ({
+    year: h.year,
+    end: h.end,
+    kind: 'statement',
+    text: `${eraLabel(h.year)}年度末 ${formatBudgetFromYen(h.end)}${h.src === 'ocr' ? '（画像の調書を OCR で読んだ年度）' : ''}`,
+    ocr: h.src === 'ocr',
+  }));
+  const lastStatement = history.length - 1;
+  // 調書の最後の年度の次の年度だけを足す（年度が飛ぶ・重なるときは足さない）
+  const latest = estimate?.latest && history.length > 0 && estimate.latest.year === history[lastStatement].year + 1 ? estimate.latest : null;
+  if (latest) {
+    bars.push({ year: latest.year, end: latest.end, kind: 'closing',
+      text: `${eraLabel(latest.year)}年度末 ${formatBudgetFromYen(latest.end)}（基金積立状況。出納閉鎖日の額）` });
+    const est = estimate?.estimate;
+    if (est && est.year === latest.year + 1) {
+      const signed = (v: number) => (v < 0 ? `△${formatBudgetFromYen(-v)}` : formatBudgetFromYen(v));
+      bars.push({ year: est.year, end: est.end, kind: 'estimate',
+        text: `${eraLabel(est.year)}年度末の試算 ${formatBudgetFromYen(est.end)}（${eraLabel(latest.year)}年度末 ＋ ${budgetLabel}の積み立て ${signed(est.deposit)} − 取り崩し ${signed(est.withdraw)}。このサイトの試算で、県の見込みではありません）` });
+    }
+  }
+  const max = Math.max(...bars.map(b => b.end), 0);
   // 額のある年度がなければ描かない（全年度 0 の基金で、棒のない図と「1円」の目盛りが出る）
   if (history.length === 0 || max === 0) return null;
   // 幅 560 の図を、スマートフォンでは縮めずに横へずらして見る（縮めると 15 年分の年度のラベルが読めない大きさになる）。
@@ -32,23 +72,24 @@ export function FundHistoryChart({ name, history }: { name: string; history: Fun
   const top = Math.max(step, Math.ceil(max / step) * step);
   const y = (v: number) => PAD.t + (H - PAD.t - PAD.b) * (1 - v / top);
   // 棒は年度の位置に置く（配列の順に詰めると、取り込んでいない年度が抜けても続けて見える）
-  const first = history[0].year;
-  const slots = history[history.length - 1].year - first + 1;
+  const first = bars[0].year;
+  const slots = bars[bars.length - 1].year - first + 1;
   const bw = (W - PAD.l - PAD.r) / slots;
   const ticks = Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step);
-  // 棒の上に額を出す年度: 最初・最後・最大。最大が最初・最後の隣なら額の文字が重なるので出さない（押せば出る）
-  const last = history.length - 1;
-  const maxIndex = history.findIndex(h => h.end === max);
-  const slotOf = (i: number) => history[i].year - first;
-  const nearEnd = maxIndex !== 0 && maxIndex !== last && (slotOf(maxIndex) - slotOf(0) <= 1 || slotOf(last) - slotOf(maxIndex) <= 1);
+  // 棒の上に額を出す年度: 最初・最後・最大。最大が最初・最後の隣なら額の文字が重なるので出さない（押せば出る）。
+  // 試算を足したときは、最後（試算）の隣の年度の額も出さない（R6・R7 の額の文字が試算の額に重なる）
+  const last = bars.length - 1;
+  const maxIndex = bars.findIndex(b => b.end === max);
+  const slotOf = (i: number) => bars[i].year - first;
+  const near = (i: number, j: number, d = 1) => Math.abs(slotOf(i) - slotOf(j)) <= d;
+  // 最後が試算のときは額の文字が「試算 」の分だけ長いので、2つ隣まで避ける
+  const nearEnd = maxIndex !== 0 && maxIndex !== last && (near(maxIndex, 0) || near(maxIndex, last, bars[last].kind === 'estimate' ? 2 : 1));
   const labeled = new Set([0, last, ...(nearEnd ? [] : [maxIndex])]);
-  const pickedValue = picked !== null ? history[picked] : null;
+  const pickedBar = picked !== null ? bars[picked] : null;
   return (
     <figure className="space-y-1">
       <p className="min-h-4 text-[11px] text-mirai-text" aria-live="polite">
-        {pickedValue
-          ? `${eraLabel(pickedValue.year)}年度末 ${formatBudgetFromYen(pickedValue.end)}${pickedValue.src === 'ocr' ? '（画像の調書を OCR で読んだ年度）' : ''}`
-          : ''}
+        {pickedBar ? pickedBar.text : ''}
       </p>
       <div className="overflow-x-auto">
         <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full min-w-[560px] max-w-[720px]" role="img" aria-label={`${name}の年度末現在高の推移（年度ごとの棒）`}>
@@ -60,38 +101,69 @@ export function FundHistoryChart({ name, history }: { name: string; history: Fun
               </text>
             </g>
           ))}
-          {history.map((h, i) => {
+          {bars.map((b, i) => {
             const x = PAD.l + slotOf(i) * bw + bw * 0.15;
-            const y0 = y(h.end);
+            const y0 = y(b.end);
+            const h = Math.max(0, y(0) - y0);
             const isPicked = picked === i;
             return (
-              <g key={h.year} onClick={() => setPicked(isPicked ? null : i)} className="cursor-pointer">
-                <title>{`${eraLabel(h.year)}年度末 ${formatBudgetFromYen(h.end)}${h.src === 'ocr' ? '（画像の調書を OCR で読んだ年度）' : ''}`}</title>
+              <g key={b.year} onClick={() => setPicked(isPicked ? null : i)} className="cursor-pointer">
+                <title>{b.text}</title>
                 {/* 押しやすいよう、棒の列全体を押せる範囲にする（透明） */}
                 <rect x={PAD.l + slotOf(i) * bw} y={PAD.t} width={bw} height={H - PAD.t - PAD.b} fill="transparent" />
-                <rect x={x} y={y0} width={bw * 0.7} height={Math.max(0, y(0) - y0)} className="fill-primary-accent" opacity={isPicked ? 1 : 0.8} />
-                {labeled.has(i) && h.end > 0 && (
-                  // 端の年度は棒の端にそろえる（真ん中にそろえると、最初は目盛りの文字に重なり、最後は図の右端で切れる）
+                {b.kind === 'statement' ? (
+                  <rect x={x} y={y0} width={bw * 0.7} height={h} className="fill-primary-accent" opacity={isPicked ? 1 : 0.8} />
+                ) : (
+                  // 調書でない年度は塗らない（実績は実線の枠、試算は点線の枠）。枠の線の分だけ内側に描く
+                  <rect
+                    x={x + 1}
+                    y={y0 + 1}
+                    width={Math.max(0, bw * 0.7 - 2)}
+                    height={Math.max(0, h - 1)}
+                    className="fill-mirai-surface stroke-primary-accent"
+                    strokeWidth={isPicked ? 2.5 : 1.5}
+                    strokeDasharray={b.kind === 'estimate' ? '4 3' : undefined}
+                  />
+                )}
+                {labeled.has(i) && b.end > 0 && (
+                  // 端の年度は棒の端にそろえる（真ん中にそろえると、最初は目盛りの文字に重なり、最後は図の右端で切れる）。
+                  // 試算の額は「試算 」の分だけ長く左の2本の上にかかるので、その2本のうち高い方の上に置く（R7 の方が高いと枠に重なる）。
+                  // 額の文字は押せる範囲にしない（左の年度の上にかかった文字を押すと、試算の年度が選ばれてしまう）
                   <text
                     x={i === 0 ? x : i === last ? x + bw * 0.7 : x + bw * 0.35}
-                    y={y0 - 4}
+                    y={(b.kind === 'estimate' ? Math.min(y0, ...bars.slice(Math.max(0, i - 2), i).map(p => y(p.end))) : y0) - 4}
                     textAnchor={i === 0 ? 'start' : i === last ? 'end' : 'middle'}
-                    className="fill-mirai-text text-[11px]"
+                    className="pointer-events-none fill-mirai-text text-[11px]"
                   >
-                    {formatBudgetFromYen(h.end)}
+                    {b.kind === 'estimate' ? '試算 ' : ''}
+                    {formatBudgetFromYen(b.end)}
                   </text>
                 )}
                 <text x={x + bw * 0.35} y={H - PAD.b + 14} textAnchor="middle" className={`text-[11px] ${isPicked ? 'fill-mirai-text font-bold' : 'fill-mirai-text-muted'}`}>
-                  {eraLabel(h.year)}
-                  {h.src === 'ocr' ? '*' : ''}
+                  {eraLabel(b.year)}
+                  {b.ocr ? '*' : ''}
                 </text>
               </g>
             );
           })}
         </svg>
       </div>
-      <figcaption className="text-[11px] text-mirai-text-muted">
-        年度末（3月31日）の現在高。棒を押すとその年度の額を上に出します。* は画像の調書を OCR で読んだ年度
+      <figcaption className="space-y-0.5 text-[11px] text-mirai-text-muted">
+        <span className="block">
+          塗った棒は年度末（3月31日）の現在高（財産に関する調書）。棒を押すとその年度の額を上に出します。* は画像の調書を OCR で読んだ年度
+        </span>
+        {latest && (
+          <span className="block">
+            {eraLabel(latest.year)}は基金積立状況の年度末（出納閉鎖日の5月31日の額。塗らない枠）
+            {bars[last].kind === 'estimate' &&
+              `、${eraLabel(bars[last].year)}は${eraLabel(latest.year)}年度末に${budgetLabel}の積み立てを足し取り崩しを引いた、このサイトの試算（点線の枠。県の見込みではありません）`}
+          </span>
+        )}
+        {estimate?.reason && estimate.reason !== '基金積立状況を取り込んでいない' && (
+          <span className="block">
+            {latest ? '試算を出していません' : '基金積立状況の年度末と試算を出していません'}: {estimate.reason}
+          </span>
+        )}
       </figcaption>
     </figure>
   );

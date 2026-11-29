@@ -103,6 +103,73 @@ def parse_kikin(text: str) -> dict:
     return {"year": year, "page": page, "rows": rows}
 
 
+ROW = re.compile(r"^(\S[^\d,]*?)\s+(-?[\d,]+(?:\s+-?[\d,]+)+)\s*$")
+
+
+def parse_kikin_all(text: str) -> tuple[dict, list[str]]:
+    """基金積立状況の表の、すべての基金の行（内訳の行は除く）の前年度末と年度末。各基金の詳細グラフの R7 の棒に使う
+    （設計: docs/local-gov/tasks/20261129_2158_基金のR8試算と予算現額の内訳の設計.md 2.1）。
+    返り値: ({"year", "page", "items": [{"name", "start", "end"}]}（額は千円）, 確かめの失敗)。
+    - 表は最初の「財政調整基金」の数の行から、最初の「合計」の行まで。基金の行は左端から始まり、内訳の行（通常分など）は字下げ
+    - 長い名前は2行に折り返す（R7 の「緊急経済対策資金等信用保証料補填臨／時基金」）。数のない左端の行は次の行の名前の頭
+    - 確かめ: 年度末の計・前年度末の計 = 合計の行。数が9つそろう行は 前年度末 + 積立額 − 取崩額 = 年度末"""
+    m = re.search(r"((?:令和|平成)[０-９\d元]+年度)基金の状況", text)
+    if not m:
+        raise ValueError("見出し「〇〇年度基金の状況」がない")
+    year = era_year(m.group(1))
+    items: list[dict] = []
+    fails: list[str] = []
+    page = None
+    started = False
+    pending = ""
+    total = None
+    for pno, ptext in enumerate(text.split("\f"), start=1):
+        for line in ptext.splitlines():
+            s = line.rstrip()
+            if not s.strip():
+                continue
+            if started and re.match(r"^\s*合\s*計", s):
+                total = _numbers(s)
+                break
+            row = ROW.match(s)
+            if not started:
+                if row and re.sub(r"\s+", "", row.group(1)) == "財政調整基金" and len(_numbers(row.group(2))) >= 4:
+                    started, page = True, pno
+                else:
+                    continue
+            if s[0].isspace():
+                # 内訳の行（字下げ）。折り返しの名前の続きにはならない
+                pending = ""
+                continue
+            if not row:
+                # 数のない左端の行: 折り返した名前の頭
+                pending += s.strip()
+                continue
+            nums = _numbers(row.group(2))
+            name = pending + re.sub(r"\s+", "", row.group(1))
+            pending = ""
+            if len(nums) < 2:
+                fails.append(f"{short_era(year)} {name}: 数が読めない")
+                continue
+            if len(nums) == 9 and nums[0] + nums[1] - nums[7] != nums[8]:
+                fails.append(f"{short_era(year)} {name}: 前年度末 + 積立 − 取崩 ≠ 年度末（{nums}）")
+            items.append({"name": name, "start": nums[0], "end": nums[-1]})
+        if total is not None:
+            break
+    if not started:
+        raise ValueError(f"{short_era(year)}: 積立状況の表（財政調整基金の行）がない")
+    if total is None or len(total) < 2:
+        fails.append(f"{short_era(year)}: 合計の行がない")
+    else:
+        for label, got, want in (("前年度末", sum(i["start"] for i in items), total[0]), ("年度末", sum(i["end"] for i in items), total[-1])):
+            if got != want:
+                fails.append(f"{short_era(year)}: 基金の行の{label}の計 {got:,} ≠ 合計の行 {want:,}（千円）")
+    names = [i["name"] for i in items]
+    if len(set(names)) != len(names):
+        fails.append(f"{short_era(year)}: 同じ名前の基金の行が2つある")
+    return {"year": year, "page": page, "items": items}, fails
+
+
 def reserve_parts(parsed: dict) -> tuple[list[tuple[int, int]], list[str]]:
     """三基金（財源調整分）の3つの（前年度末, 年度末）と、確かめの失敗。
     内訳の段: 財政調整基金 = 通常分 + 交付税精算分等（R4〜）。
@@ -390,6 +457,14 @@ def main():
     hist, fails, kn = reserve_history(kikin)
     if not hist:
         fails.append("基金積立状況（--kikin）がない")
+    # 最新の年度の基金積立状況から、すべての基金の年度末（各基金の詳細グラフの棒）
+    balances = None
+    if kikin:
+        lt_label, lt_text, lt_src = max(kikin, key=lambda k: era_year(k[0]))
+        fb, f0 = parse_kikin_all(lt_text)
+        fails += f0
+        balances = {"year": fb["year"], "source": lt_src, "page": fb["page"],
+                    "items": [{"name": i["name"], "start": i["start"] * 1000, "end": i["end"] * 1000} for i in fb["items"]]}
     if not a.shihyo:
         fails.append("主要財政指標一覧（--shihyo）がない")
     if not a.jokyo:
@@ -423,6 +498,8 @@ def main():
                        "source": a.gaiyou_source, "page": gpage},
         },
         "indicators": series,
+        # 最新の年度の基金ごとの前年度末・年度末（出納閉鎖日。名前は基金積立状況のまま。調書の名前との対応は書き出しで確かめる）
+        "fund_balances": balances,
         # 確かめの失敗（失敗しても JSON は書くので、書き出しはこれを見て止まる。extract_funds と同じ）
         "fails": fails,
     }
@@ -431,6 +508,9 @@ def main():
     if hist:
         print(f"三基金（財源調整分） {len(hist)} 年分（{short_era(hist[0]['year'])}〜{short_era(last)}）・"
               f"{short_era(last)} 末 {hist[-1]['total']:,} 円・前年度末とのつながり {kn['links']}/{len(hist) - 1}", file=sys.stderr)
+    if balances:
+        print(f"基金ごとの残高 {short_era(balances['year'])} {len(balances['items'])} 基金・年度末の計 "
+              f"{sum(i['end'] for i in balances['items']):,} 円", file=sys.stderr)
     print(f"見込み {short_era(g['year'])} 末 {g['outlook']:,} 円・目標 {g['min']:,}〜{g['max']:,} 円", file=sys.stderr)
     ys = sn["years"]
     if ys:
