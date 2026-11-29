@@ -120,9 +120,12 @@ export function FundHistoryChart({ name, history, estimate, budgetLabel = '予�
       .map(({ p, j }) => (j === lastStatement && closing !== null ? Math.min(y(p.end), y(closing)) : y(p.end)));
     return { text, anchor, ax, left, right: left + w, y: Math.min(y(b.end), ...tops) - 4 };
   };
-  // 最大の年度の額は、最初・最後の年度の額に重なるなら出さない（押せば出る）
-  const ends = [label(0), label(last)];
-  const maxLabel = maxIndex !== 0 && maxIndex !== last ? label(maxIndex) : null;
+  // 最大の年度の額は、最初・最後の年度の額に重なるなら出さない（押せば出る）。0 円の端は額を描かないので数えない。
+  // 出納閉鎖日の枠を並べた最後の調書の年度は、額を出さない（3月31日の額が隣の枠の上に乗り、枠の額に読める。
+  // 公立学校情報機器整備基金: 3月31日 52.40億・出納閉鎖日 144.23億）。押せば両方の額が出る
+  const ends = [0, last].filter(i => bars[i].end > 0).map(label);
+  const maxOk = maxIndex !== 0 && maxIndex !== last && !(closing !== null && maxIndex === lastStatement);
+  const maxLabel = maxOk ? label(maxIndex) : null;
   const overlaps = (a: ReturnType<typeof label>, b: ReturnType<typeof label>) =>
     a.left < b.right + 4 && b.left < a.right + 4 && Math.abs(a.y - b.y) < 14;
   const labeled = new Set([0, last, ...(maxLabel && !ends.some(e => overlaps(e, maxLabel)) ? [maxIndex] : [])]);

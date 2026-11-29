@@ -275,9 +275,11 @@ function LocalFundsContent() {
                       index={fiscal.index}
                       label={() => `${eraLabel(fiscal.file.fund_balances!.year)}・PDF の ${fiscal.file.fund_balances!.page} ページ目`}
                     />
-                    。出納閉鎖日の5月31日の額）、
-                    {eraLabel(fiscal.file.fund_balances.year + 1)}年度末はこのサイトの試算（
-                    {eraLabel(fiscal.file.fund_balances.year)}年度末 ＋ {budgetLabel}の積み立て − 取り崩し）です。県の見込みではありません。
+                    。出納閉鎖日の5月31日の額）
+                    {/* 試算は、次の年度の予算を読めたときだけ描く（描かないときに試算の説明を出さない） */}
+                    {budget.status === 'ready' && budget.year === fiscal.file.fund_balances.year + 1
+                      ? `、${eraLabel(budget.year)}年度末はこのサイトの試算（${eraLabel(fiscal.file.fund_balances.year)}年度末 ＋ ${budgetLabel}の積み立て − 取り崩し）です。県の見込みではありません。`
+                      : '。'}
                     基金積立状況の前年度末（{eraLabel(fiscal.file.fund_balances.year - 1)}年度末）が、調書の出納閉鎖日現在高（グラフの
                     {eraLabel(fiscal.file.fund_balances.year - 1)}の右の枠）と一致することを確かめています
                     {(() => {

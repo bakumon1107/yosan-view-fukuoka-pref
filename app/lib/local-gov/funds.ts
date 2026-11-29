@@ -208,7 +208,8 @@ export function fundEstimate(
   const none = (reason: string): FundEstimate => ({ latest: null, estimate: null, reason });
   if (!balances) return none('基金積立状況を取り込んでいない');
   const b = balances.items.find(i => i.name === row.name);
-  if (!b) return none('基金積立状況に載っていない');
+  // 調書にない基金（調書の後に設けた基金）は書き出しで結んでいないので、ここにも来る
+  if (!b) return none('基金積立状況の基金に結んでいない（載っていない、または調書の後に設けた基金）');
   if (b.differs) return none(b.differs);
   const latest = { year: balances.year, end: b.end };
   const unknown = rules.noEstimate?.[row.name];
