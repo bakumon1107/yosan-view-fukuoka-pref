@@ -31,6 +31,8 @@ interface Props {
   gov: string;
   /** 予算（補正後。補正がなければ当初）の読み込みの状態。ready のときだけ予定の額を出す（読み込み中・失敗を「予定なし」と見せない） */
   plan: 'loading' | 'error' | 'ready';
+  /** 額が補正後のとき true（目へのリンクを補正後の見方で開く。当初の見方では額が違い、補正で設けた目は箱がない） */
+  latest?: boolean;
   /** 列の見出しの時点（短い名前。省略時は budgetLabel） */
   budgetHead?: string;
   /** 基金の名前 → 詳細グラフの最新の年度末と次の年度末の試算 */
@@ -47,7 +49,7 @@ function AmountHead({ label, when }: { label: string; when: string }) {
   );
 }
 
-export function FundsTable({ rows, asOfLabel, budgetLabel, budgetHead = budgetLabel, gov, plan, estimates }: Props) {
+export function FundsTable({ rows, asOfLabel, budgetLabel, budgetHead = budgetLabel, gov, plan, estimates, latest = false }: Props) {
   const [open, setOpen] = useState<string | null>(null);
   const planCell = (v: number) => (plan === 'ready' ? yen(v) : plan === 'loading' ? '…' : '?');
   // 額の列: 小さい画面でも横にはみ出さないよう、表の幅は画面に合わせ（最小幅を付けない）、基金の名前の列を早めに折り返す。
@@ -117,7 +119,8 @@ export function FundsTable({ rows, asOfLabel, budgetLabel, budgetHead = budgetLa
                       {/* その基金の年度末現在高の推移（大きめの棒グラフ） */}
                       {r.fund && !r.fund.no_figures && r.fund.history.length > 1 && r.fund.history.some(h => h.end > 0) && (
                         <div className="rounded-xl bg-card p-2">
-                          <FundHistoryChart name={r.name} history={r.fund.history} estimate={estimates?.get(r.name)} budgetLabel={budgetLabel} />
+                          <FundHistoryChart name={r.name} history={r.fund.history} estimate={estimates?.get(r.name)} budgetLabel={budgetLabel}
+                            closingEnd={r.fund.after_closing} />
                         </div>
                       )}
                       {r.fund && (
@@ -156,7 +159,7 @@ export function FundsTable({ rows, asOfLabel, budgetLabel, budgetHead = budgetLa
                             <li key={`${x.basis}-${x.row}-${x.label}`}>
                               {/* サンキー図で選べるのは一般会計の歳出の目（特別会計の目は全会計の見方でないと箱がない） */}
                               {x.account === 'general' && x.row.includes('/expense/') ? (
-                                <Link href={`/local/${gov}?sel=${encodeURIComponent(`moku:${x.row}`)}`} className="text-primary-accent underline">
+                                <Link href={`/local/${gov}?${latest ? 'basis=latest&' : ''}sel=${encodeURIComponent(`moku:${x.row}`)}`} className="text-primary-accent underline">
                                   {x.label}
                                 </Link>
                               ) : (

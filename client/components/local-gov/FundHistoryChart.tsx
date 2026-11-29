@@ -36,9 +36,15 @@ interface Props {
   estimate?: FundEstimate;
   /** 試算に使った予算の名前（「令和8年度補正後（当初＋補正4回）」） */
   budgetLabel?: string;
+  /**
+   * 調書の最後の年度の出納閉鎖日（5月31日）現在高。R7 の棒（基金積立状況。出納閉鎖日）と同じ時点で比べられるよう、
+   * R7 の棒を出すときだけ、最後の年度の列に枠で並べる（3月31日の塗った棒と並べないと、R6 → R7 の増減の向きが逆に見える
+   * 基金がある。減債基金: 3月31日 7,493億 → R7 7,599億は増えて見えるが、出納閉鎖日どうしでは 7,775億 → 7,599億で減った）
+   */
+  closingEnd?: number;
 }
 
-export function FundHistoryChart({ name, history, estimate, budgetLabel = '予算' }: Props) {
+export function FundHistoryChart({ name, history, estimate, budgetLabel = '予算', closingEnd }: Props) {
   const [picked, setPicked] = useState<number | null>(null);
   const bars: Bar[] = history.map(h => ({
     year: h.year,
@@ -50,6 +56,15 @@ export function FundHistoryChart({ name, history, estimate, budgetLabel = '予�
   const lastStatement = history.length - 1;
   // 調書の最後の年度の次の年度だけを足す（年度が飛ぶ・重なるときは足さない）
   const latest = estimate?.latest && history.length > 0 && estimate.latest.year === history[lastStatement].year + 1 ? estimate.latest : null;
+  // 最後の調書の年度の出納閉鎖日の額（R7 の棒を出すときだけ並べる）
+  const closing = latest && closingEnd !== undefined ? closingEnd : null;
+  if (closing !== null) {
+    const h = history[lastStatement];
+    bars[lastStatement] = {
+      ...bars[lastStatement],
+      text: `${eraLabel(h.year)}年度末 ${formatBudgetFromYen(h.end)}（3月31日）・出納閉鎖日（5月31日） ${formatBudgetFromYen(closing)}`,
+    };
+  }
   if (latest) {
     bars.push({ year: latest.year, end: latest.end, kind: 'closing',
       text: `${eraLabel(latest.year)}年度末 ${formatBudgetFromYen(latest.end)}（基金積立状況。出納閉鎖日の額）` });
@@ -60,7 +75,7 @@ export function FundHistoryChart({ name, history, estimate, budgetLabel = '予�
         text: `${eraLabel(est.year)}年度末の試算 ${formatBudgetFromYen(est.end)}（${eraLabel(latest.year)}年度末 ＋ ${budgetLabel}の積み立て ${signed(est.deposit)} − 取り崩し ${signed(est.withdraw)}。このサイトの試算で、県の見込みではありません）` });
     }
   }
-  const max = Math.max(...bars.map(b => b.end), 0);
+  const max = Math.max(...bars.map(b => b.end), closing ?? 0, 0);
   // 額のある年度がなければ描かない（全年度 0 の基金で、棒のない図と「1円」の目盛りが出る）
   if (history.length === 0 || max === 0) return null;
   // 幅 560 の図を、スマートフォンでは縮めずに横へずらして見る（縮めると 15 年分の年度のラベルが読めない大きさになる）。
@@ -111,7 +126,20 @@ export function FundHistoryChart({ name, history, estimate, budgetLabel = '予�
                 <title>{b.text}</title>
                 {/* 押しやすいよう、棒の列全体を押せる範囲にする（透明） */}
                 <rect x={PAD.l + slotOf(i) * bw} y={PAD.t} width={bw} height={H - PAD.t - PAD.b} fill="transparent" />
-                {b.kind === 'statement' ? (
+                {b.kind === 'statement' && closing !== null && i === lastStatement ? (
+                  // 最後の調書の年度: 左半分に 3月31日（塗る）、右半分に出納閉鎖日（枠。R7 の棒と同じ見た目・同じ時点）
+                  <>
+                    <rect x={x} y={y0} width={bw * 0.35} height={h} className="fill-primary-accent" opacity={isPicked ? 1 : 0.8} />
+                    <rect
+                      x={x + bw * 0.35 + 0.75}
+                      y={y(closing) + 1}
+                      width={Math.max(0, bw * 0.35 - 1.5)}
+                      height={Math.max(0, y(0) - y(closing) - 1)}
+                      className="fill-mirai-surface stroke-primary-accent"
+                      strokeWidth={isPicked ? 2.5 : 1.5}
+                    />
+                  </>
+                ) : b.kind === 'statement' ? (
                   <rect x={x} y={y0} width={bw * 0.7} height={h} className="fill-primary-accent" opacity={isPicked ? 1 : 0.8} />
                 ) : (
                   // 調書でない年度は塗らない（実績は実線の枠、試算は点線の枠）。枠の線の分だけ内側に描く
@@ -131,7 +159,13 @@ export function FundHistoryChart({ name, history, estimate, budgetLabel = '予�
                   // 額の文字は押せる範囲にしない（左の年度の上にかかった文字を押すと、試算の年度が選ばれてしまう）
                   <text
                     x={i === 0 ? x : i === last ? x + bw * 0.7 : x + bw * 0.35}
-                    y={(b.kind === 'estimate' ? Math.min(y0, ...bars.slice(Math.max(0, i - 2), i).map(p => y(p.end))) : y0) - 4}
+                    y={
+                      (b.kind === 'estimate'
+                        ? Math.min(y0, ...bars.slice(Math.max(0, i - 2), i).map(p => y(p.end)), closing !== null ? y(closing) : Infinity)
+                        : i === lastStatement && closing !== null
+                          ? Math.min(y0, y(closing))
+                          : y0) - 4
+                    }
                     textAnchor={i === 0 ? 'start' : i === last ? 'end' : 'middle'}
                     className="pointer-events-none fill-mirai-text text-[11px]"
                   >
@@ -154,7 +188,9 @@ export function FundHistoryChart({ name, history, estimate, budgetLabel = '予�
         </span>
         {latest && (
           <span className="block">
-            {eraLabel(latest.year)}は基金積立状況の年度末（出納閉鎖日の5月31日の額。塗らない枠）
+            {closing !== null
+              ? `枠は出納閉鎖日（5月31日）の額で、枠どうしで比べられます（${eraLabel(history[lastStatement].year)}の右の枠は調書の出納閉鎖日現在高、${eraLabel(latest.year)}は基金積立状況の年度末）`
+              : `${eraLabel(latest.year)}は基金積立状況の年度末（出納閉鎖日の5月31日の額。塗らない枠）`}
             {bars[last].kind === 'estimate' &&
               `、${eraLabel(bars[last].year)}は${eraLabel(latest.year)}年度末に${budgetLabel}の積み立てを足し取り崩しを引いた、このサイトの試算（点線の枠。県の見込みではありません）`}
           </span>

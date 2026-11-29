@@ -112,6 +112,8 @@ const special = {
     srow('special:kosai-kanri', '1-1-1', 'revenue', '一般会計繰入金', 260_149_738_000),
     // 市町村振興基金特別会計の諸収入を一般会計へ移すもの（基金の額は動かない）。福岡県の規則では数えない
     srow('general', '12-1-3', 'revenue', '市町村振興基金特別会計繰入金', 52_018_000),
+    // 公共用地先行取得事業特別会計の「積立金」は土地開発基金への積み立て
+    srow('special:kokyo-yochi-senko-shutoku', '2-1-1', 'expense', '積立金', 5_415_000),
   ],
 } as unknown as LocalBudgetFile;
 
@@ -124,6 +126,7 @@ test('fundFlows: 特別会計の中の基金の出入りを、自治体の規則
   assert.deepEqual(byFund.get('国民健康保険財政安定化基金')?.deposit.map(x => x.amount), [171_312_000]);
   assert.equal(byFund.has('財政安定化基金'), false);
   assert.equal(byFund.has('市町村振興基金'), false);
+  assert.deepEqual(byFund.get('土地開発基金')?.deposit.map(x => x.amount), [5_415_000]);
   const ref = byFund.get('減債基金')!.withdraw[0];
   assert.equal(ref.accountName, '公債管理特別会計');
   assert.equal(ref.basis, '当初');
@@ -161,6 +164,10 @@ test('fundEstimate: 最新の年度末 + 積み立て − 取り崩し。数え�
   const off = fundEstimate({ name: '減債基金', deposit: 0, withdraw: 0 }, balances, 2027);
   assert.ok(off.latest && off.estimate === null);
   assert.match(fundEstimate({ name: '減債基金', deposit: 0, withdraw: 0 }, undefined, 2026).reason ?? '', /取り込んでいない/);
+  // 予算の出入りを確かめていない基金（自治体の規則）は、実績だけで試算しない
+  const rules = { fundAccounts: {}, aliases: [], noEstimate: { 子育て応援基金: '確かめていない' } };
+  const un = fundEstimate({ name: '子育て応援基金', deposit: 0, withdraw: 0 }, balances, 2026, rules);
+  assert.ok(un.latest && un.estimate === null && un.reason === '確かめていない');
 });
 
 // 公開データ（R8 当初＋補正・R6 の調書・R7 の基金積立状況）で、拾い方と試算が崩れていないか（データがまだなければ飛ばす）
@@ -180,7 +187,8 @@ test('公開データ: 補正後の出入りで各基金の試算が 0 円以上
   const fiscal = readJson<LocalFiscalFile>(index.fiscal);
   if (!fiscal.fund_balances) return;
   const bad = rows
-    .map(r => [r.name, fundEstimate(r, fiscal.fund_balances, 2026)] as const)
-    .filter(([, e]) => e.latest && !e.estimate);
+    .map(r => [r.name, fundEstimate(r, fiscal.fund_balances, 2026, fundRulesFor('fukuoka-pref'))] as const)
+    // 規則で試算しないと決めた基金（理由を書いたもの）は除く
+    .filter(([n, e]) => e.latest && !e.estimate && !fundRulesFor('fukuoka-pref').noEstimate?.[n]);
   assert.deepEqual(bad.map(([n, e]) => `${n}: ${e.reason}`), []);
 });

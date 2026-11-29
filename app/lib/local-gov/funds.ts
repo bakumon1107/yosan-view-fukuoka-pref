@@ -38,6 +38,8 @@ export interface FundRules {
   aliases: { account: string; name: string; fund: string; kind: 'deposit' | 'withdraw' }[];
   /** 名前の規則には当たるが、基金の出入りではない目（会計と名前） */
   ignore?: { account: string; name: string }[];
+  /** 予算のどこが積み立て・取り崩しか確かめられていない基金 → 理由（次の年度末の試算を出さない） */
+  noEstimate?: Record<string, string>;
 }
 
 const NO_RULES: FundRules = { fundAccounts: {}, aliases: [] };
@@ -49,6 +51,8 @@ const NO_RULES: FundRules = { fundAccounts: {}, aliases: [] };
  * - 国民健康保険特別会計: 「財政安定化基金繰入金」「財政安定化基金積立金」は国民健康保険財政安定化基金
  * - 一般会計の「市町村振興基金特別会計繰入金」は数えない: 特別会計の諸収入（貸付金の利息など）を一般会計へ移すもので、
  *   基金の額は動かない（R6 決算で特別会計の一般会計繰出金 2,989万円、基金積立状況の R6・R7 の取崩額は 0）
+ * - 公共用地先行取得事業特別会計の歳出「積立金」は土地開発基金への積み立て（R6 決算概要説明書の説明「土地開発基金積立金」）
+ * - 県営住宅敷金積立基金: 住宅管理特別会計の「県営住宅敷金管理費」と基金の出入りの関係を確かめていないので試算しない
  */
 export const FUND_RULES: Record<string, FundRules> = {
   'fukuoka-pref': {
@@ -58,8 +62,12 @@ export const FUND_RULES: Record<string, FundRules> = {
       { account: 'special:kosai-kanri', name: '県債利子償還金積立金', fund: '減債基金', kind: 'deposit' },
       { account: 'special:kokumin-kenko-hoken', name: '財政安定化基金積立金', fund: '国民健康保険財政安定化基金', kind: 'deposit' },
       { account: 'special:kokumin-kenko-hoken', name: '財政安定化基金繰入金', fund: '国民健康保険財政安定化基金', kind: 'withdraw' },
+      { account: 'special:kokyo-yochi-senko-shutoku', name: '積立金', fund: '土地開発基金', kind: 'deposit' },
     ],
     ignore: [{ account: 'general', name: '市町村振興基金特別会計繰入金' }],
+    noEstimate: {
+      県営住宅敷金積立基金: '敷金の出入り（住宅管理特別会計の県営住宅敷金管理費）と基金の積み立て・取り崩しの関係を確かめていない',
+    },
   },
 };
 
@@ -131,13 +139,14 @@ export function fundFlows(file: LocalBudgetFile, rules: FundRules = NO_RULES): F
     // 事項: 数えた事項の内訳（parent が数えた事項）は重ねない。親が基金の名前でない事項（「基金積立金」）なら内訳を数える
     const items = r.items ?? [];
     const match = (i: number) => depositFund(r.account, items[i].name);
-    // 祖先（親・親の親…）に基金の積立金として数える事項があれば、その下（内訳）なので重ねない。並び順によらず親をたどる
+    // 祖先（親・親の親…）に基金の積立金として数える事項があれば、その下（内訳）なので重ねない。並び順によらず親をたどる。
+    // 数えないと決めた繰出金（''）の下も重ねない（特別会計の積立金と同じお金の内訳）
     const underCounted = (i: number) => {
       // 親子が輪になっている（データの誤り）ときは、自分に戻ったところで止める
       const seen = new Set<number>([i]);
       for (let p = items[i].parent; p !== undefined && !seen.has(p); p = items[p]?.parent) {
         seen.add(p);
-        if (items[p] && match(p) && items[p].amount.v != null) return true;
+        if (items[p] && match(p) !== null && items[p].amount.v != null) return true;
       }
       return false;
     };
@@ -174,12 +183,14 @@ export interface FundEstimate {
 
 /**
  * 基金ごとの最新の年度末と次の年度末の試算（設計 2章）。budgetYear は積み立て・取り崩しを数えた予算の年度。
- * 試算できない: 基金積立状況にない・数え方が違う（differs）・予算の年度が次の年度でない・試算が 0 円未満（拾えていない出入りがある）
+ * 試算できない: 基金積立状況にない・数え方が違う（differs）・予算の出入りを確かめていない（rules.noEstimate）・
+ * 予算の年度が次の年度でない・試算が 0 円未満（拾えていない出入りがある）
  */
 export function fundEstimate(
   row: Pick<FundRow, 'name' | 'deposit' | 'withdraw'>,
   balances: LocalFiscalFile['fund_balances'] | undefined,
   budgetYear: number | null,
+  rules: FundRules = NO_RULES,
 ): FundEstimate {
   const none = (reason: string): FundEstimate => ({ latest: null, estimate: null, reason });
   if (!balances) return none('基金積立状況を取り込んでいない');
@@ -187,6 +198,8 @@ export function fundEstimate(
   if (!b) return none('基金積立状況に載っていない');
   if (b.differs) return none(b.differs);
   const latest = { year: balances.year, end: b.end };
+  const unknown = rules.noEstimate?.[row.name];
+  if (unknown) return { latest, estimate: null, reason: unknown };
   if (budgetYear !== balances.year + 1) return { latest, estimate: null, reason: '次の年度の予算を読み込めていない' };
   const end = b.end + row.deposit - row.withdraw;
   if (end < 0) return { latest, estimate: null, reason: '試算が 0 円未満になる（予算から拾えていない出入りがある）' };

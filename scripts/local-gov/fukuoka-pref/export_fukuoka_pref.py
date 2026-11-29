@@ -1010,13 +1010,14 @@ def main():
     # 三基金の推移と見込み・財政の指標（上で読んで確かめた fiscal.json）。なければ書かない（index にも載せない）
     fiscal_file, fiscal_line, balances_line = None, None, None
     if fiscal is not None:
-        # 基金ごとの最新の年度末（基金積立状況）を調書の基金に結ぶ。結べなければ財政の指標と同じく止める（回帰は書かずに続ける）
+        # 基金ごとの最新の年度末（基金積立状況）を調書の基金に結ぶ。結べなければ財政の指標と同じく止める。
+        # 回帰（--allow-missing-fiscal）は基金ごとの年度末だけを書かずに続ける（三基金と指標まで消さない）
         balances, problem, balances_line = fund_balances(fiscal.get("fund_balances"), settlement.get("funds"))
         if problem:
             if not a.allow_missing_fiscal:
                 sys.exit(f"財政の指標: {problem}\n財政の指標を書かずに書き出すなら --allow-missing-fiscal")
-            print(f"財政の指標: {problem}\n→ fiscal-indicators.json を書かない", file=sys.stderr)
-            fiscal = None
+            print(f"財政の指標: {problem}\n→ fiscal-indicators.json に基金ごとの年度末を書かない", file=sys.stderr)
+            balances = None
     if fiscal is not None:
         res = fiscal["reserve"]
         fiscal_file = "fiscal-indicators.json"
