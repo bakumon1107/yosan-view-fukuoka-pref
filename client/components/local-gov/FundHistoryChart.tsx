@@ -92,18 +92,40 @@ export function FundHistoryChart({ name, history, estimate, budgetLabel = '予�
   const slots = bars[bars.length - 1].year - first + 1;
   const bw = (W - PAD.l - PAD.r) / slots;
   const ticks = Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step);
-  // 棒の上に額を出す年度: 最初・最後・最大。最大が最初・最後の隣なら額の文字が重なるので出さない（押せば出る）。
-  // 試算を足したときは、最後（試算）の隣の年度の額も出さない（R6・R7 の額の文字が試算の額に重なる）
+  // 棒の上に額を出す年度: 最初・最後・最大（最大の額は、最初・最後の額の文字に重なるなら出さない。下の labeled）
   const last = bars.length - 1;
   // 額を出す「最大」の棒は棒の額だけで選ぶ（目盛りの max は R6 の出納閉鎖日の枠も含むので、棒に同じ額がないことがある。
   // 公立学校情報機器整備基金は枠の 144億円が最大で、見つからない位置 -1 を読んで落ちた）
   const barMax = Math.max(...bars.map(b => b.end));
   const maxIndex = bars.findIndex(b => b.end === barMax);
   const slotOf = (i: number) => bars[i].year - first;
-  const near = (i: number, j: number, d = 1) => Math.abs(slotOf(i) - slotOf(j)) <= d;
-  // 最後が試算のときは額の文字が「試算 」の分だけ長いので、2つ隣まで避ける
-  const nearEnd = maxIndex !== 0 && maxIndex !== last && (near(maxIndex, 0) || near(maxIndex, last, bars[last].kind === 'estimate' ? 2 : 1));
-  const labeled = new Set([0, last, ...(nearEnd ? [] : [maxIndex])]);
+  // 棒の上の額の文字の置き場所: 文字の幅（11px の字。全角 11・半角 6.5 で見積もる）から左右の端を出し、
+  // 文字がかかる棒（と R6 の枠）のうち一番高いものの上に置く（端の年度の額は隣の高い棒にかかる。試算の額は「試算 」の分だけ長い）
+  const textWidth = (s: string) => [...s].reduce((w, ch) => w + (ch.charCodeAt(0) < 0x80 ? 6.5 : 11), 0);
+  const label = (i: number) => {
+    const b = bars[i];
+    const text = `${b.kind === 'estimate' ? '試算 ' : ''}${formatBudgetFromYen(b.end)}`;
+    const x0 = PAD.l + slotOf(i) * bw + bw * 0.15;
+    const anchor: 'start' | 'end' | 'middle' = i === 0 ? 'start' : i === last ? 'end' : 'middle';
+    const ax = i === 0 ? x0 : i === last ? x0 + bw * 0.7 : x0 + bw * 0.35;
+    const w = textWidth(text);
+    const left = anchor === 'start' ? ax : anchor === 'end' ? ax - w : ax - w / 2;
+    // 文字の左右にかかる棒の列（年度の位置）
+    const tops = bars
+      .map((p, j) => ({ p, j }))
+      .filter(({ j }) => {
+        const s0 = PAD.l + slotOf(j) * bw + bw * 0.15;
+        return s0 < left + w && s0 + bw * 0.7 > left;
+      })
+      .map(({ p, j }) => (j === lastStatement && closing !== null ? Math.min(y(p.end), y(closing)) : y(p.end)));
+    return { text, anchor, ax, left, right: left + w, y: Math.min(y(b.end), ...tops) - 4 };
+  };
+  // 最大の年度の額は、最初・最後の年度の額に重なるなら出さない（押せば出る）
+  const ends = [label(0), label(last)];
+  const maxLabel = maxIndex !== 0 && maxIndex !== last ? label(maxIndex) : null;
+  const overlaps = (a: ReturnType<typeof label>, b: ReturnType<typeof label>) =>
+    a.left < b.right + 4 && b.left < a.right + 4 && Math.abs(a.y - b.y) < 14;
+  const labeled = new Set([0, last, ...(maxLabel && !ends.some(e => overlaps(e, maxLabel)) ? [maxIndex] : [])]);
   const pickedBar = picked !== null ? bars[picked] : null;
   return (
     <figure className="space-y-1">
@@ -157,27 +179,17 @@ export function FundHistoryChart({ name, history, estimate, budgetLabel = '予�
                     strokeDasharray={b.kind === 'estimate' ? '4 3' : undefined}
                   />
                 )}
-                {labeled.has(i) && b.end > 0 && (
+                {labeled.has(i) && b.end > 0 && (() => {
                   // 端の年度は棒の端にそろえる（真ん中にそろえると、最初は目盛りの文字に重なり、最後は図の右端で切れる）。
-                  // 試算の額は「試算 」の分だけ長く左の2本の上にかかるので、その2本のうち高い方の上に置く（R7 の方が高いと枠に重なる）。
-                  // 額の文字は押せる範囲にしない（左の年度の上にかかった文字を押すと、試算の年度が選ばれてしまう）
-                  <text
-                    x={i === 0 ? x : i === last ? x + bw * 0.7 : x + bw * 0.35}
-                    y={
-                      // 最後の棒（R7 か試算）の額は左へ伸びるので、左の2本と R6 の枠のうち高い方の上に置く
-                      (b.kind !== 'statement' && i === last
-                        ? Math.min(y0, ...bars.slice(Math.max(0, i - 2), i).map(p => y(p.end)), closing !== null ? y(closing) : Infinity)
-                        : i === lastStatement && closing !== null
-                          ? Math.min(y0, y(closing))
-                          : y0) - 4
-                    }
-                    textAnchor={i === 0 ? 'start' : i === last ? 'end' : 'middle'}
-                    className="pointer-events-none fill-mirai-text text-[11px]"
-                  >
-                    {b.kind === 'estimate' ? '試算 ' : ''}
-                    {formatBudgetFromYen(b.end)}
-                  </text>
-                )}
+                  // 高さは文字がかかる棒のうち一番高いものの上（label）。
+                  // 額の文字は押せる範囲にしない（隣の年度の上にかかった文字を押すと、別の年度が選ばれてしまう）
+                  const l = label(i);
+                  return (
+                    <text x={l.ax} y={l.y} textAnchor={l.anchor} className="pointer-events-none fill-mirai-text text-[11px]">
+                      {l.text}
+                    </text>
+                  );
+                })()}
                 <text x={x + bw * 0.35} y={H - PAD.b + 14} textAnchor="middle" className={`text-[11px] ${isPicked ? 'fill-mirai-text font-bold' : 'fill-mirai-text-muted'}`}>
                   {eraLabel(b.year)}
                   {b.ocr ? '*' : ''}

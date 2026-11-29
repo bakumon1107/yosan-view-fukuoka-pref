@@ -490,6 +490,8 @@ export function validateFiscalFile(file: LocalFiscalFile, index?: LocalGovIndex)
   if (fb !== undefined) {
     if (!Number.isInteger(fb?.year) || !Array.isArray(fb?.items)) errors.push('fund_balances: year・items がない');
     else {
+      // 出典のリンクの文（「PDF の N ページ目」）に使う
+      if (!Number.isInteger(fb.page) || fb.page < 1) errors.push('fund_balances: page が 1 以上の整数でない');
       const names = new Set<string>();
       for (const it of fb.items) {
         if (typeof it !== 'object' || it === null) {

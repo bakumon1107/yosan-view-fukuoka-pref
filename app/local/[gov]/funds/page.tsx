@@ -149,6 +149,9 @@ function LocalFundsContent() {
           {/* 決算の次の年度が当初予算の年度より前のときだけ（間の年度の残高がない）、更新の予定を書く */}
           {initial.status === 'ready' && funds.as_of.year + 1 < initial.file.year &&
             `${nextYearLabel(funds.as_of.year)}末の残高は、${nextYearLabel(funds.as_of.year)}決算の調書が公表されたら（例年12月ごろ）更新します。`}
+          {/* 基金ごとの詳細グラフは、調書の次の年度末（基金積立状況）と試算を出す。上の「残高は調書の年度」と食い違って見えないよう断る */}
+          {balances && balances.year === funds.as_of.year + 1 &&
+            `基金ごとの詳細グラフには、${nextYearLabel(funds.as_of.year)}末の残高（基金積立状況）と、その次の年度末のこのサイトの試算も出します。`}
         </p>
 
         {/* 読み込みの失敗は、データのない自治体（区画を出さない）と見分けられるように知らせる */}

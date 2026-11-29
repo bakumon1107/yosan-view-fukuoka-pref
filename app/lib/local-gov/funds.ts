@@ -129,8 +129,10 @@ export function fundFlows(file: LocalBudgetFile, rules: FundRules = NO_RULES): F
   const ignored = (account: string, name: string) => (rules.ignore ?? []).some(x => x.account === account && x.name === name);
   for (const r of file.rows) {
     if (ignored(r.account, r.moku.name)) continue;
-    const push = (fund: string, kind: 'deposit' | 'withdraw', label: string, amount: Yen) =>
-      at(fund)[kind].push({ row: r.id, label, amount, basis, account: r.account, accountName: accountNames.get(r.account) ?? r.account });
+    // 0 円の目・事項は入れない（表の額は「—」なのに、内訳に「0円」と仮の目の番号が並ぶ。負の額＝補正の減額は入れる）
+    const push = (fund: string, kind: 'deposit' | 'withdraw', label: string, amount: Yen) => {
+      if (amount !== 0) at(fund)[kind].push({ row: r.id, label, amount, basis, account: r.account, accountName: accountNames.get(r.account) ?? r.account });
+    };
     if (r.side === 'revenue') {
       const a = alias(r.account, r.moku.name, 'withdraw');
       const m = a ? null : WITHDRAW_RE.exec(r.moku.name);
