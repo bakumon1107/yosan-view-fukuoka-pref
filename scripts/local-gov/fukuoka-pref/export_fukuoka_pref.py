@@ -736,7 +736,7 @@ def fund_balances(fb, funds) -> tuple[dict | None, str | None, str | None]:
     if problems:
         return None, "基金ごとの残高:\n" + "\n".join(problems), None
     out = {"year": fb["year"], "source": fb["source"], "page": fb["page"], "items": items}
-    line = (f"基金ごとの残高: {fb['year']} 年度末 {len(items)} 基金を調書に結んだ（額の違いを確かめた基金 {len(KIKIN_DIFFERS)}・"
+    line = (f"基金ごとの残高: {fb['year']} 年度末 {len(items)} 基金を調書に結んだ（額の違いを確かめた基金 {sum(1 for i in items if 'differs' in i)}・"
             f"調書の後に設けた基金 {len(new)}）")
     return out, None, line
 

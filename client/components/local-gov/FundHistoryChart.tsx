@@ -94,7 +94,10 @@ export function FundHistoryChart({ name, history, estimate, budgetLabel = '予�
   // 棒の上に額を出す年度: 最初・最後・最大。最大が最初・最後の隣なら額の文字が重なるので出さない（押せば出る）。
   // 試算を足したときは、最後（試算）の隣の年度の額も出さない（R6・R7 の額の文字が試算の額に重なる）
   const last = bars.length - 1;
-  const maxIndex = bars.findIndex(b => b.end === max);
+  // 額を出す「最大」の棒は棒の額だけで選ぶ（目盛りの max は R6 の出納閉鎖日の枠も含むので、棒に同じ額がないことがある。
+  // 公立学校情報機器整備基金は枠の 144億円が最大で、見つからない位置 -1 を読んで落ちた）
+  const barMax = Math.max(...bars.map(b => b.end));
+  const maxIndex = bars.findIndex(b => b.end === barMax);
   const slotOf = (i: number) => bars[i].year - first;
   const near = (i: number, j: number, d = 1) => Math.abs(slotOf(i) - slotOf(j)) <= d;
   // 最後が試算のときは額の文字が「試算 」の分だけ長いので、2つ隣まで避ける
@@ -160,7 +163,8 @@ export function FundHistoryChart({ name, history, estimate, budgetLabel = '予�
                   <text
                     x={i === 0 ? x : i === last ? x + bw * 0.7 : x + bw * 0.35}
                     y={
-                      (b.kind === 'estimate'
+                      // 最後の棒（R7 か試算）の額は左へ伸びるので、左の2本と R6 の枠のうち高い方の上に置く
+                      (b.kind !== 'statement' && i === last
                         ? Math.min(y0, ...bars.slice(Math.max(0, i - 2), i).map(p => y(p.end)), closing !== null ? y(closing) : Infinity)
                         : i === lastStatement && closing !== null
                           ? Math.min(y0, y(closing))

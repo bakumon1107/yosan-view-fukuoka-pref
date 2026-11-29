@@ -492,6 +492,10 @@ export function validateFiscalFile(file: LocalFiscalFile, index?: LocalGovIndex)
     else {
       const names = new Set<string>();
       for (const it of fb.items) {
+        if (typeof it !== 'object' || it === null) {
+          errors.push('fund_balances: 基金の行がオブジェクトでない');
+          continue;
+        }
         const where = `fund_balances ${it.name}`;
         if (typeof it.name !== 'string' || !it.name) errors.push('fund_balances: 名前のない基金');
         if (names.has(it.name)) errors.push(`${where}: 名前が重複`);
