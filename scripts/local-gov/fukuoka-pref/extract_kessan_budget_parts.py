@@ -1,0 +1,156 @@
+"""福岡県「歳入歳出決算事項別明細書」（テキスト PDF）から、歳出の目ごとの予算現額の内訳を抽出する。
+設計: docs/local-gov/tasks/20261129_2158_基金のR8試算と予算現額の内訳の設計.md 3章
+
+使い方:
+    python3 -P scripts/local-gov/fukuoka-pref/extract_kessan_budget_parts.py <事項別明細書.pdf> <kessan-setsu.json> > kessan-budget-parts.json
+
+内訳の列（目の行の左側。R6 で確認）:
+- 一般会計: 当初予算額・補正予算額・継続費及び繰越事業費繰越額・予備費支出及び流用増減額・計（5列）
+- 特別会計: 上の4列に弾力条項適用額が加わる（6列。計は最後）
+列の右端は 37.5pt 間隔で、計の列の右端は一般会計 317.3（1層だけのページは 294.3）、特別会計 398.6（見開きの右のページは 408.3）。
+
+PDF の癖（R6 で確認）:
+- 数字が2つの層で 22.97pt ずらして描かれ、特別会計のページは2つの層の色も同じ（色で層を選べない）。
+  1つの層の数字は隙間なく続く（前の字の左端 = 次の字の右端。差 0.02pt 以内）が、もう1つの層の字は 0.16pt ずれるので、
+  列の右端から差 0.08pt 以内の字だけをたどって、1つの層だけを読む
+- 数字の一部は文字コードなし（(cid:N)。N − 19 が数字。extract_kessan_setsu.digit_of）
+- 負の額は数字の左に「▲」が付く（文字コードなしの字で描かれるページもある）
+
+目の行の見つけ方: 節の抽出の出力（kessan-setsu.json）の目の順に、その目のページと前のページの行から、
+「内訳の和 = 計 = 予算現額」の行を文書の順に探す（前の目で見つけた行より後ろから探す。項の行が同じ額でも内訳は同じ）。
+
+確かめ（FAIL で終了コード 1。失敗しても JSON は書き、fails に入れる）:
+- すべての目（予算現額が 0 でないもの）に内訳が見つかる
+- 内訳の和 = 計 = 節の抽出の予算現額（款項目別明細表の予算現額と照合済み）
+- 会計ごとに、予備費支出及び流用増減額の計 = 0（会計の中の付け替え）
+"""
+import json
+import os
+import sys
+
+import pdfplumber
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from extract_kessan_setsu import digit_of  # noqa: E402
+
+PITCH = 37.5
+# 計の列の右端の候補と列の数（一般会計 5列・特別会計 6列。特別会計は見開きの左右で 9.7pt ずれる）。
+# 一般会計で2層で描かれていないページ（R6 p.55・p.156）は、もう1つの層の位置（23pt 左。計 294.3）だけにある
+LAYOUTS = [(317.3, 5), (294.3, 5), (398.6, 6), (408.3, 6)]
+NAMES = {5: ["initial", "supplementary", "carried_in", "reserve_and_transfer", "total"],
+         6: ["initial", "supplementary", "carried_in", "reserve_and_transfer", "elastic", "total"]}
+EDGE_TOL = 0.6     # 列の右端と数字の右端の差
+CHAIN_TOL = 0.08   # 同じ層の隣の字（前の字の左端 = 次の字の右端）
+MINUS = {"▲", "△"}
+
+
+def row_chars(page) -> list[list[dict]]:
+    """ページの字を行（top を 2pt に丸めた値）ごとに分ける。上から順"""
+    rows: dict[int, list] = {}
+    for c in page.chars:
+        rows.setdefault(round(c["top"] / 2) * 2, []).append(c)
+    return [cs for _, cs in sorted(rows.items())]
+
+
+def read_number(cs: list[dict], edge: float) -> int | None:
+    """右端が edge の列の数（1つの層だけ）。なければ None"""
+    digits = [(c, digit_of(c["text"])) for c in cs]
+    digits = [(c, d) for c, d in digits if d is not None]
+    start = [x for x in digits if abs(x[0]["x1"] - edge) < EDGE_TOL]
+    if not start:
+        return None
+    cur, d = min(start, key=lambda x: abs(x[0]["x1"] - edge))
+    out = [d]
+    while True:
+        prev = [x for x in digits if abs(x[0]["x1"] - cur["x0"]) < CHAIN_TOL]
+        if not prev:
+            break
+        cur, d = min(prev, key=lambda x: abs(x[0]["x1"] - cur["x0"]))
+        out.append(d)
+    value = int("".join(reversed(out)))
+    # 負の額: 数字の左に隙間なく「▲」。ページによっては文字コードなしの字（(cid:1720) など。数字でないもの）で描かれる
+    # （R6 p.255 軽油引取税交付金の流用 ▲29,047,000）。読み違えても内訳の和 = 計の確かめで落ちる
+    def is_minus(c):
+        return c["text"] in MINUS or (c["text"].startswith("(cid:") and digit_of(c["text"]) is None)
+    if any(is_minus(c) and abs(c["x1"] - cur["x0"]) < CHAIN_TOL for c in cs):
+        value = -value
+    return value
+
+
+def parse_row(cs: list[dict]) -> dict | None:
+    """目の行（内訳の列の和 = 計の行）なら内訳の dict。そうでなければ None"""
+    for total_edge, n in LAYOUTS:
+        vals = [read_number(cs, total_edge - PITCH * (n - 1 - k)) for k in range(n)]
+        if any(v is None for v in vals):
+            continue
+        if sum(vals[:-1]) == vals[-1]:
+            return dict(zip(NAMES[n], vals))
+    return None
+
+
+def find_parts(pages_rows: dict[int, list], setsu_moku: list[dict]) -> tuple[list[dict], list[str]]:
+    """節の抽出の目の順に、内訳の行を探す。pages_rows: ページ番号（1から）→ 行の字のリスト"""
+    out, fails = [], []
+    cursor = (0, -1)   # 前の目で見つけた行（ページ, 行の番号）。これより後ろから探す
+    for m in setsu_moku:
+        where = f"{m.get('会計', '一般会計')} {m['款']}-{m['項']}-{m['目']} {m['目名']}"
+        if not m["予算現額"]:
+            continue
+        found = None
+        for p in (m["pdf_page"] - 1, m["pdf_page"]):
+            for i, cs in enumerate(pages_rows.get(p, [])):
+                if (p, i) <= cursor:
+                    continue
+                parts = parse_row(cs)
+                if parts and parts["total"] == m["予算現額"]:
+                    found = (p, i, parts)
+                    break
+            if found:
+                break
+        if not found:
+            fails.append(f"{where}: 予算現額 {m['予算現額']:,} の内訳の行がない（p.{m['pdf_page'] - 1}〜{m['pdf_page']}）")
+            continue
+        cursor = (found[0], found[1])
+        e = {k: m[k] for k in ("款", "項", "目", "目名")}
+        if "会計" in m:
+            e["会計"] = m["会計"]
+        out.append({**e, **found[2], "pdf_page": found[0]})
+    return out, fails
+
+
+def main():
+    pdf_path, setsu_path = sys.argv[1], sys.argv[2]
+    with open(setsu_path, encoding="utf-8") as f:
+        setsu = json.load(f)
+    moku = setsu["目"]
+    need = {p for m in moku for p in (m["pdf_page"] - 1, m["pdf_page"])}
+    with pdfplumber.open(pdf_path) as pdf:
+        pages_rows = {p: row_chars(pdf.pages[p - 1]) for p in sorted(need) if 1 <= p <= len(pdf.pages)}
+    parts, fails = find_parts(pages_rows, moku)
+    # 予備費の充用と流用は会計の中の付け替えなので、会計ごとの「予備費支出及び流用増減額」の計は 0（R6 で一般会計・特別会計とも 0）。
+    # 0 でなければ、どこかの目の符号（▲）か桁を読み違えている
+    by_account: dict[str, int] = {}
+    for x in parts:
+        by_account[x.get("会計", "一般会計")] = by_account.get(x.get("会計", "一般会計"), 0) + x["reserve_and_transfer"]
+    for acc, s in by_account.items():
+        if s != 0:
+            fails.append(f"{acc}: 予備費支出及び流用増減額の計が 0 でない（{s:,}）")
+    json.dump({"unit": "円", "目": parts, "fails": fails}, sys.stdout, ensure_ascii=False, indent=1)
+    sys.stdout.write("\n")
+    target = sum(1 for m in moku if m["予算現額"])
+    general = [x for x in parts if "会計" not in x]
+    special = [x for x in parts if "会計" in x]
+    print(f"内訳 {len(parts)}/{target} 目（一般会計 {len(general)}・特別会計 {len(special)}）", file=sys.stderr)
+    for label, xs in (("一般会計", general), ("特別会計", special)):
+        if xs:
+            s = {k: sum(x.get(k, 0) for x in xs) for k in ("initial", "supplementary", "carried_in", "reserve_and_transfer", "elastic", "total")}
+            print(f"{label}: 当初 {s['initial']:,}・補正 {s['supplementary']:,}・繰越 {s['carried_in']:,}・"
+                  f"予備費と流用 {s['reserve_and_transfer']:,}・弾力条項 {s['elastic']:,}・計 {s['total']:,}", file=sys.stderr)
+    for f_ in fails:
+        print(f"FAIL {f_}", file=sys.stderr)
+    print(f"FAIL={len(fails)}", file=sys.stderr)
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == "__main__":
+    main()
