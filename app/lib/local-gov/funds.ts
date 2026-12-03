@@ -10,7 +10,7 @@
  *   一般会計からその会計への繰出金は数えない（特別会計の積立金と同じお金なので、両方数えると重なる）
  * - 名前が基金と違う積み立て（公債管理特別会計の「県債元金償還金積立金」→ 減債基金）は rules.aliases で結ぶ
  */
-import type { FundItem, LocalBudgetFile, LocalFiscalFile, LocalFunds, Yen } from '@/types/local-gov';
+import type { FundItem, LocalAudit, LocalBudgetFile, LocalFiscalFile, LocalFunds, Yen } from '@/types/local-gov';
 
 export interface FundFlowRef {
   /** 目の行の ID */
@@ -294,6 +294,31 @@ export function fundRows(funds: LocalFunds, flows: FundFlows | null): FundRow[] 
     rows.push({ name, fund: null, deposit: sum(fl.deposit), withdraw: sum(fl.withdraw), refs: [...fl.deposit, ...fl.withdraw], ...unknownOf(name) });
   }
   return rows;
+}
+
+export interface FundProfile {
+  purpose: string;
+  owner: string;
+}
+
+/** 基金の名前 → 設置目的・所管（基金積立状況の 1 ページ目。調書の後に設けた基金は予算の名前で引く） */
+export function fundProfiles(balances: LocalFiscalFile['fund_balances'] | undefined): Map<string, FundProfile> {
+  const out = new Map<string, FundProfile>();
+  for (const i of balances?.items ?? []) {
+    if (i.purpose && i.owner) out.set(i.name, { purpose: i.purpose, owner: i.owner });
+  }
+  for (const n of balances?.new_funds ?? []) out.set(n.name, { purpose: n.purpose, owner: n.owner });
+  return out;
+}
+
+/** 基金の名前 → その基金に関わる外部の検査・監査（指摘を先に） */
+export function auditsByFund(audits: LocalAudit[] | undefined): Map<string, LocalAudit[]> {
+  const out = new Map<string, LocalAudit[]>();
+  for (const a of audits ?? []) {
+    for (const name of a.funds) out.set(name, [...(out.get(name) ?? []), a]);
+  }
+  for (const xs of out.values()) xs.sort((a, b) => Number(b.finding) - Number(a.finding));
+  return out;
 }
 
 /**

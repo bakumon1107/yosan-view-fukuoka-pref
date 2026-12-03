@@ -187,3 +187,45 @@ def test_parse_kikin_all_fails_when_rows_do_not_add_up():
     assert any("年度末の計" in f for f in fails)
     _, fails = fx.parse_kikin_all(R7_ALL.replace("6,854,157\n", "6,854,158\n"))
     assert any("退職手当基金" in f and "積立" in f for f in fails)
+
+
+# 設置目的の表（834889_63010204 p.1 の pdftotext -tsv）を小さく再現したもの。列: level … left top width height conf text
+def _tsv(words):
+    head = "level\tpage_num\tpar_num\tblock_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext"
+    return "\n".join([head] + [f"5\t1\t1\t1\t1\t1\t{x}\t{y}\t10\t5.64\t100\t{t}" for x, y, t in words])
+
+
+PURPOSES_TSV = _tsv([
+    (93.62, 129.10, "基金の名称"), (286.97, 129.58, "設置目的"), (489.82, 129.58, "所管課"),
+    (447.94, 144.82, "総務部"), (66.96, 147.58, "財政調整基金"), (150.02, 148.06, "年度間の財源調整を図り、財政の健全な運営に資する。"),
+    (447.94, 151.30, "財政課"),
+    # 名前・目的が2行に折り返す基金（所管の部の行は名前の行より少し上）
+    (66.96, 640.50, "緊急経済対策資金等信用保証料"), (150.02, 641.61, "新型コロナウイルス感染症による…中で経"),
+    (447.94, 640.98, "商工部"), (66.96, 646.98, "補填臨時基金"), (150.02, 647.49, "営改善に取り組む…財源に充てる。"),
+    (447.94, 647.46, "中小企業振興局中小企業経営支援課"),
+])
+
+
+def test_parse_kikin_purposes_joins_wrapped_names_and_purposes():
+    ps = fx.parse_kikin_purposes(PURPOSES_TSV)
+    assert [p["name"] for p in ps] == ["財政調整基金", "緊急経済対策資金等信用保証料補填臨時基金"]
+    assert ps[0] == {"name": "財政調整基金", "purpose": "年度間の財源調整を図り、財政の健全な運営に資する。",
+                     "department": "総務部", "division": "財政課"}
+    assert ps[1]["purpose"] == "新型コロナウイルス感染症による…中で経営改善に取り組む…財源に充てる。"
+    assert ps[1]["department"] == "商工部" and ps[1]["division"] == "中小企業振興局中小企業経営支援課"
+
+
+def test_parse_kikin_purposes_needs_the_header():
+    with pytest.raises(ValueError):
+        fx.parse_kikin_purposes(_tsv([(66.96, 147.58, "財政調整基金")]))
+
+
+def test_attach_purposes_checks_names_and_empty_fields():
+    ps = fx.parse_kikin_purposes(PURPOSES_TSV)
+    b = {"items": [{"name": "財政調整基金", "start": 1, "end": 2}]}
+    assert fx.attach_purposes(b, ps[:1], ["財政調整基金"]) == []
+    assert b["items"][0]["division"] == "財政課" and b["purpose_page"] == 1
+    fails = fx.attach_purposes({"items": []}, ps, ["財政調整基金"])
+    assert any("合わない" in f for f in fails)
+    fails = fx.attach_purposes({"items": []}, [{"name": "a", "purpose": "", "department": "x", "division": "y"}], ["a"])
+    assert any("読めない" in f for f in fails)

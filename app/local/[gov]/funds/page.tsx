@@ -21,7 +21,8 @@ import { FiscalIndicators } from '@/client/components/local-gov/FiscalIndicators
 import { FundsTrendChart, eraLabel } from '@/client/components/local-gov/FundsTrendChart';
 import type { LocalGovIndex } from '@/types/local-gov';
 import { FundsTable } from '@/client/components/local-gov/FundsTable';
-import { fundEstimate, fundFlows, fundRows, fundRulesFor, mergeFlows } from '@/app/lib/local-gov/funds';
+import { auditsByFund, fundEstimate, fundFlows, fundProfiles, fundRows, fundRulesFor, mergeFlows } from '@/app/lib/local-gov/funds';
+import { AuditsSection } from '@/client/components/local-gov/AuditsSection';
 import { formatBudgetFromYen } from '@/client/lib/formatBudget';
 import { formatSignedYen } from '@/client/lib/local-gov-yen';
 
@@ -99,6 +100,9 @@ function LocalFundsContent() {
         : new Map(rows.map(r => [r.name, fundEstimate(r, balances, budget.status === 'ready' ? budget.year : null, rules)])),
     [rows, balances, budget, rules],
   );
+  const profiles = useMemo(() => fundProfiles(balances), [balances]);
+  const auditList = fiscal.status === 'ready' ? fiscal.file.audits : undefined;
+  const audits = useMemo(() => auditsByFund(auditList), [auditList]);
 
   if (settlement.status === 'loading') return <LocalPageLoading />;
   // ヘッダーは固定で重なるので、エラー・データなしのときも LocalHeaderSpacer を置いて下の余白を作る（ないと文言がヘッダーに隠れる）
@@ -195,8 +199,13 @@ function LocalFundsContent() {
           </p>
           {rules.outsideBudgetNote && <p className="text-xs text-mirai-text-muted">{rules.outsideBudgetNote}。</p>}
           <FundsTable rows={rows} asOfLabel={funds.as_of.label} budgetLabel={budgetLabel} budgetHead={budgetHead} gov={gov} plan={plan} estimates={estimates}
-            latest={budget.status === 'ready' && budget.rounds > 0} />
+            latest={budget.status === 'ready' && budget.rounds > 0} profiles={profiles} audits={audits}
+            sourceUrl={id => (fiscal.status === 'ready' ? fiscal.index.sources.find(s => s.id === id)?.url : undefined)} />
         </section>
+
+        {fiscal.status === 'ready' && fiscal.file.audits && fiscal.file.audits.length > 0 && (
+          <AuditsSection audits={fiscal.file.audits} index={fiscal.index} />
+        )}
 
         {fiscal.status === 'ready' && (
           <section className="space-y-2">
@@ -289,6 +298,8 @@ function LocalFundsContent() {
                       const differs = fiscal.file.fund_balances!.items.filter(i => i.differs).map(i => i.name);
                       return differs.length > 0 ? `（${differs.join('・')}は数え方が違うので、棒を出していません）` : '';
                     })()}
+                    {fiscal.file.fund_balances.purpose_page !== undefined &&
+                      `。基金ごとの設置目的と所管は、同じ資料の PDF の ${fiscal.file.fund_balances.purpose_page} ページ目の表です`}
                   </li>
                 )}
                 <li>

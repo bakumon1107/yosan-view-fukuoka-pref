@@ -113,6 +113,29 @@ test('財政の指標のファイルの検証: 正しいものは誤りなし。
     .some(e => e.includes('threshold が数でない')));
 });
 
+test('財政の指標のファイルの検証: 設置目的と外部の検査・監査', () => {
+  const audit = {
+    id: 'a1', body: '会計検査院' as const, report: 'R7', date: '2026-11-05', title: 't', kind: '不当事項', finding: true,
+    summary: 's', source: 'r6-kikin', page: 77, funds: ['減債基金'], amount: 100, amount_label: '額',
+    breakdown: { year: 2025, checked: 50, checked_label: 'c', unused: 10, unused_label: 'u' },
+  };
+  const fb = {
+    year: 2025, source: 'r6-kikin', page: 2, purpose_page: 1,
+    items: [{ name: '減債基金', end: 1, purpose: '目的', owner: '総務部 財政課' }],
+    new_funds: [{ name: 'ふるさと応援基金', purpose: '目的', owner: '政策企画部 企画総務課' }],
+  };
+  const errs = (f: LocalFiscalFile) => validateFiscalFile(f, index);
+  assert.deepEqual(errs(fiscal({ fund_balances: fb, audits: [audit] })), []);
+  assert.ok(errs(fiscal({ fund_balances: { ...fb, items: [{ ...fb.items[0], purpose: '' }] } })).some(e => e.includes('purpose が文でない')));
+  assert.ok(errs(fiscal({ fund_balances: { ...fb, purpose_page: 0 } })).some(e => e.includes('purpose_page')));
+  assert.ok(errs(fiscal({ fund_balances: { ...fb, new_funds: [{ name: 'x', purpose: '', owner: 'y' }] } })).some(e => e.includes('new_funds')));
+  assert.ok(errs(fiscal({ audits: [audit, audit] })).some(e => e.includes('重複')));
+  assert.ok(errs(fiscal({ audits: [{ ...audit, source: 'r9-unknown' }] })).some(e => e.includes('出典 r9-unknown')));
+  assert.ok(errs(fiscal({ audits: [{ ...audit, amount: 0 }] })).some(e => e.includes('amount')));
+  assert.ok(errs(fiscal({ audits: [{ ...audit, breakdown: { ...audit.breakdown, unused: 60 } }] })).some(e => e.includes('breakdown')));
+  assert.ok(errs(fiscal({ audits: [{ ...audit, funds: [] }] })).some(e => e.includes('breakdown')));
+});
+
 // 書き出した実データ（index.json の fiscal が指すファイル）を検証する。まだなければ飛ばす
 const DATA_DIR = path.join(process.cwd(), 'public', 'data', 'local-gov');
 const fiscalFiles = fs.existsSync(DATA_DIR)

@@ -427,6 +427,75 @@ def indicator_series(shihyo: list[tuple[str, dict, str]], jokyo: list[tuple[str,
     return series, fails, {"checked": checked, "years": sorted(by_year)}
 
 
+# 基金積立状況の 1 ページ目「設置目的」の表の列（pdftotext -tsv の語の左端 x。R7 で確認: 名前 66.96・目的 150.02・所管 447.94）
+PURPOSE_NAME_MAX_X = 140
+PURPOSE_OWNER_MIN_X = 440
+
+
+def parse_kikin_purposes(tsv: str) -> list[dict]:
+    """基金積立状況の 1 ページ目の「設置目的」の表（pdftotext -tsv の出力）を、基金ごとの名前・設置目的・所管（部・課）にする
+    （設計: docs/local-gov/tasks/20261204_0418_会計検査院の指摘と基金の設置目的の設計.md 2.1）。
+    - 列は語の左端の x で分ける（名前・設置目的・所管課）。見出し「所管課」より下の語だけを読む
+    - 名前の列の語が前の名前の語から 9pt より離れていれば、次の基金の始まり（2行に折り返した名前は 6.5pt 下に続く）。
+      目的・所管の語は、始まりの 6pt 上から次の始まりの 6pt 上までの基金に入れる（所管の部の行は名前の行より少し上にある）
+    - 所管は上の行が部、残りが課（「中小企業振興局中小企業経営支援課」のような局つきの課は1語）"""
+    words = []
+    head_y = None
+    for line in tsv.splitlines()[1:]:
+        f = line.split("\t")
+        if len(f) < 12 or f[0] != "5" or not f[11].strip():
+            continue
+        x, y, text = float(f[6]), float(f[7]), f[11]
+        if text == "所管課" and head_y is None:
+            head_y = y
+        words.append((y, x, text))
+    if head_y is None:
+        raise ValueError("設置目的の表の見出し「所管課」がない")
+    words = sorted(w for w in words if w[0] > head_y + 3)
+    starts: list[float] = []
+    last_name_y = None
+    for y, x, _ in words:
+        if x < PURPOSE_NAME_MAX_X:
+            if last_name_y is None or y - last_name_y > 9:
+                starts.append(y)
+            last_name_y = y
+    out = []
+    for k, y0 in enumerate(starts):
+        lo, hi = y0 - 6, (starts[k + 1] - 6 if k + 1 < len(starts) else float("inf"))
+        mine = [w for w in words if lo <= w[0] < hi]
+        name = "".join(t for _, x, t in mine if x < PURPOSE_NAME_MAX_X)
+        purpose = "".join(t for _, x, t in mine if PURPOSE_NAME_MAX_X <= x < PURPOSE_OWNER_MIN_X)
+        owner = [t for _, x, t in mine if x >= PURPOSE_OWNER_MIN_X]
+        out.append({"name": name, "purpose": purpose, "department": owner[0] if owner else "",
+                    "division": "".join(owner[1:])})
+    return out
+
+
+def pdftsv(path: str, page: int) -> str:
+    cmd = ["pdftotext", "-enc", "UTF-8", "-tsv", "-f", str(page), "-l", str(page), path, "-"]
+    return subprocess.run(cmd, capture_output=True, text=True, check=True).stdout
+
+
+def attach_purposes(balances: dict, purposes: list[dict], all_names: list[str]) -> list[str]:
+    """基金ごとの残高（balances["items"]）に設置目的・所管を足す。返り値は確かめの失敗。
+    確かめ: 設置目的の表の基金の名前・数 = 積立状況の表（all_names。前年度末が 0 の基金も含む）。目的・部・課が空でない"""
+    fails = []
+    names = [p["name"] for p in purposes]
+    if names != all_names:
+        fails.append(f"設置目的の表の基金 {len(names)} と積立状況の表の基金 {len(all_names)} が合わない: "
+                     f"表にだけ {[n for n in names if n not in all_names]}・積立状況にだけ {[n for n in all_names if n not in names]}")
+    for p in purposes:
+        if not (p["purpose"] and p["department"] and p["division"]):
+            fails.append(f"設置目的の表 {p['name']}: 目的・部・課のどれかが読めない")
+    by = {p["name"]: p for p in purposes}
+    for i in balances["items"]:
+        p = by.get(i["name"])
+        if p:
+            i.update(purpose=p["purpose"], department=p["department"], division=p["division"])
+    balances["purpose_page"] = 1
+    return fails
+
+
 def pdftext(path: str, first: int | None = None, last: int | None = None) -> str:
     cmd = ["pdftotext", "-enc", "UTF-8", "-layout"]
     if first:
@@ -465,6 +534,12 @@ def main():
         fails += f0
         balances = {"year": fb["year"], "source": lt_src, "page": fb["page"],
                     "items": [{"name": i["name"], "start": i["start"] * 1000, "end": i["end"] * 1000} for i in fb["items"]]}
+        # 設置目的・所管（同じ資料の 1 ページ目）
+        lt_path = dict(pairs(a.kikin))[lt_label]
+        try:
+            fails += attach_purposes(balances, parse_kikin_purposes(pdftsv(lt_path, 1)), [i["name"] for i in fb["items"]])
+        except (ValueError, subprocess.CalledProcessError) as e:
+            fails.append(f"設置目的の表が読めない: {e}")
     if not a.shihyo:
         fails.append("主要財政指標一覧（--shihyo）がない")
     if not a.jokyo:

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fundEstimate, fundFlows, fundRows, fundRulesFor, mergeFlows, niceStep } from '../app/lib/local-gov/funds';
+import { auditsByFund, fundEstimate, fundFlows, fundProfiles, fundRows, fundRulesFor, mergeFlows, niceStep } from '../app/lib/local-gov/funds';
 import type { LocalBudgetFile, LocalFiscalFile, LocalFunds, LocalGovIndex, MokuRow, Value } from '../types/local-gov';
 
 test('基金ごとのグラフの目盛りの間隔は 1・2・5 × 10^k で、最大値を 4 本前後で区切る', () => {
@@ -235,4 +235,28 @@ test('公開データ: 補正後の出入りで各基金の試算が 0 円以上
     // 規則で試算しないと決めた基金（理由を書いたもの）は除く
     .filter(([n, e]) => e.latest && !e.estimate && !fundRulesFor('fukuoka-pref').noEstimate?.[n]);
   assert.deepEqual(bad.map(([n, e]) => `${n}: ${e.reason}`), []);
+  // 設置目的: 調書で残高のある基金に目的がある。調書の後に設けた基金（new_funds）は予算の行の名前で結べる
+  // （R8 予算で新しく出てくる文化芸術振興基金は、R7 の基金積立状況にまだ載らないので目的がない）。検査・監査の基金は表の行にある
+  if (fiscal.fund_balances.purpose_page === undefined) return;
+  const profiles = fundProfiles(fiscal.fund_balances);
+  assert.deepEqual(rows.filter(r => r.fund && r.fund.end > 0 && !profiles.has(r.name)).map(r => r.name), []);
+  const names = new Set(rows.map(r => r.name));
+  assert.deepEqual((fiscal.fund_balances.new_funds ?? []).map(n => n.name).filter(n => !names.has(n)), []);
+  assert.deepEqual([...auditsByFund(fiscal.audits).keys()].filter(n => !names.has(n)), []);
+});
+
+test('設置目的は調書の後に設けた基金も予算の名前で引け、検査・監査は基金ごとに指摘を先に並べる', () => {
+  const p = fundProfiles({
+    year: 2025, source: 's', page: 2,
+    items: [{ name: '減債基金', end: 1, purpose: '償還', owner: '総務部 財政課' }, { name: '財政調整基金', end: 1 }],
+    new_funds: [{ name: 'ふるさと応援基金', purpose: 'ふるさと納税', owner: '政策企画部 企画総務課' }],
+  });
+  assert.deepEqual([...p.keys()], ['減債基金', 'ふるさと応援基金']);
+  assert.equal(fundProfiles(undefined).size, 0);
+  const a = (id: string, finding: boolean, funds: string[]) => ({
+    id, body: '監査委員' as const, report: 'r', date: 'd', title: 't', kind: 'k', finding, summary: 's', source: 's', page: 1, funds,
+  });
+  const m = auditsByFund([a('x', false, ['A', 'B']), a('y', true, ['A'])]);
+  assert.deepEqual(m.get('A')!.map(x => x.id), ['y', 'x']);
+  assert.deepEqual(m.get('B')!.map(x => x.id), ['x']);
 });
