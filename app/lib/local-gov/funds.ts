@@ -28,6 +28,8 @@ export interface FundFlowRef {
 export interface FundFlows {
   /** 基金の名前（「福岡県」を除く）→ 積み立て・取り崩し */
   byFund: Map<string, { deposit: FundFlowRef[]; withdraw: FundFlowRef[] }>;
+  /** 額の読めない（null）積み立て・取り崩しがある基金 → その目・事項の名前（表の額は読めた分だけ。試算は出さない） */
+  unknown: Map<string, string[]>;
 }
 
 /** 自治体ごとの基金の拾い方（名前の規則で結べないもの） */
@@ -96,7 +98,7 @@ export function budgetBasisLabel(file: LocalBudgetFile): string {
 }
 
 /**
- * 予算のファイルから、基金ごとの積み立て・取り崩しを集める。金額が読めない（null）ものは入れない。
+ * 予算のファイルから、基金ごとの積み立て・取り崩しを集める。金額が読めない（null）ものは額に入れず、unknown に記録する。
  * 補正のファイル（差分）にも使える（額は補正額。減額は負）
  */
 export function fundFlows(file: LocalBudgetFile, rules: FundRules = NO_RULES): FundFlows {
@@ -127,6 +129,8 @@ export function fundFlows(file: LocalBudgetFile, rules: FundRules = NO_RULES): F
     return null;
   };
   const ignored = (account: string, name: string) => (rules.ignore ?? []).some(x => x.account === account && x.name === name);
+  const unknown: FundFlows['unknown'] = new Map();
+  const markUnknown = (fund: string, name: string) => unknown.set(fund, [...(unknown.get(fund) ?? []), name]);
   for (const r of file.rows) {
     if (ignored(r.account, r.moku.name)) continue;
     // 0 円の目・事項は入れない（表の額は「—」なのに、内訳に「0円」と仮の目の番号が並ぶ。負の額＝補正の減額は入れる）
@@ -138,6 +142,8 @@ export function fundFlows(file: LocalBudgetFile, rules: FundRules = NO_RULES): F
       const m = a ? null : WITHDRAW_RE.exec(r.moku.name);
       const fund = a ?? m?.[1];
       if (fund && r.amount.v != null) push(fund, 'withdraw', r.moku.name, r.amount.v);
+      // 額の読めない取り崩しは 0 円として数えず、その基金の試算を出さない印を付ける
+      else if (fund) markUnknown(fund, r.moku.name);
       continue;
     }
     // 目そのものが積み立ての目なら目の額で数える（額が読めた目だけ。事項はその内訳なので重ねない）。
@@ -159,29 +165,40 @@ export function fundFlows(file: LocalBudgetFile, rules: FundRules = NO_RULES): F
       const seen = new Set<number>([i]);
       for (let p = items[i].parent; p !== undefined && !seen.has(p); p = items[p]?.parent) {
         seen.add(p);
-        if (items[p] && match(p) !== null && items[p].amount.v != null) return true;
+        // 数えない繰出金（''）の下は、親の額が読めなくても重ねない（目の段で額によらず止めるのと同じ）。
+        // 基金の名前の親は、額が読めて親で数えたときだけ下を重ねない
+        const pm = items[p] ? match(p) : null;
+        if (pm === '' || (pm !== null && items[p].amount.v != null)) return true;
       }
       return false;
     };
+    let countedForMoku = false;
     items.forEach((it, i) => {
       if (underCounted(i)) return;
       const m = match(i);
-      if (m && it.amount.v != null) push(m, 'deposit', it.name, it.amount.v);
+      if (m && it.amount.v != null) {
+        push(m, 'deposit', it.name, it.amount.v);
+        if (m === mf) countedForMoku = true;
+      } else if (m) markUnknown(m, it.name);
     });
+    // 目の額が読めず、事項からもその基金の額を拾えなかった
+    if (mf && r.amount.v == null && !countedForMoku) markUnknown(mf, r.moku.name);
   }
-  return { byFund };
+  return { byFund, unknown };
 }
 
 /** 予算のファイルごとの積み立て・取り崩しを1つにまとめる（当初 + 回ごとの補正 = 補正後） */
 export function mergeFlows(list: FundFlows[]): FundFlows {
   const byFund: FundFlows['byFund'] = new Map();
+  const unknown: FundFlows['unknown'] = new Map();
   for (const fl of list) {
     for (const [name, e] of fl.byFund) {
       const cur = byFund.get(name) ?? { deposit: [], withdraw: [] };
       byFund.set(name, { deposit: [...cur.deposit, ...e.deposit], withdraw: [...cur.withdraw, ...e.withdraw] });
     }
+    for (const [name, labels] of fl.unknown) unknown.set(name, [...(unknown.get(name) ?? []), ...labels]);
   }
-  return { byFund };
+  return { byFund, unknown };
 }
 
 /** 各基金の詳細グラフの、最新の年度末（基金積立状況）と次の年度末の試算の棒 */
@@ -197,10 +214,10 @@ export interface FundEstimate {
 /**
  * 基金ごとの最新の年度末と次の年度末の試算（設計 2章）。budgetYear は積み立て・取り崩しを数えた予算の年度。
  * 試算できない: 基金積立状況にない・数え方が違う（differs）・予算の出入りを確かめていない（rules.noEstimate）・
- * 予算の年度が次の年度でない・試算が 0 円未満（拾えていない出入りがある）
+ * 額の読めない出入りがある（row.unknown）・予算の年度が次の年度でない・試算が 0 円未満（拾えていない出入りがある）
  */
 export function fundEstimate(
-  row: Pick<FundRow, 'name' | 'deposit' | 'withdraw'>,
+  row: Pick<FundRow, 'name' | 'deposit' | 'withdraw' | 'unknown'>,
   balances: LocalFiscalFile['fund_balances'] | undefined,
   budgetYear: number | null,
   rules: FundRules = NO_RULES,
@@ -214,6 +231,10 @@ export function fundEstimate(
   const latest = { year: balances.year, end: b.end };
   const unknown = rules.noEstimate?.[row.name];
   if (unknown) return { latest, estimate: null, reason: unknown };
+  // 額の読めない出入りがあれば、読めた分だけで試算しない（0 円として数えると試算が外れる）
+  if (row.unknown && row.unknown.length > 0) {
+    return { latest, estimate: null, reason: `予算の額が読めない積み立て・取り崩しがある（${row.unknown.join('・')}）` };
+  }
   if (budgetYear === null) return { latest, estimate: null, reason: '予算を読み込めていない' };
   if (budgetYear !== balances.year + 1) {
     // 予算は読めたが、基金積立状況の次の年度の予算でない（新しい年度の予算を足し、基金積立状況がまだ出ていないときなど）
@@ -232,21 +253,27 @@ export interface FundRow {
   deposit: Yen;
   withdraw: Yen;
   refs: FundFlowRef[];
+  /** 額の読めない積み立て・取り崩しの目・事項の名前（あれば deposit・withdraw は読めた分だけ。試算は出さない） */
+  unknown?: string[];
 }
 
 /** 決算の基金と予算の積み立て・取り崩しを並べる。決算の年度末現在高の多い順、予算にだけある基金は最後 */
 export function fundRows(funds: LocalFunds, flows: FundFlows | null): FundRow[] {
   const sum = (xs: FundFlowRef[]) => xs.reduce((s, x) => s + x.amount, 0);
+  const unknownOf = (name: string) => {
+    const u = flows?.unknown.get(name);
+    return u && u.length > 0 ? { unknown: u } : {};
+  };
   const rows: FundRow[] = funds.items.map(f => {
     const fl = flows?.byFund.get(f.name);
     return { name: f.name, fund: f, deposit: fl ? sum(fl.deposit) : 0, withdraw: fl ? sum(fl.withdraw) : 0,
-      refs: fl ? [...fl.deposit, ...fl.withdraw] : [] };
+      refs: fl ? [...fl.deposit, ...fl.withdraw] : [], ...unknownOf(f.name) };
   });
   rows.sort((a, b) => (b.fund?.end ?? 0) - (a.fund?.end ?? 0));
   const known = new Set(funds.items.map(f => f.name));
   for (const [name, fl] of flows?.byFund ?? []) {
     if (known.has(name)) continue;
-    rows.push({ name, fund: null, deposit: sum(fl.deposit), withdraw: sum(fl.withdraw), refs: [...fl.deposit, ...fl.withdraw] });
+    rows.push({ name, fund: null, deposit: sum(fl.deposit), withdraw: sum(fl.withdraw), refs: [...fl.deposit, ...fl.withdraw], ...unknownOf(name) });
   }
   return rows;
 }

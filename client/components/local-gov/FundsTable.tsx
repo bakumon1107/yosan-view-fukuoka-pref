@@ -119,7 +119,9 @@ export function FundsTable({ rows, asOfLabel, budgetLabel, budgetHead = budgetLa
                   <tr className="bg-mirai-surface">
                     <td colSpan={5} className="space-y-3 px-2 py-3 text-xs">
                       {/* その基金の年度末現在高の推移（大きめの棒グラフ） */}
-                      {r.fund && !r.fund.no_figures && r.fund.history.length > 1 && r.fund.history.some(h => h.end > 0) && (
+                      {/* 調書の年度がすべて 0 円でも、基金積立状況の最新の年度末が正ならグラフを出す（R7 末・R8 末の試算の棒を描ける） */}
+                      {r.fund && !r.fund.no_figures && r.fund.history.length > 1 &&
+                        (r.fund.history.some(h => h.end > 0) || (estimates?.get(r.name)?.latest?.end ?? 0) > 0) && (
                         <div className="rounded-xl bg-card p-2">
                           <FundHistoryChart name={r.name} history={r.fund.history} estimate={estimates?.get(r.name)} budgetLabel={budgetLabel}
                             closingEnd={r.fund.after_closing} />

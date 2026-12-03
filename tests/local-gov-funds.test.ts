@@ -70,6 +70,26 @@ test('fundFlows: 繰入金・特別会計繰入金・積立金を名前で基金
   assert.deepEqual(byFund.get('共助社会づくり基金')?.deposit.map(x => x.amount), [40]);
   assert.equal(byFund.has('地方公務員災害補償基金'), false);
   assert.equal(byFund.has('県債管理基金'), false);
+  // 額の読めない取り崩しは額に入れず、読めない印を付ける（0 円として試算しない）
+  assert.deepEqual(fundFlows(budget).unknown.get('県債管理基金'), ['県債管理基金繰入金']);
+});
+
+test('fundEstimate: 額の読めない出入りがある基金は試算しない', () => {
+  const balances = { year: 2025, source: 'r7-kikin', page: 2, items: [{ name: '県債管理基金', end: 1_000 }] };
+  const e = fundEstimate({ name: '県債管理基金', deposit: 0, withdraw: 0, unknown: ['県債管理基金繰入金'] }, balances, 2026);
+  assert.ok(e.latest && e.estimate === null && /読めない/.test(e.reason ?? ''));
+  const rows = fundRows({ items: [{ name: '県債管理基金', kind: 'stock', no: 1, holdings: [], end: 1, after_closing: 1, history: [] }] } as unknown as LocalFunds,
+    fundFlows(budget));
+  assert.deepEqual(rows.find(r => r.name === '県債管理基金')?.unknown, ['県債管理基金繰入金']);
+});
+
+test('fundFlows: 数えない繰出金の事項の下の積立金は、親の額が読めなくても重ねない', () => {
+  const f = { basis: 'initial', accounts: [{ id: 'general', name: '一般会計' }],
+    rows: [row('general/expense/13-2-9', 'expense', '特別会計繰出金', 100, [
+      { name: '財政調整基金特別会計繰出金', amount: v(null) },
+      { name: '財政調整基金積立金', amount: v(100), parent: 0 },
+    ])] } as unknown as LocalBudgetFile;
+  assert.equal(fundFlows(f, fundRulesFor('fukuoka-pref')).byFund.has('財政調整基金'), false);
 });
 
 test('fundRows: 年度末現在高の多い順。予算にだけある基金は最後', () => {
