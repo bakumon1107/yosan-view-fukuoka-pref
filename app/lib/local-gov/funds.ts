@@ -173,14 +173,29 @@ export function fundFlows(file: LocalBudgetFile, rules: FundRules = NO_RULES): F
       return false;
     };
     let countedForMoku = false;
+    const counted: { i: number; fund: string }[] = [];
+    const pending: { i: number; fund: string }[] = [];
     items.forEach((it, i) => {
       if (underCounted(i)) return;
       const m = match(i);
       if (m && it.amount.v != null) {
         push(m, 'deposit', it.name, it.amount.v);
+        counted.push({ i, fund: m });
         if (m === mf) countedForMoku = true;
-      } else if (m) markUnknown(m, it.name);
+      } else if (m) pending.push({ i, fund: m });
     });
+    // 額の読めない事項は、その下（子・孫）で同じ基金の額を拾えたなら読めないとしない（内訳で額が決まった）
+    const isAncestor = (a: number, j: number) => {
+      const seen = new Set<number>([j]);
+      for (let p = items[j].parent; p !== undefined && !seen.has(p); p = items[p]?.parent) {
+        if (p === a) return true;
+        seen.add(p);
+      }
+      return false;
+    };
+    for (const u of pending) {
+      if (!counted.some(c => c.fund === u.fund && isAncestor(u.i, c.i))) markUnknown(u.fund, items[u.i].name);
+    }
     // 目の額が読めず、事項からもその基金の額を拾えなかった
     if (mf && r.amount.v == null && !countedForMoku) markUnknown(mf, r.moku.name);
   }
@@ -271,8 +286,11 @@ export function fundRows(funds: LocalFunds, flows: FundFlows | null): FundRow[] 
   });
   rows.sort((a, b) => (b.fund?.end ?? 0) - (a.fund?.end ?? 0));
   const known = new Set(funds.items.map(f => f.name));
-  for (const [name, fl] of flows?.byFund ?? []) {
+  // 予算にだけある基金: 額の読めた出入りがある基金と、額の読めない出入りだけがある基金の両方（読めない予定があることを表で示す）
+  const budgetOnly = new Set([...(flows?.byFund.keys() ?? []), ...(flows?.unknown.keys() ?? [])]);
+  for (const name of budgetOnly) {
     if (known.has(name)) continue;
+    const fl = flows?.byFund.get(name) ?? { deposit: [], withdraw: [] };
     rows.push({ name, fund: null, deposit: sum(fl.deposit), withdraw: sum(fl.withdraw), refs: [...fl.deposit, ...fl.withdraw], ...unknownOf(name) });
   }
   return rows;

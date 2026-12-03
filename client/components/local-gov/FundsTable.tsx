@@ -104,6 +104,10 @@ export function FundsTable({ rows, asOfLabel, budgetLabel, budgetHead = budgetLa
                         {asOfLabel}の調書に同じ名前の基金がない（その後に設けたか、名前が違う）
                       </span>
                     )}
+                    {/* 額の読めない積み立て・取り崩しがある（表の額は読めた分だけ） */}
+                    {r.unknown && r.unknown.length > 0 && (
+                      <span className="block text-[10px] text-mirai-text-muted">額の読めない予定あり（{r.unknown.join('・')}）</span>
+                    )}
                     {r.fund?.renamed_from && (
                       <span className="block text-[10px] text-mirai-text-muted">旧 {r.fund.renamed_from.join('・')}</span>
                     )}

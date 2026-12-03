@@ -83,6 +83,22 @@ test('fundEstimate: 額の読めない出入りがある基金は試算しない
   assert.deepEqual(rows.find(r => r.name === '県債管理基金')?.unknown, ['県債管理基金繰入金']);
 });
 
+test('fundFlows: 額の読めない事項の下で同じ基金の額を拾えたら、読めないとしない。読めない出入りだけの新設の基金も表に出す', () => {
+  const f = { basis: 'initial', accounts: [{ id: 'general', name: '一般会計' }],
+    rows: [
+      row('general/expense/2-1-7', 'expense', '宿泊税基金積立金', null, [
+        { name: '宿泊税基金積立金', amount: v(null) },
+        { name: '宿泊税基金積立金', amount: v(100), parent: 0 },
+      ]),
+      row('general/revenue/12-2-40', 'revenue', '新設基金繰入金', null),
+    ] } as unknown as LocalBudgetFile;
+  const fl = fundFlows(f);
+  assert.deepEqual(fl.byFund.get('宿泊税基金')?.deposit.map(x => x.amount), [100]);
+  assert.equal(fl.unknown.has('宿泊税基金'), false);
+  const rows = fundRows({ items: [] } as unknown as LocalFunds, fl);
+  assert.deepEqual(rows.find(r => r.name === '新設基金')?.unknown, ['新設基金繰入金']);
+});
+
 test('fundFlows: 数えない繰出金の事項の下の積立金は、親の額が読めなくても重ねない', () => {
   const f = { basis: 'initial', accounts: [{ id: 'general', name: '一般会計' }],
     rows: [row('general/expense/13-2-9', 'expense', '特別会計繰出金', 100, [
@@ -97,7 +113,8 @@ test('fundRows: 年度末現在高の多い順。予算にだけある基金は�
   const funds = { items: [fund('財政調整基金', 66_716_408_000), fund('減債基金', 749_255_770_000)] } as unknown as LocalFunds;
   const rows = fundRows(funds, fundFlows(budget));
   assert.deepEqual(rows.slice(0, 2).map(r => r.name), ['減債基金', '財政調整基金']);
-  assert.deepEqual(rows.slice(2).map(r => r.name).sort(), ['公共施設整備基金', '共助社会づくり基金', '市町村振興基金', '文化芸術振興基金']);
+  // 県債管理基金は額の読めない繰入金だけ（読めない予定があることを表で示す）
+  assert.deepEqual(rows.slice(2).map(r => r.name).sort(), ['県債管理基金', '公共施設整備基金', '共助社会づくり基金', '市町村振興基金', '文化芸術振興基金'].sort());
   assert.equal(rows[1].withdraw, 21_899_939_000);
   const culture = rows.find(r => r.name === '文化芸術振興基金');
   assert.equal(culture?.fund, null);
