@@ -1,0 +1,69 @@
+"""予算現額の内訳の抽出（extract_kessan_budget_parts.py）の単体テスト。
+目の行の字を小さく再現する（R6 の決算事項別明細書で実際に起きた形: 2つの層が 22.97pt ずれて重なる・負の額の印が文字コードなし）"""
+from conftest import load
+
+bp = load("extract_kessan_budget_parts.py", "extract_kessan_budget_parts")
+
+W = 2.567          # 数字1字の幅（R6 実測）
+SHIFT = 22.97      # もう1つの層のずれ
+
+
+def num(value: str, right: float) -> list[dict]:
+    """右端が right の数字の字（1つの層）"""
+    out = []
+    x1 = right
+    for ch in reversed(value):
+        out.append({"text": ch, "x0": x1 - W, "x1": x1})
+        x1 -= W
+    return out
+
+
+def row(values: list[str], total_edge: float, two_layers: bool = True) -> list[dict]:
+    """内訳の列（左から）と計の行。two_layers なら、22.97pt 左にもう1つの層を重ねる"""
+    n = len(values)
+    cs = []
+    for k, v in enumerate(values):
+        cs += num(v, total_edge - bp.PITCH * (n - 1 - k))
+    if two_layers:
+        cs += [{**c, "x0": c["x0"] - SHIFT, "x1": c["x1"] - SHIFT} for c in list(cs)]
+    return cs
+
+
+def test_general_row_with_two_layers():
+    cs = row(["776148000", "2586687000", "2666070000", "0", "6028905000"], 317.3)
+    assert bp.parse_row(cs) == {"initial": 776148000, "supplementary": 2586687000, "carried_in": 2666070000,
+                                "reserve_and_transfer": 0, "total": 6028905000}
+
+
+def test_negative_with_a_cid_mark():
+    # R6 p.255 軽油引取税交付金: 流用 ▲29,047,000 の「▲」が文字コードなしの字
+    cs = row(["11311692000", "150297000", "0", "29047000", "11432942000"], 317.3, two_layers=False)
+    first = min((c for c in cs if c["x1"] <= 279.7 + 0.1 and c["x1"] > 250), key=lambda c: c["x0"])
+    cs.append({"text": "(cid:1720)", "x0": first["x0"] - 4.5, "x1": first["x0"]})
+    assert bp.parse_row(cs)["reserve_and_transfer"] == -29047000
+
+
+def test_special_row_has_six_columns_and_single_layer_page():
+    cs = row(["6701285000", "21893000", "0", "0", "0", "6723178000"], 398.6)
+    p = bp.parse_row(cs)
+    assert p["initial"] == 6701285000 and p["supplementary"] == 21893000 and p["elastic"] == 0
+    # 一般会計で1層だけのページ（計の右端 294.3）
+    cs = row(["2148308000", "49758000", "0", "20374000", "2218440000"], 294.3, two_layers=False)
+    assert bp.parse_row(cs)["reserve_and_transfer"] == 20374000
+
+
+def test_row_that_does_not_add_up_is_not_a_moku_row():
+    assert bp.parse_row(row(["100", "1", "0", "0", "102"], 317.3)) is None
+
+
+def test_find_parts_in_document_order_and_fails_when_missing():
+    rows = {10: [row(["100", "0", "0", "0", "100"], 317.3), row(["100", "0", "0", "0", "100"], 317.3)],
+            11: [row(["50", "10", "0", "0", "60"], 317.3)]}
+    moku = [{"款": 1, "項": 1, "目": 1, "目名": "甲", "予算現額": 100, "pdf_page": 10},
+            {"款": 1, "項": 1, "目": 2, "目名": "乙", "予算現額": 100, "pdf_page": 10},
+            {"款": 1, "項": 2, "目": 1, "目名": "丙", "予算現額": 60, "pdf_page": 11},
+            {"款": 1, "項": 2, "目": 2, "目名": "丁", "予算現額": 70, "pdf_page": 11}]
+    parts, fails = bp.find_parts(rows, moku)
+    # 同じ額の目が並んでも、前の目で見つけた行より後ろから探す
+    assert [(p["目名"], p["pdf_page"]) for p in parts] == [("甲", 10), ("乙", 10), ("丙", 11)]
+    assert len(fails) == 1 and "丁" in fails[0]

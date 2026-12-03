@@ -9,6 +9,7 @@ export_fukuoka_pref.py の main から呼ぶ（index.json を1か所で書くた
     kessan-bukyoku.json … 一般会計の部局別の目と「決算の内容」「不用額の内容」（extract_kessan_bukyoku.py）
     kessan-toku.json    … 特別会計の歳入の款・歳出の款項目と説明（extract_kessan_toku.py）
     kessan-setsu.json   … 一般会計・特別会計の目ごとの節（extract_kessan_setsu.py --toku）
+    kessan-budget-parts.json … 目ごとの予算現額の内訳（当初・補正・前年度からの繰越・予備費と流用。extract_kessan_budget_parts.py）
 
 行は歳出の目だけ（歳入は図に描かないので、会計 × 款の表 revenue_by_kan にする）。金額は円（資料が円単位）。
 名前・金額の出典は text（テキスト PDF）。節の名前は節番号で決まる施行規則の節名（reference）。細節は入れない（名前の 1/4 が文字コードなし）。
@@ -57,6 +58,27 @@ def build(work: str, special_slugs: dict[str, str]):
         key = (special_name(m["会計"]) if "会計" in m else "一般会計", m["款"], m["項"], m["目"])
         setsu_of[key] = m
 
+    # 予算現額の内訳: (会計の名前, 款, 項, 目) → 内訳（設計: docs/local-gov/tasks/20261129_2158_基金のR8試算と予算現額の内訳の設計.md 3章）。
+    # 抽出の確かめの失敗（fails）があれば止める（抽出は失敗しても JSON を書くので、終了コードを見ない使い方でも入れない）
+    bparts = load("kessan-budget-parts.json")
+    if bparts.get("fails") is None:
+        raise SystemExit("決算: kessan-budget-parts.json に fails がない（古い抽出の出力。extract_kessan_budget_parts.py を流し直す）")
+    if bparts["fails"]:
+        raise SystemExit("決算: 予算現額の内訳の抽出の確かめが通っていない:\n" + "\n".join(bparts["fails"]))
+    parts_of: dict[tuple, dict] = {}
+    for m in bparts["目"]:
+        parts_of[(special_name(m["会計"]) if "会計" in m else "一般会計", m["款"], m["項"], m["目"])] = m
+
+    def budget_parts(key):
+        m = parts_of.get(key)
+        if not m:
+            return {}
+        p = {k: val(m[k]) for k in ("initial", "supplementary", "carried_in", "reserve_and_transfer")}
+        # 弾力条項適用額（特別会計だけの列）は 0 でないときだけ入れる（R6 はすべて 0）
+        if m.get("elastic"):
+            p["elastic"] = val(m["elastic"])
+        return {"budget_parts": p}
+
     def setsu_rows(key):
         m = setsu_of.get(key)
         if not m:
@@ -86,7 +108,7 @@ def build(work: str, special_slugs: dict[str, str]):
                 ss, spages = setsu_rows(("一般会計", *key))
                 row = {"id": "general/expense/{}-{}-{}".format(*key), "account": "general", "side": "expense",
                        "kan": named(kan["no"], kan["name"]), "kou": named(kou["no"], kou["name"]), "moku": named(mo["no"], mo["name"]),
-                       **{k: val(mo[s]) for k, s in COLS.items()},
+                       **{k: val(mo[s]) for k, s in COLS.items()}, **budget_parts(("一般会計", *key)),
                        "pages": [{"source": SRC_GAIYOU, "page": mo["pdf_page"]}] + spages}
                 if dept_of.get(key):
                     row["by_department"] = dept_of[key]
@@ -117,6 +139,7 @@ def build(work: str, special_slugs: dict[str, str]):
                 row = {"id": f"{aid}/expense/" + "{}-{}-{}".format(*key), "account": aid, "side": "expense",
                        "kan": named(kou["款"], kan_names[kou["款"]]), "kou": named(kou["項"], kou["項名"]),
                        "moku": named(mo["no"], mo["name"]), **{k: val(mo[s]) for k, s in COLS.items()},
+                       **budget_parts((name, *key)),
                        # 出典は、その項の目の表があるページ（古い抽出の出力には項のページがないので会計の最初のページ）
                        "pages": [{"source": SRC_GAIYOU, "page": kou.get("pdf_page", acc["pdf_page"])}] + spages}
                 ex = explanation(mo)
@@ -152,11 +175,17 @@ def revenue_row(account, no, name, d, overpaid, over_note=None):
 
 def check(rows, revenue, kmk, toku):
     """目ごとの検算（予算現額の式・節の合計・部局の内訳の合計）と、会計ごとの合計の突き合わせ。"""
-    rules = {"予算現額の式": 0, "節の合計": 0, "部局の内訳": 0}
+    rules = {"予算現額の式": 0, "節の合計": 0, "部局の内訳": 0, "予算現額の内訳": 0}
     all_ok, ng = 0, []
     for r in rows:
         v = lambda k: r[k]["v"]  # noqa: E731
         ok1 = v("amount") + v("carried_over") + v("unused") == v("budget_current")
+        # 予算現額の内訳（当初・補正・前年度からの繰越・予備費と流用・弾力条項）の和 = 予算現額。予算現額のある目は内訳が必ずある
+        if "budget_parts" in r:
+            ok4 = sum(x["v"] for x in r["budget_parts"].values()) == v("budget_current")
+        else:
+            ok4 = not v("budget_current")
+        rules["予算現額の内訳"] += ok4
         ok2 = "setsu" not in r or sum(s["amount"]["v"] for s in r["setsu"]) == v("amount")
         # 一般会計の目は部局別の表に必ず載る（R6 で 234目すべて）。内訳が欠けたら検算の失敗にする。特別会計は部局の内訳がない
         if r["account"] == "general" and "by_department" not in r:
@@ -166,7 +195,7 @@ def check(rows, revenue, kmk, toku):
         rules["予算現額の式"] += ok1
         rules["節の合計"] += ok2
         rules["部局の内訳"] += ok3
-        if ok1 and ok2 and ok3:
+        if ok1 and ok2 and ok3 and ok4:
             all_ok += 1
         else:
             ng.append(r["id"])
@@ -188,6 +217,7 @@ def check(rows, revenue, kmk, toku):
     no_setsu = sum(1 for r in rows if "setsu" not in r and r["budget_current"]["v"])
     ext["節_事項別明細書"] = f"予算現額のある目 {sum(1 for r in rows if r['budget_current']['v'])} のうち節あり " \
                        f"{sum(1 for r in rows if 'setsu' in r)}（節なし {no_setsu}）"
+    ext["予算現額の内訳_事項別明細書"] = f"内訳あり {sum(1 for r in rows if 'budget_parts' in r)} 目"
     ok = not ng and spent_general == want and n_ok == n_acc and no_setsu == 0 and toku_fail == 0
     rev_ok = sum(1 for x in revenue if x["amount"]["v"] - (x.get("overpaid") or {"v": 0})["v"] + x["deficit_loss"]["v"]
                  + x["uncollected"]["v"] == x["assessed"]["v"])

@@ -118,6 +118,24 @@
     "v": 60532850,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 2319841000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 26370000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -289,6 +307,24 @@
    "unused": {
     "v": 44183072,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 674085000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 14412000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -497,6 +533,24 @@
    "unused": {
     "v": 132237691,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 13487330000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 7160033000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 110884358,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 32530000,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -746,6 +800,24 @@
     "v": 21187394,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 6425095000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 201433000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 101110000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 74377000,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -963,6 +1035,24 @@
     "v": 1369527,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 547068000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -22125000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": -8000000,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -1152,6 +1242,24 @@
     "v": 5848966,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 305169000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -6622000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": -40697000,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -1333,6 +1441,24 @@
     "v": 318628,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 2139000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -1449,6 +1575,24 @@
    "unused": {
     "v": 1962246,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 354002000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -19163000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": -21947000,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -1616,6 +1760,24 @@
     "v": 39088,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 1236572000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -7026000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": -2459000,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -1760,6 +1922,24 @@
     "v": 1228,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 9358000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": -1010000,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -1867,6 +2047,24 @@
    "unused": {
     "v": 38158984,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 4028312000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 27564488000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": -32794000,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -2025,6 +2223,24 @@
    "unused": {
     "v": 16468181,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 2148308000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 49758000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 20374000,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -2233,6 +2449,24 @@
    "unused": {
     "v": 52991715,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 915350000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -29624000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 24273000,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -2447,6 +2681,24 @@
     "v": 230609361,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 6741306000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 189090000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 581355000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -2601,6 +2853,24 @@
     "v": 257,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 13007000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 169000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -2727,6 +2997,24 @@
     "v": 766739,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 74355000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -2852,6 +3140,24 @@
    "unused": {
     "v": 52613163,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 2727692000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -58010000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -2997,6 +3303,24 @@
    "unused": {
     "v": 38661269,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 856961000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -19022000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": -44647000,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -3169,6 +3493,24 @@
    "unused": {
     "v": 22101636,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 4799476000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 105101000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -3350,6 +3692,24 @@
    "unused": {
     "v": 67539819,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 11258309000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 80731000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 3285777,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -3541,6 +3901,24 @@
     "v": 8490343,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 432519000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 337000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -3713,6 +4091,24 @@
     "v": 284921,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 1543006000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -238280000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -3820,6 +4216,24 @@
    "unused": {
     "v": 1806074,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 104835000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -4290000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -3983,6 +4397,24 @@
     "v": 991813,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 7132000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -372000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -4117,6 +4549,24 @@
    "unused": {
     "v": 20958600,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 0,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 1810360000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -4290,6 +4740,24 @@
     "v": 3390000,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 0,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 36929000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -4388,6 +4856,24 @@
    "unused": {
     "v": 30372919,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 0,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 2625970000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -4561,6 +5047,24 @@
     "v": 17000,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 0,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 15040000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -4650,6 +5154,24 @@
    "unused": {
     "v": 3229903,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 0,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 123909000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 14621000,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -4804,6 +5326,24 @@
     "v": 820073,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 0,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 3596000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -4893,6 +5433,24 @@
    "unused": {
     "v": 23361119,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 972336000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 129590000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -5093,6 +5651,24 @@
     "v": 3660193,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 212486000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -1989000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -5227,6 +5803,24 @@
    "unused": {
     "v": 4759610,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 119276000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -5380,6 +5974,24 @@
    "unused": {
     "v": 5478868,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 350760000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 37978000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -5543,6 +6155,24 @@
    "unused": {
     "v": 19850920,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 457528000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -82284000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -5716,6 +6346,24 @@
     "v": 1264332,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 2473000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -5843,6 +6491,24 @@
     "v": 90613,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 9993000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -5959,6 +6625,24 @@
    "unused": {
     "v": 6668590,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 235745000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 22453000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 269500,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -6141,6 +6825,24 @@
     "v": 283207,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 23280000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -384000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -6293,6 +6995,24 @@
    "unused": {
     "v": 3130604,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 319539000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -3015000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -6473,6 +7193,24 @@
    "unused": {
     "v": 122555344,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 6790372000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 183900000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -6682,6 +7420,24 @@
     "v": 44273146,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 348056000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -10004000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 61917640,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -6881,6 +7637,24 @@
     "v": 0,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 580267000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -6961,6 +7735,24 @@
    "unused": {
     "v": 73251765,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 2740137000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -45704000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -7143,6 +7935,24 @@
     "v": 72060289,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 982667000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -68696000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -7314,6 +8124,24 @@
    "unused": {
     "v": 229921368,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 5263223000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 932657000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -7496,6 +8324,24 @@
     "v": 71388467,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 673293000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 10935000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 28075000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -7677,6 +8523,24 @@
     "v": 3529319,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 421522000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 6098000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 13878000,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -7802,6 +8666,24 @@
    "unused": {
     "v": 1811985,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 25888000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -3896000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -7964,6 +8846,24 @@
    "unused": {
     "v": 28029001,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 258196000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -7129000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -8146,6 +9046,24 @@
     "v": 7020675,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 214352000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -6036000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": -13878000,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -8317,6 +9235,24 @@
    "unused": {
     "v": 500877092,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 1215810000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 129956000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 747891000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -8526,6 +9462,24 @@
     "v": 15635436,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 497185000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 92371000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -8697,6 +9651,24 @@
    "unused": {
     "v": 1615863654,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 13805566000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 7063592000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 975264220,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -8897,6 +9869,24 @@
     "v": 378100216,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 1398139000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -14325000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 312312000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -9078,6 +10068,24 @@
     "v": 827111730,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 225166000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 595118000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 1136273000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -9249,6 +10257,24 @@
    "unused": {
     "v": 9583813,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 83375724000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 5532083000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -9431,6 +10457,24 @@
     "v": 10536793,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 49847164000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -1088223000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -9602,6 +10646,24 @@
    "unused": {
     "v": 1682112382,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 66485459000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 5833904000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 3837947760,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -9793,6 +10855,24 @@
     "v": 149582586,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 318586000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 284693000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 211086000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -9956,6 +11036,24 @@
     "v": 21999498,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 3820316000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -36161000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -10092,6 +11190,24 @@
     "v": 718266730,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 4863258000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 204172000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 2273434607,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -10182,6 +11298,24 @@
    "unused": {
     "v": 77359717,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 1846938000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -127291000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -10418,6 +11552,24 @@
     "v": 15940148,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 716064000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -85546000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 4000000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -10598,6 +11750,24 @@
    "unused": {
     "v": 101867380,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 834440000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -76154000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 2203300,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -10789,6 +11959,24 @@
     "v": 2886295,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 339781000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 36256000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 187888000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -10959,6 +12147,24 @@
    "unused": {
     "v": 29998481,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 1946626000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 120648000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 85333000,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -11171,6 +12377,24 @@
    "unused": {
     "v": 156257297,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 5113610000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -30276000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 21472200,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": -85333000,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -11398,6 +12622,24 @@
     "v": 286551542,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 4228277000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 16531000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 75023000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -11588,6 +12830,24 @@
     "v": 815110100,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 945651000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 69542000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -11759,6 +13019,24 @@
    "unused": {
     "v": 1192307636,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 12085587000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 1315523000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 978744000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 26323000,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -11968,6 +13246,24 @@
     "v": 894687860,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 48669978000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 5830668000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 3587000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": -36476000,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -12103,6 +13399,24 @@
    "unused": {
     "v": 178737328,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 4927868000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -440279000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 121584000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -12275,6 +13589,24 @@
    "unused": {
     "v": 13837093,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 526746000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 18993000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 10153000,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -12484,6 +13816,24 @@
     "v": 138322708,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 1124267000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 28207000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -12664,6 +14014,24 @@
    "unused": {
     "v": 1065123693,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 1753295000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 3513806000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 1631886000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -12846,6 +14214,24 @@
     "v": 57457019,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 10198697000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 1509609000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -12972,6 +14358,24 @@
    "unused": {
     "v": 245227208,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 47372692000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 5810004000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -13117,6 +14521,24 @@
    "unused": {
     "v": 1736775377,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 776148000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 2586687000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 2666070000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -13326,6 +14748,24 @@
     "v": 74654317,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 2685582000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 6867000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -13507,6 +14947,24 @@
     "v": 1397675015,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 29839933000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 108266000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -13597,6 +15055,24 @@
    "unused": {
     "v": 4589499,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 196888000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 10343000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 1053000,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -13705,6 +15181,24 @@
    "unused": {
     "v": 1688964,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 10422925000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 850399000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -13822,6 +15316,24 @@
    "unused": {
     "v": 20002553,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 90302000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -12210000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -14004,6 +15516,24 @@
     "v": 21159690,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 926293000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -102847000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": -1053000,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -14184,6 +15714,24 @@
    "unused": {
     "v": 17781940,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 1382799000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 11031000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -14375,6 +15923,24 @@
     "v": 400135,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 976000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -14492,6 +16058,24 @@
    "unused": {
     "v": 9127548,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 494622000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -5710000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 9156000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -14637,6 +16221,24 @@
    "unused": {
     "v": 20218255,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 1469883000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -22074000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -14800,6 +16402,24 @@
    "unused": {
     "v": 636349946,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 2861641000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -419574000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -15018,6 +16638,24 @@
     "v": 29894905,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 368247000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -10363000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -15163,6 +16801,24 @@
     "v": 9118218,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 65571000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -15289,6 +16945,24 @@
    "unused": {
     "v": 1412626,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 159690000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 818000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -15460,6 +17134,24 @@
    "unused": {
     "v": 483094142,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 5059605000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -168269000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 480878000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -15678,6 +17370,24 @@
     "v": 133529567,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 2869166000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -68269000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 390827500,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -15840,6 +17550,24 @@
    "unused": {
     "v": 12499343,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 333674000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -105221000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 209330000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -16031,6 +17759,24 @@
     "v": 2333653,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 317010000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -34213000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -16201,6 +17947,24 @@
    "unused": {
     "v": 46314643,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 1258803000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -561007000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 572291000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -16428,6 +18192,24 @@
     "v": 58966521,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 4553018000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -119842000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -16581,6 +18363,24 @@
    "unused": {
     "v": 2246838384,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 2988434000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 740486000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 2565767000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -16762,6 +18562,24 @@
    "unused": {
     "v": 1147985036,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 3994071000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 2595764000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 2322656000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -16953,6 +18771,24 @@
     "v": 22057743,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 193734000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -61140000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -17115,6 +18951,24 @@
    "unused": {
     "v": 6812530,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 869576000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -23316000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -17296,6 +19150,24 @@
    "unused": {
     "v": 561653319,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 1034414000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 1377336000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 3759000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -17496,6 +19368,24 @@
     "v": 2082917,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 1598983000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 49180000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -17621,6 +19511,24 @@
    "unused": {
     "v": 1363873900,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 12658193000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 5041093000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 8375948080,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 110000,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -17839,6 +19747,24 @@
     "v": 889246,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 1374470000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 87727000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -18009,6 +19935,24 @@
    "unused": {
     "v": 34102680,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 738909000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 138801000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 153819000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -18208,6 +20152,24 @@
    "unused": {
     "v": 854509222,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 3231066000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 635109000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 2597571464,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -18417,6 +20379,24 @@
     "v": 1465348564,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 4863802000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 270292000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 2398588364,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -18625,6 +20605,24 @@
     "v": 91003402,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 3157712000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 38388000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -18806,6 +20804,24 @@
     "v": 2289733,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 258648000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -2358000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 17636990,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -18958,6 +20974,24 @@
    "unused": {
     "v": 2679720,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 31262000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 3092000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -19121,6 +21155,24 @@
     "v": 12134680,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 994321000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 63438000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -19283,6 +21335,24 @@
    "unused": {
     "v": 3365758,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 3742432000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -111985000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 72257706,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -19491,6 +21561,24 @@
     "v": 209103,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 1388000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -104000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -19607,6 +21695,24 @@
    "unused": {
     "v": 3177367,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 81728000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -9158000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -19770,6 +21876,24 @@
     "v": 77621,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 207741000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -1573000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -19904,6 +22028,24 @@
    "unused": {
     "v": 5872550,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 321102000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -20210000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -20113,6 +22255,24 @@
     "v": 554292,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 184424000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -8165000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 3438423,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -20247,6 +22407,24 @@
    "unused": {
     "v": 140150000,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 1119418000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 39222000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 565335641,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -20419,6 +22597,24 @@
    "unused": {
     "v": 39740144,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 265661194000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -294467000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -20655,6 +22851,24 @@
     "v": 1562328046,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 4898209000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 5014116000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 6059001867,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -20836,6 +23050,24 @@
     "v": 12732241,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 182593000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -9933000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -20981,6 +23213,24 @@
     "v": 72985,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 34612000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -21106,6 +23356,24 @@
    "unused": {
     "v": 21394315,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 1899914000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 122606000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 197015000,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -21270,6 +23538,24 @@
     "v": 193104668,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 463622000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 300027000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 251986142,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": -48354000,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -21405,6 +23691,24 @@
    "unused": {
     "v": 115002933,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 31264000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 2117874000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 1877016608,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -21559,6 +23863,24 @@
    "unused": {
     "v": 3498019,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 38126000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -21721,6 +24043,24 @@
    "unused": {
     "v": 3462345,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 144448000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -22673000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -21910,6 +24250,24 @@
    "unused": {
     "v": 287687129,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 2077134000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 1215117000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 451748700,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": -148661000,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -22101,6 +24459,24 @@
     "v": 383139044,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 2415129000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -35525000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 15197000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -22245,6 +24621,24 @@
    "unused": {
     "v": 88776807,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 3862376000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 140662000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 85000000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -22435,6 +24829,24 @@
    "unused": {
     "v": 19072192,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 2613501000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -183590000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 12194000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 1078000,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -22644,6 +25056,24 @@
     "v": 3555977,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 43397000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -22778,6 +25208,24 @@
    "unused": {
     "v": 3026358,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 1195420000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 93798000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -22977,6 +25425,24 @@
     "v": 10295701,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 127339000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 2454000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -23140,6 +25606,24 @@
     "v": 16028246,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 161296000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 63105000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -23302,6 +25786,24 @@
    "unused": {
     "v": 163855352,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 4928283000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 71220000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 124800000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 269500,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -23529,6 +26031,24 @@
     "v": 52619483,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 7953036000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -1695985000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 1323306000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 58582000,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -23700,6 +26220,24 @@
    "unused": {
     "v": 9832286860,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 40838755000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 20289500000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 25463193325,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -23918,6 +26456,24 @@
     "v": 513200000,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 4811474000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 2011736000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 3925080000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -24035,6 +26591,24 @@
    "unused": {
     "v": 10481000,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 1394508000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -121086000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 616636000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -24225,6 +26799,24 @@
    "unused": {
     "v": 69952501,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 4676735000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 102505000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 1509891200,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 1114300,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -24434,6 +27026,24 @@
     "v": 2904999789,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 27219338000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 16054816000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 22263245634,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -24569,6 +27179,24 @@
    "unused": {
     "v": 35583333,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 7077147000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 4819894000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 10446643000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -24760,6 +27388,24 @@
     "v": 100000,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 846123000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 396100000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 853139000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -24886,6 +27532,24 @@
    "unused": {
     "v": 6743570,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 64102000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -25031,6 +27695,24 @@
    "unused": {
     "v": 10490788,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 653376000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 46835000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 15744000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -25240,6 +27922,24 @@
     "v": 285869423,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 3887385000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 695640000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 1759236000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -25348,6 +28048,24 @@
    "unused": {
     "v": 43939908,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 1850294000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 116719000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 65737450,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -25539,6 +28257,24 @@
     "v": 0,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 585000000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -102516000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 117484000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -25619,6 +28355,24 @@
    "unused": {
     "v": 824821169,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 9246572000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 1606743000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 3698508000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -25810,6 +28564,24 @@
     "v": 11192101,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 3766572000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -347760000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 1988620700,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -25982,6 +28754,24 @@
     "v": 776,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 2182079000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -144613000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -26062,6 +28852,24 @@
    "unused": {
     "v": 1589734,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 6962000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -26197,6 +29005,24 @@
    "unused": {
     "v": 5480084,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 353708000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -18351000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 4029000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -26351,6 +29177,24 @@
    "unused": {
     "v": 11662061,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 5839530000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -33154000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 2349126068,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -26560,6 +29404,24 @@
     "v": 41013017,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 1199988000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -144411000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -26641,6 +29503,24 @@
    "unused": {
     "v": 2797427,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 289481000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 849000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -26804,6 +29684,24 @@
     "v": 1828014,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 5277697000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -715538000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 524911000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -26920,6 +29818,24 @@
    "unused": {
     "v": 744292,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 19138000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -816000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -27055,6 +29971,24 @@
    "unused": {
     "v": 683936163,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 118690239000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 3085449000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -27273,6 +30207,24 @@
     "v": 144128700,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 1898882000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -111000000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 43560000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -27399,6 +30351,24 @@
    "unused": {
     "v": 72564525,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 14253957000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -32787000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 59785000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -27554,6 +30524,24 @@
     "v": 105002087,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 2533275000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -32000000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 82931000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -27699,6 +30687,24 @@
     "v": 7606611,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 53535000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -27798,6 +30804,24 @@
    "unused": {
     "v": 18488725,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 1555897000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -27953,6 +30977,24 @@
     "v": 9974072,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 954516000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -5000000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -28088,6 +31130,24 @@
    "unused": {
     "v": 34882017,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 826025000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -2000000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -28225,6 +31285,24 @@
     "v": 326351,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 18019000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -28359,6 +31437,24 @@
    "unused": {
     "v": 8194574,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 3259220000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -72397000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -28559,6 +31655,24 @@
     "v": 867337641,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 19799389000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 929881000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -28739,6 +31853,24 @@
    "unused": {
     "v": 375034450,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 17599142000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 8356564000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 251400000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -28957,6 +32089,24 @@
     "v": 587072,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 48865000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -7337000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -29037,6 +32187,24 @@
    "unused": {
     "v": 7063336,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 261269000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -6212000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -29182,6 +32350,24 @@
    "unused": {
     "v": 10668015,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 353408000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -2283000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -29373,6 +32559,24 @@
     "v": 639743741,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 81060051000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 3264490000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -29490,6 +32694,24 @@
    "unused": {
     "v": 577071858,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 47213160000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 1516887000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -29617,6 +32839,24 @@
    "unused": {
     "v": 300083,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 32148000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -29761,6 +33001,24 @@
    "unused": {
     "v": 382013811,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 48661664000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 793387000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -29924,6 +33182,24 @@
    "unused": {
     "v": 63690121,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 4140812000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -20066000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": -5334000,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -30142,6 +33418,24 @@
     "v": 3762171,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 170910000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -823000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -30331,6 +33625,24 @@
     "v": 464195,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 104912000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -650000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 5334000,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -30447,6 +33759,24 @@
    "unused": {
     "v": 8773917,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 14292766000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -100778000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 4771219525,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -30593,6 +33923,24 @@
     "v": 55450,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 6573000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -30718,6 +34066,24 @@
    "unused": {
     "v": 100952838,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 548968000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -30872,6 +34238,24 @@
    "unused": {
     "v": 2211453,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 74574000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 7516000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -31043,6 +34427,24 @@
    "unused": {
     "v": 138049906,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 18393452000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 858944000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 8166000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -31252,6 +34654,24 @@
     "v": 34050282,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 2499970000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -423669000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -31406,6 +34826,24 @@
     "v": 10448662,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 7943709000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -33131000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 4083936148,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -31550,6 +34988,24 @@
    "unused": {
     "v": 5125198,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 2273787000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -67094000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 48415000,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -31741,6 +35197,24 @@
     "v": 1702264,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 616356000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 5271000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": -48415000,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -31930,6 +35404,24 @@
     "v": 12035883,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 385690000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 89611000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 58974000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -32101,6 +35593,24 @@
    "unused": {
     "v": 18059782,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 332557000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -9707000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -32292,6 +35802,24 @@
     "v": 36000,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 10548000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -32381,6 +35909,24 @@
    "unused": {
     "v": 3360080,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 104340000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 49902000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 20105000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -32580,6 +36126,24 @@
     "v": 3207260,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 280239000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -2849000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -32750,6 +36314,24 @@
    "unused": {
     "v": 28283058,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 864033000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 34216000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 47742000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 93028000,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -32950,6 +36532,24 @@
     "v": 55799880,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 1077491000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -57843000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": -13273000,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -33131,6 +36731,24 @@
     "v": 21599110,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 894466000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 3504000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 51267000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": -79755000,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -33285,6 +36903,24 @@
     "v": 4619102,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 13571000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -644000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 3421000,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -33438,6 +37074,24 @@
     "v": 18975680,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 1392360000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 21271000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -33519,6 +37173,24 @@
    "unused": {
     "v": 44835614,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 2088919000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 86817000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 15703000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -33656,6 +37328,24 @@
     "v": 61848196,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 1701133000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 23280000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 42383000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -33791,6 +37481,24 @@
    "unused": {
     "v": 2076772,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 7889000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -33935,6 +37643,24 @@
    "unused": {
     "v": 563360633,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 57484772000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -1934438000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 226918000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -34089,6 +37815,24 @@
    "unused": {
     "v": 11867483,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 295748000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -65731000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -34253,6 +37997,24 @@
     "v": 636633000,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 5241499000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -661011000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 2413814097,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -34397,6 +38159,24 @@
    "unused": {
     "v": 221571730,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 1014214000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -315000000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 909220730,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -34543,6 +38323,24 @@
     "v": 0,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 60681000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -60681000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 282758000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -34651,6 +38449,24 @@
     "v": 1554000,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 0,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 1554000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -34732,6 +38548,24 @@
    "unused": {
     "v": 0,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 886467000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -3496000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 2000000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -34877,6 +38711,24 @@
     "v": 10747800,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 8344896000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -1119518000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 10600962492,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -35004,6 +38856,24 @@
     "v": 392,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 20808000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 73857000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -35084,6 +38954,24 @@
    "unused": {
     "v": 19766900,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 68973000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 63358000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -35226,6 +39114,24 @@
     "v": 700,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 0,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 5278000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 16814000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -35315,6 +39221,24 @@
    "unused": {
     "v": 223923520,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 0,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 633853890,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -35434,6 +39358,24 @@
     "v": 1252,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 221401281000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 6356000,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -35514,6 +39456,24 @@
    "unused": {
     "v": 3650904,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 24950634000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -1530257000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": -6356000,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -35604,6 +39564,24 @@
    "unused": {
     "v": 13320022,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 819064000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -28464000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -35723,6 +39701,24 @@
     "v": 33794000,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 489748000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 69732000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -35804,6 +39800,24 @@
    "unused": {
     "v": 1000,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 1000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -35887,6 +39901,24 @@
     "v": 48553000,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 172612000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 107508000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 29047000,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -35968,6 +40000,24 @@
    "unused": {
     "v": 174646000,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 3593282000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 2053572000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": -98765000,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -36051,6 +40101,24 @@
     "v": 0,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 4408371000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 3045972000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 92390000,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -36131,6 +40199,24 @@
    "unused": {
     "v": 0,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 13377998000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 1721834000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": -17672000,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -36213,6 +40299,24 @@
     "v": 1759379,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 244299469000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 32743403000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -36294,6 +40398,24 @@
     "v": 0,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 129185506000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 3570830000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 24047000,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -36374,6 +40496,24 @@
    "unused": {
     "v": 15813675,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 748357000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 17580000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -36457,6 +40597,24 @@
     "v": 314131792,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 11311692000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 150297000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": -29047000,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -36538,6 +40696,24 @@
    "unused": {
     "v": 141955155,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 3300994000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 129195000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -36621,6 +40797,24 @@
     "v": 0,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 0,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 24011036000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -36702,6 +40896,24 @@
     "v": 115045623,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 200000000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": -84954377,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -36780,6 +40992,24 @@
     "v": 2,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 17512000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 24052113000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -36839,6 +41069,24 @@
    "unused": {
     "v": 1252,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 492222281000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 6356000,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -36909,6 +41157,24 @@
     "v": 3363928,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 32574006000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -1134187000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": -6356000,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -36978,6 +41244,24 @@
     "v": 13090730,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 814208000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -28464000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -37038,6 +41322,24 @@
    "unused": {
     "v": 0,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 217000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -37108,6 +41410,24 @@
     "v": 207285,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 22094000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 8004000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -37167,6 +41487,24 @@
    "unused": {
     "v": 4104729,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 86983000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": -104,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -37301,6 +41639,24 @@
     "v": 0,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 713000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 104,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -37360,6 +41716,24 @@
    "unused": {
     "v": 1081330,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 1486000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -37458,6 +41832,24 @@
     "v": 202000,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 2781000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -37545,6 +41937,24 @@
     "v": 2340860130,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 351427603000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 3623602000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -37605,6 +42015,24 @@
    "unused": {
     "v": 847795000,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 12146696000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -423705000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -37667,6 +42095,24 @@
     "v": 106,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 68504692000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -495410000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -37726,6 +42172,24 @@
    "unused": {
     "v": 239,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 3903000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -37787,6 +42251,24 @@
     "v": 369,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 135342000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 3004000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -37846,6 +42328,24 @@
    "unused": {
     "v": 735,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 3203000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -37907,6 +42407,24 @@
     "v": 347,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 22754569000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -37967,6 +42485,24 @@
     "v": 979,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 31000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -38026,6 +42562,24 @@
    "unused": {
     "v": 314064408,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 1241778000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -38088,6 +42642,24 @@
     "v": 242,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 474000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -38147,6 +42719,24 @@
    "unused": {
     "v": 762547,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 201119000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -98672000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -38244,6 +42834,24 @@
     "v": 283,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 3632000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 7117938000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -38303,6 +42911,24 @@
    "unused": {
     "v": 592,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 9924000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -38364,6 +42990,24 @@
     "v": 584,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 0,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 2784000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -38423,6 +43067,24 @@
    "unused": {
     "v": 859,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 0,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 3629000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -38484,6 +43146,24 @@
     "v": 0,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 0,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 100787000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -38543,6 +43223,24 @@
    "unused": {
     "v": 0,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 0,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 48417000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -38604,6 +43302,24 @@
     "v": 500000000,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 500000000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -38660,6 +43376,24 @@
    "unused": {
     "v": 119719989,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 433715000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -38785,6 +43519,24 @@
     "v": 0,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 722000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 90018000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -38844,6 +43596,24 @@
    "unused": {
     "v": 317393,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 4589000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -38968,6 +43738,24 @@
     "v": 12390000,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 24452000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -39046,6 +43834,24 @@
    "unused": {
     "v": 589227,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 285186000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -39170,6 +43976,24 @@
     "v": 13405015,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 29409000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -39276,6 +44100,24 @@
     "v": 370975,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 648000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -39355,6 +44197,24 @@
     "v": 24000000,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 88500000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -39433,6 +44293,24 @@
    "unused": {
     "v": 902412,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 1045000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -39522,6 +44400,24 @@
     "v": 60000000,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 60000000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -39582,6 +44478,24 @@
    "unused": {
     "v": 3021961,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 9418000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -1307000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -39715,6 +44629,24 @@
     "v": 1000,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 7250000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -995000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -39793,6 +44725,24 @@
     "v": 0,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 3256000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -39852,6 +44802,24 @@
    "unused": {
     "v": 12711522,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 374174000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -86690000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -39932,6 +44900,24 @@
     "v": 9150,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 202000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 237000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -39991,6 +44977,24 @@
    "unused": {
     "v": 380109,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 136715000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -58249000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -40105,6 +45109,24 @@
    "unused": {
     "v": 0,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 7084700000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 2289694000,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -40274,6 +45296,24 @@
     "v": 35016,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 5968102000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 4359838000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -40343,6 +45383,24 @@
     "v": 802,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 270212000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -101511000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -40402,6 +45460,24 @@
    "unused": {
     "v": 25241208,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 6701285000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 21893000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -40590,6 +45666,24 @@
     "v": 1152600,
     "src": "text"
    },
+   "budget_parts": {
+    "initial": {
+     "v": 92280000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": -13468000,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
+   },
    "pages": [
     {
      "source": "r6-kessan-gaiyou",
@@ -40649,6 +45743,24 @@
    "unused": {
     "v": 50000000,
     "src": "text"
+   },
+   "budget_parts": {
+    "initial": {
+     "v": 50000000,
+     "src": "text"
+    },
+    "supplementary": {
+     "v": 0,
+     "src": "text"
+    },
+    "carried_in": {
+     "v": 0,
+     "src": "text"
+    },
+    "reserve_and_transfer": {
+     "v": 0,
+     "src": "text"
+    }
    },
    "pages": [
     {
@@ -42490,13 +47602,15 @@
   "rules": {
    "予算現額の式": 284,
    "節の合計": 284,
-   "部局の内訳": 284
+   "部局の内訳": 284,
+   "予算現額の内訳": 284
   },
   "external": {
    "一般会計の歳出_明細表": "支出済額の合計 2,296,925,549,451 / 明細表 2,296,925,549,451（一致）",
    "特別会計の歳出_款項の表": "14/14 会計で一致",
    "特別会計の抽出の検算": "FAIL なし",
    "節_事項別明細書": "予算現額のある目 284 のうち節あり 284（節なし 0）",
+   "予算現額の内訳_事項別明細書": "内訳あり 284 目",
    "歳入の調定額の式": "64/64 款"
   }
  },

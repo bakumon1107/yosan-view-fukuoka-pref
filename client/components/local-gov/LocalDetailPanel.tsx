@@ -6,6 +6,7 @@
  */
 import type { LocalGovIndex, MokuRow, NameSource, Value } from '@/types/local-gov';
 import { formatBudgetFromYen } from '@/client/lib/formatBudget';
+import { formatSignedYen } from '@/client/lib/local-gov-yen';
 import { NAME_SRC_LABEL } from '@/client/lib/local-gov-labels';
 import { ValueSourceMark } from './ValueSourceMark';
 import { FUNDING_KINDS, isOcrName } from '@/app/lib/local-gov/graph';
@@ -73,9 +74,26 @@ export function LocalDetailPanel({
       </div>
   );
 
-  // 決算の目（予算現額がある）: 支出済額・予算現額・翌年度繰越額・不用額と執行率（支出済額 ÷ 予算現額）
+  // 決算の目（予算現額がある）: 支出済額・予算現額（とその内訳）・翌年度繰越額・不用額と執行率（支出済額 ÷ 予算現額）。
+  // 執行率は翌年度へ繰り越した分で下がるので、繰越を除いた率（支出済額 ÷（予算現額 − 翌年度繰越額））も並べる
+  // （設計: docs/local-gov/tasks/20261129_2158_基金のR8試算と予算現額の内訳の設計.md 4章。当初比として読まないよう、内訳も出す）
   const settlement = row.budget_current !== undefined;
   const rate = settlement && row.budget_current?.v ? (row.amount.v ?? 0) / row.budget_current.v : null;
+  const carried = row.carried_over?.v ?? 0;
+  const rateExCarry =
+    rate !== null && carried > 0 && row.budget_current?.v && row.budget_current.v - carried > 0
+      ? (row.amount.v ?? 0) / (row.budget_current.v - carried)
+      : null;
+  const parts = row.budget_parts;
+  const partRows: [string, Value | undefined, string][] = parts
+    ? [
+        ['当初予算額', parts.initial, '当初予算'],
+        ['補正予算額', parts.supplementary, '年度中の補正（減額は △）'],
+        ['前年度からの繰越', parts.carried_in, '継続費及び繰越事業費繰越額（前の年度から繰り越した予算）'],
+        ['予備費と流用', parts.reserve_and_transfer, '予備費支出及び流用増減額（減は △）'],
+        ...(parts.elastic ? ([['弾力条項', parts.elastic, '弾力条項適用額']] as [string, Value, string][]) : []),
+      ]
+    : [];
   const settlementAmounts = settlement && (
       <table className="w-full text-sm">
         <tbody>
@@ -87,6 +105,13 @@ export function LocalDetailPanel({
             <th className="py-0.5 text-left font-normal text-mirai-text-muted">予算現額</th>
             <td className="text-right">{yen(row.budget_current)}<Mark v={row.budget_current} /></td>
           </tr>
+          {/* 予算現額の内訳（決算事項別明細書）。字下げで小さく */}
+          {partRows.map(([label, v, title]) => (
+            <tr key={label} className="text-xs text-mirai-text-muted">
+              <th className="py-0 pl-3 text-left font-normal" title={title}>{label}</th>
+              <td className="text-right">{v && v.v !== null ? formatSignedYen(v.v) : '—'}</td>
+            </tr>
+          ))}
           <tr>
             <th className="py-0.5 text-left font-normal text-mirai-text-muted">翌年度繰越額</th>
             <td className="text-right">{yen(row.carried_over)}<Mark v={row.carried_over} /></td>
@@ -97,8 +122,19 @@ export function LocalDetailPanel({
           </tr>
           {rate !== null && (
             <tr>
-              <th className="py-0.5 text-left font-normal text-mirai-text-muted" title="支出済額 ÷ 予算現額">執行率</th>
+              <th
+                className="py-0.5 text-left font-normal text-mirai-text-muted"
+                title="支出済額 ÷ 予算現額。予算現額には補正と前年度からの繰越を含み、翌年度へ繰り越した分は執行率を下げる"
+              >
+                執行率
+              </th>
               <td className="text-right">{(rate * 100).toFixed(1)}%</td>
+            </tr>
+          )}
+          {rateExCarry !== null && (
+            <tr className="text-xs text-mirai-text-muted">
+              <th className="py-0 pl-3 text-left font-normal" title="支出済額 ÷（予算現額 − 翌年度繰越額）">繰越を除く</th>
+              <td className="text-right">{(rateExCarry * 100).toFixed(1)}%</td>
             </tr>
           )}
         </tbody>
