@@ -133,7 +133,8 @@ export function LocalDetailPanel({
           )}
           {rateExCarry !== null && (
             <tr className="text-xs text-mirai-text-muted">
-              <th className="py-0 pl-3 text-left font-normal" title="支出済額 ÷（予算現額 − 翌年度繰越額）">繰越を除く</th>
+              {/* 「前年度からの繰越」の行と取り違えないよう、どの繰越かを書く（スマートフォンでは title が出ない） */}
+              <th className="py-0 pl-3 text-left font-normal" title="支出済額 ÷（予算現額 − 翌年度繰越額）">翌年度繰越を除く</th>
               <td className="text-right">{(rateExCarry * 100).toFixed(1)}%</td>
             </tr>
           )}

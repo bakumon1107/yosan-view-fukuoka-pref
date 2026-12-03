@@ -9,7 +9,9 @@ M = {"予算現額": 400, "支出済額": 300, "翌年度繰越額": 0, "不用�
 
 
 PARTS = {"fails": [], "目": [
-    {"款": 2, "項": 1, "目": 1, "initial": 300, "supplementary": 120, "carried_in": 0, "reserve_and_transfer": -20, "total": 400},
+    # 目の行が節のページ（46）の前のページにある形
+    {"款": 2, "項": 1, "目": 1, "initial": 300, "supplementary": 120, "carried_in": 0, "reserve_and_transfer": -20, "total": 400,
+     "pdf_page": 45},
     {"会計": "福岡県住宅管理特別会計", "款": 1, "項": 1, "目": 1, "initial": 60, "supplementary": 0, "carried_in": 0,
      "reserve_and_transfer": 0, "elastic": 0, "total": 60},
 ]}
@@ -73,6 +75,8 @@ def test_build_rows_and_checks(tmp_path):
     assert {k: x["v"] for k, x in g["budget_parts"].items()} == {
         "initial": 300, "supplementary": 120, "carried_in": 0, "reserve_and_transfer": -20}
     assert "elastic" not in t["budget_parts"] and f["checks"]["rules"]["予算現額の内訳"] == 2
+    # 内訳を読んだページも出典に入る（節のページと違うときだけ足す）
+    assert {"source": "r6-kessan-jikou", "page": 45} in g["pages"] and {"source": "r6-kessan-jikou", "page": 46} in g["pages"]
 
 
 def test_budget_parts_must_add_up_and_extraction_must_pass(tmp_path):

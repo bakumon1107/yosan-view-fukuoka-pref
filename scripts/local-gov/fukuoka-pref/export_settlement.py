@@ -79,6 +79,15 @@ def build(work: str, special_slugs: dict[str, str]):
             p["elastic"] = val(m["elastic"])
         return {"budget_parts": p}
 
+    def with_parts_page(key, pages):
+        """内訳を読んだページ（目の行は節のページの前のページの下にあることがある。R6 で 8目）を出典に足す"""
+        m = parts_of.get(key)
+        if m and m.get("pdf_page"):
+            ref = {"source": SRC_JIKOU, "page": m["pdf_page"]}
+            if ref not in pages:
+                return pages + [ref]
+        return pages
+
     def setsu_rows(key):
         m = setsu_of.get(key)
         if not m:
@@ -109,7 +118,7 @@ def build(work: str, special_slugs: dict[str, str]):
                 row = {"id": "general/expense/{}-{}-{}".format(*key), "account": "general", "side": "expense",
                        "kan": named(kan["no"], kan["name"]), "kou": named(kou["no"], kou["name"]), "moku": named(mo["no"], mo["name"]),
                        **{k: val(mo[s]) for k, s in COLS.items()}, **budget_parts(("一般会計", *key)),
-                       "pages": [{"source": SRC_GAIYOU, "page": mo["pdf_page"]}] + spages}
+                       "pages": with_parts_page(("一般会計", *key), [{"source": SRC_GAIYOU, "page": mo["pdf_page"]}] + spages)}
                 if dept_of.get(key):
                     row["by_department"] = dept_of[key]
                 if ss:
@@ -141,7 +150,7 @@ def build(work: str, special_slugs: dict[str, str]):
                        "moku": named(mo["no"], mo["name"]), **{k: val(mo[s]) for k, s in COLS.items()},
                        **budget_parts((name, *key)),
                        # 出典は、その項の目の表があるページ（古い抽出の出力には項のページがないので会計の最初のページ）
-                       "pages": [{"source": SRC_GAIYOU, "page": kou.get("pdf_page", acc["pdf_page"])}] + spages}
+                       "pages": with_parts_page((name, *key), [{"source": SRC_GAIYOU, "page": kou.get("pdf_page", acc["pdf_page"])}] + spages)}
                 ex = explanation(mo)
                 if ex:
                     row["explanation"] = ex
