@@ -477,7 +477,7 @@ def pdftsv(path: str, page: int) -> str:
 
 
 def attach_purposes(balances: dict, purposes: list[dict], all_names: list[str]) -> list[str]:
-    """基金ごとの残高（balances["items"]）に設置目的・所管を足す。返り値は確かめの失敗。
+    """基金ごとの残高（balances["items"]）に設置目的・所管を足す。返り値は確かめの失敗（失敗があれば何も足さない）。
     確かめ: 設置目的の表の基金の名前・数 = 積立状況の表（all_names。前年度末が 0 の基金も含む）。目的・部・課が空でない"""
     fails = []
     names = [p["name"] for p in purposes]
@@ -487,6 +487,8 @@ def attach_purposes(balances: dict, purposes: list[dict], all_names: list[str]) 
     for p in purposes:
         if not (p["purpose"] and p["department"] and p["division"]):
             fails.append(f"設置目的の表 {p['name']}: 目的・部・課のどれかが読めない")
+    if fails:
+        return fails
     by = {p["name"]: p for p in purposes}
     for i in balances["items"]:
         p = by.get(i["name"])
@@ -528,18 +530,20 @@ def main():
         fails.append("基金積立状況（--kikin）がない")
     # 最新の年度の基金積立状況から、すべての基金の年度末（各基金の詳細グラフの棒）
     balances = None
+    purpose_fails: list[str] = []
     if kikin:
         lt_label, lt_text, lt_src = max(kikin, key=lambda k: era_year(k[0]))
         fb, f0 = parse_kikin_all(lt_text)
         fails += f0
         balances = {"year": fb["year"], "source": lt_src, "page": fb["page"],
                     "items": [{"name": i["name"], "start": i["start"] * 1000, "end": i["end"] * 1000} for i in fb["items"]]}
-        # 設置目的・所管（同じ資料の 1 ページ目）
+        # 設置目的・所管（同じ資料の 1 ページ目）。読めなくても三基金・指標・残高は止めない（purpose_fails に分けて書き、
+        # 書き出しが公開データの書き出しでは止め、回帰（--allow-missing-fiscal）では目的だけを書かずに続ける）
         lt_path = dict(pairs(a.kikin))[lt_label]
         try:
-            fails += attach_purposes(balances, parse_kikin_purposes(pdftsv(lt_path, 1)), [i["name"] for i in fb["items"]])
+            purpose_fails = attach_purposes(balances, parse_kikin_purposes(pdftsv(lt_path, 1)), [i["name"] for i in fb["items"]])
         except (ValueError, subprocess.CalledProcessError) as e:
-            fails.append(f"設置目的の表が読めない: {e}")
+            purpose_fails = [f"設置目的の表が読めない: {e}"]
     if not a.shihyo:
         fails.append("主要財政指標一覧（--shihyo）がない")
     if not a.jokyo:
@@ -575,6 +579,8 @@ def main():
         "indicators": series,
         # 最新の年度の基金ごとの前年度末・年度末（出納閉鎖日。名前は基金積立状況のまま。調書の名前との対応は書き出しで確かめる）
         "fund_balances": balances,
+        # 設置目的の表の確かめの失敗（失敗があれば fund_balances に目的を足していない）
+        "purpose_fails": purpose_fails,
         # 確かめの失敗（失敗しても JSON は書くので、書き出しはこれを見て止まる。extract_funds と同じ）
         "fails": fails,
     }
@@ -594,6 +600,8 @@ def main():
         for s in series:
             v = s["values"][-1]
             print(f"  {s['label']} {short_era(v['year'])} {v['value']}（中央値 {v['median']}・{v['of']} 団体中 {v['rank']} 位）", file=sys.stderr)
+    for f in purpose_fails:
+        print(f"設置目的の表: {f}（目的を書かない。三基金・指標は止めない）", file=sys.stderr)
     for f in fails:
         print(f"FAIL {f}", file=sys.stderr)
     print(f"FAIL={len(fails)}", file=sys.stderr)

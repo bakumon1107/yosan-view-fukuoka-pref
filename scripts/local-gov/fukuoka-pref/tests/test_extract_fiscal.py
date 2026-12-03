@@ -225,7 +225,10 @@ def test_attach_purposes_checks_names_and_empty_fields():
     b = {"items": [{"name": "財政調整基金", "start": 1, "end": 2}]}
     assert fx.attach_purposes(b, ps[:1], ["財政調整基金"]) == []
     assert b["items"][0]["division"] == "財政課" and b["purpose_page"] == 1
-    fails = fx.attach_purposes({"items": []}, ps, ["財政調整基金"])
+    # 名前が合わなければ何も足さない（一部の基金だけ目的が付いた形にしない）
+    b2 = {"items": [{"name": "財政調整基金", "start": 1, "end": 2}]}
+    fails = fx.attach_purposes(b2, ps, ["財政調整基金"])
     assert any("合わない" in f for f in fails)
+    assert "purpose" not in b2["items"][0] and "purpose_page" not in b2
     fails = fx.attach_purposes({"items": []}, [{"name": "a", "purpose": "", "department": "x", "division": "y"}], ["a"])
     assert any("読めない" in f for f in fails)

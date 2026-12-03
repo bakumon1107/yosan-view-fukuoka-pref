@@ -392,14 +392,29 @@ def test_audits_problem_checks_evidence_sources_funds_and_breakdown():
     assert "形が崩れている" in ok([{"id": "a"}])
     assert "空" in ok([])
     assert "evidence" not in ex.audits_out([_audit()])[0]
+    # 画面の検証（validate.ts）と同じ厳しさ: ページは 1 以上の整数・額は bool でない・基金は名前の一覧
+    assert "page" in ok([_audit(page="77")])
+    assert "amount" in ok([_audit(amount=True, amount_label="x")])
+    assert "funds" in ok([_audit(funds="減債基金")])
+    assert "breakdown" in ok([_audit(breakdown={**bd, "unused": 50, "checked_label": 1})])
+
+    # ページが読めない（ページの番号の書き間違いで pdftotext が失敗する）ときは、落ちずに理由を返す
+    def broken(s, p):
+        raise ex.subprocess.CalledProcessError(99, "pdftotext")
+    assert "読めない" in ex.audits_problem([_audit()], {"r7-jbaudit"}, {"減債基金"}, broken)
 
 
 def test_audits_file_is_well_formed():
-    """手で書いた表（audit/audits.json）の形。出典のページの文字との突き合わせは書き出し（原本が要る）で確かめる"""
+    """手で書いた表（audit/audits.json）の形と、基金の名前が公開データの調書の基金にあること。
+    出典のページの文字との突き合わせは書き出し（原本が要る）で確かめる"""
     import json
+    import os
     audits = json.load(open(ex.AUDITS_FILE, encoding="utf-8"))["audits"]
     sources = {s["id"] for s in json.load(open(ex.SOURCES_FILE, encoding="utf-8"))["sources"]}
-    funds = {n for a in audits for n in a["funds"]}
+    # scripts/local-gov/fukuoka-pref/export_fukuoka_pref.py → リポジトリの根
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(ex.__file__)))))
+    with open(os.path.join(root, "public", "data", "local-gov", "fukuoka-pref", "settlement-2024.json"), encoding="utf-8") as f:
+        funds = {x["name"] for x in json.load(f)["funds"]["items"]}
     assert ex.audits_problem(audits, sources, funds, lambda s, p: "".join(e for a in audits for e in a["evidence"])) is None
 
 

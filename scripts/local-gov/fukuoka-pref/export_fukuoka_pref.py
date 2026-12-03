@@ -779,28 +779,42 @@ def audits_problem(audits, source_ids: set[str], fund_names: set[str], page_text
     （手で書いた額・ページの写し間違いを見つける）。funds は調書の基金の名前（推定で結んだ基金も含め、無い名前は止める）"""
     if not isinstance(audits, list) or not audits:
         return "audits が空か一覧でない"
+
+    def integer(x):  # bool は int の仲間なので除く（画面の検証 validate.ts は数でないと見る）
+        return isinstance(x, int) and not isinstance(x, bool)
+
+    def text(x):
+        return isinstance(x, str) and bool(x)
+
     ids = set()
     for a in audits:
         try:
             where = f"audits {a['id']}"
-            if a["id"] in ids:
-                return f"{where}: id が重複"
+            if not text(a["id"]) or a["id"] in ids:
+                return f"{where}: id がない・重複"
             ids.add(a["id"])
             if a["body"] not in AUDIT_BODIES:
                 return f"{where}: body が {sorted(AUDIT_BODIES)} のどれでもない"
-            if not all(isinstance(a[k], str) and a[k] for k in ("report", "title", "kind", "summary", "date")):
+            if not all(text(a[k]) for k in ("report", "title", "kind", "summary", "date")):
                 return f"{where}: report・title・kind・summary・date が文でない"
             if not isinstance(a["finding"], bool):
                 return f"{where}: finding が真偽でない"
-            if "amount" in a and not (isinstance(a["amount"], int) and a["amount"] > 0 and a.get("amount_label")):
+            if "amount" in a and not (integer(a["amount"]) and a["amount"] > 0 and text(a.get("amount_label"))):
                 return f"{where}: amount が正の円の整数でない・amount_label がない"
+            if not (integer(a["page"]) and a["page"] >= 1):
+                return f"{where}: page が 1 以上の整数でない"
+            if not (isinstance(a["funds"], list) and all(map(text, a["funds"]))):
+                return f"{where}: funds が名前の一覧でない"
             if a["source"] not in source_ids:
                 return f"{where}: 出典 {a['source']} が sources.json にない"
-            if not a["evidence"]:
+            if not (isinstance(a["evidence"], list) and a["evidence"] and all(map(text, a["evidence"]))):
                 return f"{where}: evidence がない"
-            text = _squash(page_text(a["source"], a["page"]))
+            try:
+                page = _squash(page_text(a["source"], a["page"]))
+            except (subprocess.CalledProcessError, OSError) as e:
+                return f"{where}: {a['source']} の {a['page']} ページ目が読めない（{type(e).__name__}）"
             for e in a["evidence"]:
-                if _squash(e) not in text:
+                if _squash(e) not in page:
                     return f"{where}: 「{e}」が {a['source']} の {a['page']} ページ目にない"
             for n in a["funds"]:
                 if n not in fund_names:
@@ -809,8 +823,8 @@ def audits_problem(audits, source_ids: set[str], fund_names: set[str], page_text
             if b is not None:
                 if len(a["funds"]) != 1:
                     return f"{where}: breakdown は基金が1つのときだけ"
-                if not (isinstance(b["year"], int) and isinstance(b["checked"], int) and isinstance(b["unused"], int)
-                        and 0 < b["unused"] <= b["checked"] and b["checked_label"] and b["unused_label"]):
+                if not (integer(b["year"]) and integer(b["checked"]) and integer(b["unused"])
+                        and 0 < b["unused"] <= b["checked"] and text(b["checked_label"]) and text(b["unused_label"])):
                     return f"{where}: breakdown の額（0 < unused ≤ checked）・年度・ラベルがおかしい"
         except (KeyError, TypeError) as e:
             return f"audits の形が崩れている（{type(e).__name__}: {e}）"
@@ -1099,15 +1113,24 @@ def main():
                 sys.exit(f"財政の指標: {problem}\n財政の指標を書かずに書き出すなら --allow-missing-fiscal")
             print(f"財政の指標: {problem}\n→ fiscal-indicators.json に基金ごとの年度末を書かない", file=sys.stderr)
             balances = None
+        # 設置目的の表が読めなかった（抽出は三基金・指標を止めずに purpose_fails に分けて書く）。公開データの書き出しでは止める
+        purpose_fails = fiscal.get("purpose_fails") or []
+        if purpose_fails:
+            if not a.allow_missing_fiscal:
+                sys.exit("設置目的の表:\n" + "\n".join(map(str, purpose_fails)) + "\n目的を書かずに書き出すなら --allow-missing-fiscal")
+            print("設置目的の表: " + "・".join(map(str, purpose_fails)) + "\n→ 基金の設置目的を書かない", file=sys.stderr)
         # 外部の検査・監査の結果（手で書く表）。確かめが通らなければ財政の指標と同じく止める（回帰は書かずに続ける）
-        with open(AUDITS_FILE, encoding="utf-8") as f:
-            audits = json.load(f)["audits"]
         by_id = {s["id"]: s for s in source_list}
 
         def page_text(src, page):
             return pdftext(os.path.join(a.pdf_dir, f"{by_id[src]['file']}.pdf"), page)
         fund_names = {x["name"] for x in (settlement.get("funds") or {}).get("items", [])}
-        problem = audits_problem(audits, set(by_id), fund_names, page_text)
+        try:
+            with open(AUDITS_FILE, encoding="utf-8") as f:
+                audits = json.load(f)["audits"]
+            problem = audits_problem(audits, set(by_id), fund_names, page_text)
+        except (OSError, json.JSONDecodeError, KeyError, TypeError) as e:
+            audits, problem = None, f"{os.path.basename(AUDITS_FILE)} が読めない（{type(e).__name__}: {e}）"
         if problem:
             if not a.allow_missing_fiscal:
                 sys.exit(f"外部の検査・監査: {problem}\n書かずに書き出すなら --allow-missing-fiscal")
