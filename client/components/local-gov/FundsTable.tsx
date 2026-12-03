@@ -7,11 +7,13 @@
  */
 import Link from 'next/link';
 import { Fragment, useState } from 'react';
-import type { FundRow } from '@/app/lib/local-gov/funds';
+import type { FundEstimate, FundRow } from '@/app/lib/local-gov/funds';
 import { formatBudgetFromYen } from '@/client/lib/formatBudget';
+import { formatSignedYen } from '@/client/lib/local-gov-yen';
 import { FundHistoryChart } from './FundHistoryChart';
 
-const yen = (v: number) => (v === 0 ? '—' : formatBudgetFromYen(v));
+// 負の額（補正で減額した積み立て・取り崩しの計など）は △ で出す
+const yen = (v: number) => (v === 0 ? '—' : formatSignedYen(v));
 
 function Spark({ values }: { values: number[] }) {
   if (values.length < 2) return null;
@@ -29,8 +31,14 @@ interface Props {
   asOfLabel: string;
   budgetLabel: string;
   gov: string;
-  /** 当初予算の読み込みの状態。ready のときだけ予定の額を出す（読み込み中・失敗を「予定なし」と見せない） */
+  /** 予算（補正後。補正がなければ当初）の読み込みの状態。ready のときだけ予定の額を出す（読み込み中・失敗を「予定なし」と見せない） */
   plan: 'loading' | 'error' | 'ready';
+  /** 額が補正後のとき true（目へのリンクを補正後の見方で開く。当初の見方では額が違い、補正で設けた目は箱がない） */
+  latest?: boolean;
+  /** 列の見出しの時点（短い名前。省略時は budgetLabel） */
+  budgetHead?: string;
+  /** 基金の名前 → 詳細グラフの最新の年度末と次の年度末の試算 */
+  estimates?: Map<string, FundEstimate>;
 }
 
 /** 額の列の見出し（「現在高」＋2行目に時点）。長い見出しが変なところで折り返さないよう、行を分けて小さく出す */
@@ -43,7 +51,7 @@ function AmountHead({ label, when }: { label: string; when: string }) {
   );
 }
 
-export function FundsTable({ rows, asOfLabel, budgetLabel, gov, plan }: Props) {
+export function FundsTable({ rows, asOfLabel, budgetLabel, budgetHead = budgetLabel, gov, plan, estimates, latest = false }: Props) {
   const [open, setOpen] = useState<string | null>(null);
   const planCell = (v: number) => (plan === 'ready' ? yen(v) : plan === 'loading' ? '…' : '?');
   // 額の列: 小さい画面でも横にはみ出さないよう、表の幅は画面に合わせ（最小幅を付けない）、基金の名前の列を早めに折り返す。
@@ -70,8 +78,8 @@ export function FundsTable({ rows, asOfLabel, budgetLabel, gov, plan }: Props) {
             <th className="overflow-hidden p-0 py-1 text-center align-bottom font-normal">
               <span className="hidden sm:inline">推移</span>
             </th>
-            <AmountHead label="積み立て" when={`${budgetLabel}`} />
-            <AmountHead label="取り崩し" when={`${budgetLabel}`} />
+            <AmountHead label="積み立て" when={budgetHead} />
+            <AmountHead label="取り崩し" when={budgetHead} />
           </tr>
         </thead>
         <tbody>
@@ -96,6 +104,10 @@ export function FundsTable({ rows, asOfLabel, budgetLabel, gov, plan }: Props) {
                         {asOfLabel}の調書に同じ名前の基金がない（その後に設けたか、名前が違う）
                       </span>
                     )}
+                    {/* 額の読めない積み立て・取り崩しがある（表の額は読めた分だけ） */}
+                    {r.unknown && r.unknown.length > 0 && (
+                      <span className="block text-[10px] text-mirai-text-muted">額の読めない予定あり（{r.unknown.join('・')}）</span>
+                    )}
                     {r.fund?.renamed_from && (
                       <span className="block text-[10px] text-mirai-text-muted">旧 {r.fund.renamed_from.join('・')}</span>
                     )}
@@ -111,9 +123,12 @@ export function FundsTable({ rows, asOfLabel, budgetLabel, gov, plan }: Props) {
                   <tr className="bg-mirai-surface">
                     <td colSpan={5} className="space-y-3 px-2 py-3 text-xs">
                       {/* その基金の年度末現在高の推移（大きめの棒グラフ） */}
-                      {r.fund && !r.fund.no_figures && r.fund.history.length > 1 && r.fund.history.some(h => h.end > 0) && (
+                      {/* 調書の年度がすべて 0 円でも、基金積立状況の最新の年度末が正ならグラフを出す（R7 末・R8 末の試算の棒を描ける） */}
+                      {r.fund && !r.fund.no_figures && r.fund.history.length > 1 &&
+                        (r.fund.history.some(h => h.end > 0) || (estimates?.get(r.name)?.latest?.end ?? 0) > 0) && (
                         <div className="rounded-xl bg-card p-2">
-                          <FundHistoryChart name={r.name} history={r.fund.history} />
+                          <FundHistoryChart name={r.name} history={r.fund.history} estimate={estimates?.get(r.name)} budgetLabel={budgetLabel}
+                            closingEnd={r.fund.after_closing} />
                         </div>
                       )}
                       {r.fund && (
@@ -144,21 +159,24 @@ export function FundsTable({ rows, asOfLabel, budgetLabel, gov, plan }: Props) {
                       )}
                       {plan !== 'ready' ? (
                         <p className="text-mirai-text-muted">
-                          {plan === 'loading' ? '当初予算を読み込み中です' : '当初予算を読み込めなかったので、予定は分かりません'}
+                          {plan === 'loading' ? '予算を読み込み中です' : '予算を読み込めなかったので、予定は分かりません'}
                         </p>
                       ) : r.refs.length > 0 ? (
                         <ul className="list-disc pl-4">
                           {r.refs.map(x => (
-                            <li key={`${x.row}-${x.label}`}>
-                              {x.row.includes('/expense/') ? (
-                                <Link href={`/local/${gov}?sel=${encodeURIComponent(`moku:${x.row}`)}`} className="text-primary-accent underline">
+                            <li key={`${x.basis}-${x.row}-${x.label}`}>
+                              {/* サンキー図で選べるのは一般会計の歳出の目（特別会計の目は全会計の見方でないと箱がない） */}
+                              {x.account === 'general' && x.row.includes('/expense/') ? (
+                                <Link href={`/local/${gov}?${latest ? 'basis=latest&' : ''}sel=${encodeURIComponent(`moku:${x.row}`)}`} className="text-primary-accent underline">
                                   {x.label}
                                 </Link>
                               ) : (
                                 x.label
                               )}{' '}
-                              {formatBudgetFromYen(x.amount)}
-                              <span className="text-mirai-text-muted">（{x.row.includes('/expense/') ? '歳出' : '歳入'}の目 {x.row.split('/').pop()}）</span>
+                              {formatSignedYen(x.amount)}
+                              <span className="text-mirai-text-muted">
+                                （{x.basis}・{x.accountName}の{x.row.includes('/expense/') ? '歳出' : '歳入'}の目 {x.row.split('/').pop()}）
+                              </span>
                             </li>
                           ))}
                         </ul>

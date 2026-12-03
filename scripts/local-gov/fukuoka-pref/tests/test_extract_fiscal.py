@@ -162,3 +162,28 @@ def test_parse_jokyo_reads_year_and_current_previous_values():
 
 def test_era_year():
     assert fx.era_year("R7") == 2025 and fx.era_year("令和元年度") == 2019 and fx.era_year("平成２９年度") == 2017
+
+
+R7_ALL = R7.replace("""公共施設整備基金              13,121,376       96,459           0      96,459         0           0            0             0      13,217,835
+         合   計       956,430,184   171,140,822   4,151,582   6,878,435   108,552   6,721,713 153,280,540    186,884,994    940,686,012""",
+"""公共施設整備基金              13,121,376       96,459           0      96,459         0           0            0             0      13,217,835
+
+緊急経済対策資金等信用保証料補填臨
+時基金                    1,218,562         9,332          0       9,332         0           0            0       506,706        721,188
+退職手当基金                        0      6,854,157          0       4,545         0           0     6,849,612            0       6,854,157
+         合   計       859,282,380   154,851,201     0   6,330,767   0   0  0    161,799,232    852,334,349""")
+
+
+def test_parse_kikin_all_reads_every_fund_row_and_joins_wrapped_names():
+    b, fails = fx.parse_kikin_all(R7_ALL)
+    assert fails == []
+    assert b["year"] == 2025
+    assert [i["name"] for i in b["items"]] == ["財政調整基金", "減債基金", "公共施設整備基金", "緊急経済対策資金等信用保証料補填臨時基金", "退職手当基金"]
+    assert b["items"][3] == {"name": "緊急経済対策資金等信用保証料補填臨時基金", "start": 1218562, "end": 721188}
+
+
+def test_parse_kikin_all_fails_when_rows_do_not_add_up():
+    _, fails = fx.parse_kikin_all(R7_ALL.replace("852,334,349", "852,334,350"))
+    assert any("年度末の計" in f for f in fails)
+    _, fails = fx.parse_kikin_all(R7_ALL.replace("6,854,157\n", "6,854,158\n"))
+    assert any("退職手当基金" in f and "積立" in f for f in fails)

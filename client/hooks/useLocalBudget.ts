@@ -23,7 +23,8 @@ export type LocalBudgetState =
   | { status: 'error'; message: string }
   /** dataset: 読んだファイルの datasets の項目（年度・基準で探し直すと、同じ年度の補正が複数回あるときに取り違える） */
   /** initial: 補正後（latest）のとき、足す前の当初のファイル（当初からの増減を出すのに使う。読み直さない） */
-  | { status: 'ready'; index: LocalGovIndex; dataset: LocalDataset; file: LocalBudgetFile; initial?: LocalBudgetFile };
+  /** supplements: 補正後（latest）のとき、足した補正のファイル（古い順。基金の積み立て・取り崩しを回ごとに数えるのに使う） */
+  | { status: 'ready'; index: LocalGovIndex; dataset: LocalDataset; file: LocalBudgetFile; initial?: LocalBudgetFile; supplements?: LocalBudgetFile[] };
 
 /** URL のクエリの年度（西暦4桁）。なければ・形が違えば undefined（最新の年度を読む） */
 export function yearFromQuery(v: string | null): number | undefined {
@@ -76,6 +77,7 @@ export function useLocalBudget(gov: string, year?: number, basis: BasisChoice = 
         };
         let file: LocalBudgetFile;
         let initial: LocalBudgetFile | undefined;
+        let supplements: LocalBudgetFile[] | undefined;
         if (basis === 'latest') {
           const sups = supplementDatasets(index, ds.year);
           if (sups.length === 0) throw new Error('この年度の補正予算のデータはありません');
@@ -83,10 +85,11 @@ export function useLocalBudget(gov: string, year?: number, basis: BasisChoice = 
           const [init, ...supFiles] = await Promise.all([ds, ...sups].map(d => load(d.file)));
           file = composeLatest(init, supFiles);
           initial = init;
+          supplements = supFiles;
         } else {
           file = await load(ds.file);
         }
-        if (!cancelled) setState({ status: 'ready', index, dataset: ds, file, ...(initial ? { initial } : {}) });
+        if (!cancelled) setState({ status: 'ready', index, dataset: ds, file, ...(initial ? { initial } : {}), ...(supplements ? { supplements } : {}) });
       } catch (e) {
         if (!cancelled) setState({ status: 'error', message: e instanceof Error ? e.message : String(e) });
       }

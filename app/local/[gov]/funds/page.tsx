@@ -5,22 +5,25 @@
  * 設計: docs/local-gov/tasks/20261120_1200_地方版の基金の設計.md
  *
  * ページは読み込みとレイアウトだけを持つ。組み立ては app/lib/local-gov/funds.ts（純粋関数）、描画は client/components/local-gov。
- * 残高（決算）と予定（当初予算）は時点が違うので、見出しで分けて示す。決算の後の年度末の残高の見込みは作らない（推計しない）
+ * 残高（決算）と予定（予算）は時点が違うので、見出しで分けて示す。基金ごとの詳細グラフにだけ、最新の年度末（基金積立状況）と
+ * 次の年度末の試算（最新の年度末 ＋ 予算の積み立て − 取り崩し）を出す（2026-11-29 ユーザー決定。
+ * 設計: docs/local-gov/tasks/20261129_2158_基金のR8試算と予算現額の内訳の設計.md 2章）
  */
 import Link from 'next/link';
 import { Suspense, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import { LocalPageLoading } from '@/client/components/local-gov/LocalPageLoading';
 import { LocalHeaderSpacer } from '@/client/components/local-gov/LocalHeaderSpacer';
-import { useLocalBudget } from '@/client/hooks/useLocalBudget';
+import { supplementDatasets, useLocalBudget } from '@/client/hooks/useLocalBudget';
 import { useLocalFiscal } from '@/client/hooks/useLocalFiscal';
 import { ReserveOutlookChart } from '@/client/components/local-gov/ReserveOutlookChart';
 import { FiscalIndicators } from '@/client/components/local-gov/FiscalIndicators';
 import { FundsTrendChart, eraLabel } from '@/client/components/local-gov/FundsTrendChart';
 import type { LocalGovIndex } from '@/types/local-gov';
 import { FundsTable } from '@/client/components/local-gov/FundsTable';
-import { fundFlows, fundRows } from '@/app/lib/local-gov/funds';
+import { fundEstimate, fundFlows, fundRows, fundRulesFor, mergeFlows } from '@/app/lib/local-gov/funds';
 import { formatBudgetFromYen } from '@/client/lib/formatBudget';
+import { formatSignedYen } from '@/client/lib/local-gov-yen';
 
 export default function LocalFundsPage() {
   return (
@@ -66,9 +69,36 @@ function LocalFundsContent() {
   const initial = useLocalBudget(gov, undefined, 'initial');
   // 三基金の推移と見込み・財政の指標（ファイルのない自治体・読み込めないときは区画を出さない）
   const fiscal = useLocalFiscal(gov);
+  // 積み立て・取り崩しは補正後（当初＋補正の各回）で数える。その年度に補正のデータがないときだけ当初で数える
+  // （補正のファイルを読めなかったときは、当初だけの額を補正後と取り違えないよう、読み込めなかったと知らせる）
+  const latestBudget = useLocalBudget(gov, undefined, 'latest');
   const funds = settlement.status === 'ready' ? settlement.file.funds ?? null : null;
-  const flows = useMemo(() => (initial.status === 'ready' ? fundFlows(initial.file) : null), [initial]);
+  const rules = fundRulesFor(gov);
+  const budget = useMemo(() => {
+    if (latestBudget.status === 'ready' && latestBudget.initial) {
+      const files = [latestBudget.initial, ...(latestBudget.supplements ?? [])];
+      return { status: 'ready' as const, year: latestBudget.dataset.year, rounds: files.length - 1, label: latestBudget.dataset.label,
+        flows: mergeFlows(files.map(f => fundFlows(f, rules))) };
+    }
+    if (latestBudget.status === 'loading' || initial.status === 'loading') return { status: 'loading' as const };
+    if (initial.status === 'error') return { status: 'error' as const, message: initial.message };
+    if (supplementDatasets(initial.index, initial.dataset.year).length === 0) {
+      return { status: 'ready' as const, year: initial.dataset.year, rounds: 0, label: initial.dataset.label, flows: fundFlows(initial.file, rules) };
+    }
+    return { status: 'error' as const, message: `補正予算のデータを読み込めませんでした（${latestBudget.status === 'error' ? latestBudget.message : ''}）` };
+  }, [rules, latestBudget, initial]);
+  const flows = budget.status === 'ready' ? budget.flows : null;
   const rows = useMemo(() => (funds ? fundRows(funds, flows) : []), [funds, flows]);
+  // 各基金の詳細グラフの、最新の年度末（基金積立状況）と次の年度末の試算。予算の読み込み中は出さない
+  // （読み込み中に「予算を読み込めていない」と理由を出すと、失敗したように見える）
+  const balances = fiscal.status === 'ready' ? fiscal.file.fund_balances : undefined;
+  const estimates = useMemo(
+    () =>
+      budget.status === 'loading'
+        ? undefined
+        : new Map(rows.map(r => [r.name, fundEstimate(r, balances, budget.status === 'ready' ? budget.year : null, rules)])),
+    [rows, balances, budget, rules],
+  );
 
   if (settlement.status === 'loading') return <LocalPageLoading />;
   // ヘッダーは固定で重なるので、エラー・データなしのときも LocalHeaderSpacer を置いて下の余白を作る（ないと文言がヘッダーに隠れる）
@@ -84,9 +114,12 @@ function LocalFundsContent() {
   }
 
   const { index } = settlement;
-  const budgetLabel = initial.status === 'ready' ? `${initial.dataset.label}当初予算` : '当初予算';
-  // 予算の予定は、当初予算を読めたときだけ額を出す（読み込み中・失敗を「予定なし（0円）」と見せない）
-  const plan = initial.status;
+  const budgetLabel =
+    budget.status === 'ready' ? `${budget.label}${budget.rounds > 0 ? `補正後（当初＋補正${budget.rounds}回）` : '当初予算'}` : '予算';
+  // 表の列の見出しは狭いので短く（回数は表の上の文に出る）
+  const budgetHead = budget.status === 'ready' ? `${budget.label}${budget.rounds > 0 ? '補正後' : '当初予算'}` : '予算';
+  // 予算の予定は、予算を読めたときだけ額を出す（読み込み中・失敗を「予定なし（0円）」と見せない）
+  const plan = budget.status;
   const latest = funds.totals[funds.totals.length - 1];
   const total = latest.fiscal_adjustment + latest.debt_reduction + latest.other;
   // 残高のある基金の数（調書に載るが額が「－」・0 の基金は数えない）
@@ -116,6 +149,11 @@ function LocalFundsContent() {
           {/* 決算の次の年度が当初予算の年度より前のときだけ（間の年度の残高がない）、更新の予定を書く */}
           {initial.status === 'ready' && funds.as_of.year + 1 < initial.file.year &&
             `${nextYearLabel(funds.as_of.year)}末の残高は、${nextYearLabel(funds.as_of.year)}決算の調書が公表されたら（例年12月ごろ）更新します。`}
+          {/* 基金ごとの詳細グラフは、調書の次の年度末（基金積立状況）と試算を出す。上の「残高は調書の年度」と食い違って見えないよう断る */}
+          {balances && balances.year === funds.as_of.year + 1 &&
+            `基金ごとの詳細グラフには、${nextYearLabel(funds.as_of.year)}末の残高（基金積立状況）も出します` +
+              // 試算は、次の年度の予算を読めたときだけ描く（描かないときに試算に触れない）
+              (budget.status === 'ready' && budget.year === balances.year + 1 ? '。その次の年度末のこのサイトの試算も出します。' : '。')}
         </p>
 
         {/* 読み込みの失敗は、データのない自治体（区画を出さない）と見分けられるように知らせる */}
@@ -128,7 +166,8 @@ function LocalFundsContent() {
             <p className="text-xs text-mirai-text-muted">
               県が財政改革プランで目標を置いている、年度間の財源の調整に使える基金の合計（{fiscal.file.reserve.parts.join('＋')}）。
               交付税の精算に備える分と、県債の満期一括償還に備える分は含みません（下の推移のグラフの全額とは違います）。
-              残高は各年度の基金積立状況（出納整理期間の分を含む）
+              残高は各年度の基金積立状況（出納整理期間の分を含む）。基金積立状況の財政調整基金は、一般会計への貸付を含みません
+              （下の推移と基金ごとの表は財産に関する調書の額で、貸付を含みます）
               {fiscal.file.reserve.outlook &&
                 `。見込みは${fiscal.file.reserve.outlook.as_of}の県の見込みで、補正予算や決算で変わります（このサイトでは推計していません）`}
             </p>
@@ -146,14 +185,17 @@ function LocalFundsContent() {
           <p className="text-xs text-mirai-text-muted">
             現在高は{funds.as_of.label}（決算）、積み立て・取り崩しは{budgetLabel}の予定で、時点が違います
             {plan === 'ready'
-              ? `（${budgetLabel}の積み立て 計 ${formatBudgetFromYen(deposit)}・取り崩し 計 ${formatBudgetFromYen(withdraw)}）`
-              : plan === 'loading'
-                ? '（当初予算を読み込み中）'
-                : `（当初予算を読み込めませんでした: ${initial.status === 'error' ? initial.message : ''}）`}
+              ? `（${budgetLabel}の積み立て 計 ${formatSignedYen(deposit)}・取り崩し 計 ${formatSignedYen(withdraw)}）`
+              : budget.status === 'loading'
+                ? '（予算を読み込み中）'
+                : `（予算を読み込めませんでした: ${budget.status === 'error' ? budget.message : ''}）`}
             。
-            取り崩しは一般会計の歳入「〇〇基金繰入金」、積み立ては歳出の「〇〇基金積立金」を名前で結んだもの。基金の名前を押すと、その基金の現在高の推移のグラフと内訳を開きます。
+            取り崩しは歳入「〇〇基金繰入金」、積み立ては歳出の「〇〇基金積立金」などを名前で結んだもの（一般会計と特別会計{rules.flowNote ? `。${rules.flowNote}` : ''}）。
+            基金の名前を押すと、その基金の現在高の推移のグラフと内訳を開きます。
           </p>
-          <FundsTable rows={rows} asOfLabel={funds.as_of.label} budgetLabel={budgetLabel} gov={gov} plan={plan} />
+          {rules.outsideBudgetNote && <p className="text-xs text-mirai-text-muted">{rules.outsideBudgetNote}。</p>}
+          <FundsTable rows={rows} asOfLabel={funds.as_of.label} budgetLabel={budgetLabel} budgetHead={budgetHead} gov={gov} plan={plan} estimates={estimates}
+            latest={budget.status === 'ready' && budget.rounds > 0} />
         </section>
 
         {fiscal.status === 'ready' && (
@@ -227,6 +269,28 @@ function LocalFundsContent() {
                     );
                   })()}
                 </li>
+                {fiscal.file.fund_balances && (
+                  <li>
+                    基金ごとの詳細グラフの{eraLabel(fiscal.file.fund_balances.year)}年度末は基金積立状況（
+                    <SourceLinks
+                      ids={[fiscal.file.fund_balances.source]}
+                      index={fiscal.index}
+                      label={() => `${eraLabel(fiscal.file.fund_balances!.year)}・PDF の ${fiscal.file.fund_balances!.page} ページ目`}
+                    />
+                    。出納閉鎖日の5月31日の額）
+                    {/* 試算は、次の年度の予算を読めたときだけ描く（描かないときに試算の説明を出さない） */}
+                    {budget.status === 'ready' && budget.year === fiscal.file.fund_balances.year + 1
+                      ? `、${eraLabel(budget.year)}年度末はこのサイトの試算（${eraLabel(fiscal.file.fund_balances.year)}年度末 ＋ ${budgetLabel}の積み立て − 取り崩し）です。県の見込みではありません。`
+                      : '。'}
+                    基金積立状況の前年度末（{eraLabel(fiscal.file.fund_balances.year - 1)}年度末）が、調書の出納閉鎖日現在高（グラフの
+                    {eraLabel(fiscal.file.fund_balances.year - 1)}の右の枠）と一致することを確かめています
+                    {(() => {
+                      // 数え方の違う基金（書き出しで理由を付けたもの）はデータから並べる
+                      const differs = fiscal.file.fund_balances!.items.filter(i => i.differs).map(i => i.name);
+                      return differs.length > 0 ? `（${differs.join('・')}は数え方が違うので、棒を出していません）` : '';
+                    })()}
+                  </li>
+                )}
                 <li>
                   主要財政指標一覧（総務省）:{' '}
                   <SourceLinks

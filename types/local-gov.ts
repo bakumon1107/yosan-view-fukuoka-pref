@@ -403,6 +403,12 @@ export interface LocalFiscalFile {
     target: { year: number; min: Yen; max: Yen; plan: string; source: string; page: number } | null;
   };
   indicators: FiscalIndicator[];
+  /**
+   * 最新の年度の基金ごとの年度末残高（基金積立状況。出納閉鎖日）。各基金の詳細グラフの棒と、次の年度末の試算の元。
+   * name は財産に関する調書の基金の名前（「福岡県」を除く）に結んだもの。調書の後に設けた基金は入れない。
+   * differs: 調書と数え方が違う基金（棒を出さない理由）。設計: docs/local-gov/tasks/20261129_2158_基金のR8試算と予算現額の内訳の設計.md 2章
+   */
+  fund_balances?: { year: number; source: string; page: number; items: { name: string; end: Yen; differs?: string }[] };
 }
 
 export interface FiscalIndicator {
