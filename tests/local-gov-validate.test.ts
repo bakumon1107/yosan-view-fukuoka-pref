@@ -274,6 +274,11 @@ test('決算: 予算現額の内訳（当初 + 補正 + 前年度からの繰越
   const bad = { ...s, budget_parts: { ...s.budget_parts!, reserve_and_transfer: t(-1) } };
   assert.ok(validateBudgetFile(file([bad], { basis: 'settlement' })).errors.some(e => e.includes('予算現額の内訳の合計')));
   assert.ok(validateBudgetFile(file([s], { basis: 'initial' })).errors.some(e => e.includes('決算の歳出の目だけ')));
+  // 弾力条項は省略できるが、書いたなら額が要る（null で和の確かめを飛ばさない）
+  const nullElastic = { ...s, budget_parts: { ...s.budget_parts!, elastic: { v: null, src: 'text' as const } } };
+  assert.ok(validateBudgetFile(file([nullElastic], { basis: 'settlement' })).errors.some(e => e.includes('budget_parts.elastic')));
+  const elastic = { ...s, budget_parts: { ...s.budget_parts!, carried_in: t(2_666_069_000), elastic: t(1_000) } };
+  assert.deepEqual(validateBudgetFile(file([elastic], { basis: 'settlement' })).errors, []);
 });
 
 test('決算: 部局の内訳の4列の合計は目の値と一致する（R6 一般管理費は総務部 + 会計管理局）', () => {

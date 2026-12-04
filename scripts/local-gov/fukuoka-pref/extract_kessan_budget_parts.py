@@ -17,7 +17,9 @@ PDF の癖（R6 で確認）:
 - 負の額は数字の左に「▲」が付く（文字コードなしの字で描かれるページもある）
 
 目の行の見つけ方: 節の抽出の出力（kessan-setsu.json）の目の順に、その目のページと前のページの行から、
-「内訳の和 = 計 = 予算現額」の行を文書の順に探す（前の目で見つけた行より後ろから探す。項の行が同じ額でも内訳は同じ）。
+「内訳の和 = 計 = 予算現額」の行を文書の順に探す（前の目で見つけた行より後ろから探す）。
+項・款に予算のある目が1つだけなら、項・款の行は目の行と同じ額・同じ内訳なので、見つけた行から目の行まで読み進める。
+行の科目名は文字コードのない字（(cid:N)）で描かれていて読めないので、行の種類は名前でなく項・款の目の数で決める。
 
 確かめ（FAIL で終了コード 1。失敗しても JSON は書き、fails に入れる）:
 - すべての目（予算現額が 0 でないもの）に内訳が見つかる
@@ -27,6 +29,7 @@ PDF の癖（R6 で確認）:
 import json
 import os
 import sys
+from collections import Counter
 
 import pdfplumber
 
@@ -92,25 +95,36 @@ def find_parts(pages_rows: dict[int, list], setsu_moku: list[dict]) -> tuple[lis
     """節の抽出の目の順に、内訳の行を探す。pages_rows: ページ番号（1から）→ 行の字のリスト"""
     out, fails = [], []
     cursor = (0, -1)   # 前の目で見つけた行（ページ, 行の番号）。これより後ろから探す
+    # 項・款ごとの、予算のある目の数（1つなら、項・款の行が目の行と同じ額・同じ内訳になる）
+    sole_kou: Counter = Counter()
+    sole_kan: Counter = Counter()
+    for m in setsu_moku:
+        if m["予算現額"]:
+            acc = m.get("会計", "一般会計")
+            sole_kou[(acc, m["款"], m["項"])] += 1
+            sole_kan[(acc, m["款"])] += 1
     for m in setsu_moku:
         where = f"{m.get('会計', '一般会計')} {m['款']}-{m['項']}-{m['目']} {m['目名']}"
         if not m["予算現額"]:
             continue
-        found = None
-        for p in (m["pdf_page"] - 1, m["pdf_page"]):
-            for i, cs in enumerate(pages_rows.get(p, [])):
-                if (p, i) <= cursor:
-                    continue
-                parts = parse_row(cs)
-                if parts and parts["total"] == m["予算現額"]:
-                    found = (p, i, parts)
-                    break
-            if found:
-                break
-        if not found:
+        # 探す範囲（前の目の行より後ろ・その目のページと前のページ）の、内訳の読める行
+        rows = [(p, i, parts) for p in (m["pdf_page"] - 1, m["pdf_page"]) for i, cs in enumerate(pages_rows.get(p, []))
+                if (p, i) > cursor and (parts := parse_row(cs))]
+        cands = [r for r in rows if r[2]["total"] == m["予算現額"]]
+        if not cands:
             fails.append(f"{where}: 予算現額 {m['予算現額']:,} の内訳の行がない（p.{m['pdf_page'] - 1}〜{m['pdf_page']}）")
             continue
-        cursor = (found[0], found[1])
+        found = cands[0]
+        # 項（款）に予算のある目が1つだけなら、項（款）の行は目の行と同じ額・同じ内訳で、目の行の前に並ぶ。
+        # 見つけた行がその項（款）の行でも目の行まで読み進める（残すと、次の目を探すときにこの目の行を拾ってしまう）。
+        # 読み進めるのは、すぐ後に続く同じ内訳の行を、項・款の分の数まで（同じ内訳の別の目を読み飛ばさない）
+        acc = m.get("会計", "一般会計")
+        extra = (sole_kou[(acc, m["款"], m["項"])] == 1) + (sole_kan[(acc, m["款"])] == 1)
+        k = rows.index(found)
+        while extra > 0 and k + 1 < len(rows) and rows[k + 1][2] == found[2]:
+            k += 1
+            extra -= 1
+        cursor = (rows[k][0], rows[k][1])
         e = {k: m[k] for k in ("款", "項", "目", "目名")}
         if "会計" in m:
             e["会計"] = m["会計"]

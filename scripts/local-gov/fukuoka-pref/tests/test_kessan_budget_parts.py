@@ -67,3 +67,15 @@ def test_find_parts_in_document_order_and_fails_when_missing():
     # 同じ額の目が並んでも、前の目で見つけた行より後ろから探す
     assert [(p["目名"], p["pdf_page"]) for p in parts] == [("甲", 10), ("乙", 10), ("丙", 11)]
     assert len(fails) == 1 and "丁" in fails[0]
+
+
+def test_find_parts_skips_the_kou_row_of_a_sole_moku():
+    """項に目が1つだけなら、項の行は目の行と同じ。項 A の行を目 A の行として拾っても、目 A の行まで読み進め、
+    目 B が目 A の行（同じ額・違う内訳）を拾わない（CodeRabbit の指摘の形）"""
+    rows = {10: [row(["100", "0", "0", "0", "100"], 317.3), row(["100", "0", "0", "0", "100"], 317.3),
+                 row(["80", "20", "0", "0", "100"], 317.3), row(["80", "20", "0", "0", "100"], 317.3)]}
+    moku = [{"款": 1, "項": 1, "目": 1, "目名": "A", "予算現額": 100, "pdf_page": 10},
+            {"款": 1, "項": 2, "目": 1, "目名": "B", "予算現額": 100, "pdf_page": 10}]
+    parts, fails = bp.find_parts(rows, moku)
+    assert fails == []
+    assert [(p["目名"], p["supplementary"]) for p in parts] == [("A", 0), ("B", 20)]

@@ -177,7 +177,8 @@ export function validateBudgetFile(file: LocalBudgetFile): ValidationResult {
       const p = row.budget_parts;
       if (file.basis !== 'settlement' || row.side !== 'expense') err(`${where}: 予算現額の内訳は決算の歳出の目だけ`);
       for (const k of ['initial', 'supplementary', 'carried_in', 'reserve_and_transfer'] as const) checkValue(`${where} budget_parts.${k}`, p[k], true);
-      checkValue(`${where} budget_parts.elastic`, p.elastic, false);
+      // 弾力条項は特別会計で額があるときだけ書く（省略は可）。書いたなら額は必須（null だと和の確かめが黙って飛ぶ）
+      if (p.elastic !== undefined) checkValue(`${where} budget_parts.elastic`, p.elastic, true);
       const s = sumKnown([p.initial, p.supplementary, p.carried_in, p.reserve_and_transfer, ...(p.elastic ? [p.elastic] : [])]);
       const bc = vOf(row.budget_current);
       if (s !== null && bc !== null && s !== bc) err(`${where}: 予算現額の内訳の合計 ${s} ≠ 予算現額 ${bc}`);
