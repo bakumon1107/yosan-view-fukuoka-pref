@@ -115,6 +115,12 @@ def find_parts(pages_rows: dict[int, list], setsu_moku: list[dict]) -> tuple[lis
             fails.append(f"{where}: 予算現額 {m['予算現額']:,} の内訳の行がない（p.{m['pdf_page'] - 1}〜{m['pdf_page']}）")
             continue
         found = cands[0]
+        # 見つけた行のすぐ後の行が同じ額で内訳が違えば、どちらが目の行か決められない（項に予算 0 の目があり、その目の内訳が
+        # 0 でないと、項の行は目の行と同じ額で内訳だけ違う。例: 項 [150, ▲50] → 目 A [100, 0]・目 B [50, ▲50]）。推測で選ばない
+        k0 = rows.index(found)
+        if k0 + 1 < len(rows) and rows[k0 + 1][2]["total"] == found[2]["total"] and rows[k0 + 1][2] != found[2]:
+            fails.append(f"{where}: 同じ額 {m['予算現額']:,} で内訳の違う行が続く（p.{found[0]} {found[2]} / p.{rows[k0 + 1][0]} {rows[k0 + 1][2]}）")
+            continue
         # 項（款）に予算のある目が1つだけなら、項（款）の行は目の行と同じ額・同じ内訳で、目の行の前に並ぶ。
         # 見つけた行がその項（款）の行でも目の行まで読み進める（残すと、次の目を探すときにこの目の行を拾ってしまう）。
         # 読み進めるのは、すぐ後に続く同じ内訳の行を、項・款の分の数まで（同じ内訳の別の目を読み飛ばさない）
