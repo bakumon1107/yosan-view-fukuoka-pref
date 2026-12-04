@@ -810,7 +810,8 @@ def audits_problem(audits, source_ids: set[str], fund_names: set[str], page_text
             if not (isinstance(a["evidence"], list) and a["evidence"] and all(map(text, a["evidence"]))):
                 return f"{where}: evidence がない"
             try:
-                page = _squash(page_text(a["source"], a["page"]))
+                raw = page_text(a["source"], a["page"])
+                page = _squash(raw)
             except (subprocess.CalledProcessError, OSError) as e:
                 return f"{where}: {a['source']} の {a['page']} ページ目が読めない（{type(e).__name__}）"
             for e in a["evidence"]:
@@ -826,10 +827,12 @@ def audits_problem(audits, source_ids: set[str], fund_names: set[str], page_text
                 if not (integer(b["year"]) and integer(b["checked"]) and integer(b["unused"])
                         and 0 < b["unused"] <= b["checked"] and text(b["checked_label"]) and text(b["unused_label"])):
                     return f"{where}: breakdown の額（0 < unused ≤ checked）・年度・ラベルがおかしい"
-            # 額も同じページの文字で確かめる。報告書の表は千円単位なので、千円の位で割り切れ、千円の書き方（「76,983」）がページにあること
+            # 額も同じページの文字で確かめる。報告書の表は千円単位なので、千円の位で割り切れ、千円の書き方（「76,983」）が
+            # 1つの数としてページにあること（前後が数字・コンマでない。「6,983」が「76,983」の一部に当たらないように、
+            # 空白を残したページの文字で探す。空白を除くと隣の列の数とつながる）
             bd = b or {}
             for k, v in (("amount", a.get("amount")), ("breakdown.checked", bd.get("checked")), ("breakdown.unused", bd.get("unused"))):
-                if v is not None and (v % 1000 != 0 or f"{v // 1000:,}" not in page):
+                if v is not None and (v % 1000 != 0 or not re.search(rf"(?<![\d,]){re.escape(f'{v // 1000:,}')}(?![\d,])", raw)):
                     return f"{where}: {k} {v:,} 円の千円の額が {a['source']} の {a['page']} ページ目にない"
         except (KeyError, TypeError) as e:
             return f"audits の形が崩れている（{type(e).__name__}: {e}）"

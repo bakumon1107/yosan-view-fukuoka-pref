@@ -394,6 +394,9 @@ def test_audits_problem_checks_evidence_sources_funds_and_breakdown():
     assert "千円の額" in ok([_audit(amount=76_984_000, amount_label="x")])
     assert "千円の額" in ok([_audit(amount=76_983_500, amount_label="x")])
     assert "千円の額" in ok([_audit(breakdown={**bd, "unused": 76_000_000})])
+    # 数の一部には当たらない（「6,983」は「76,983」の一部・「412,38」は「412,389」の一部）
+    assert "千円の額" in ok([_audit(amount=6_983_000, amount_label="x")])
+    assert "千円の額" in ok([_audit(amount=983_000, amount_label="x")])
     assert "形が崩れている" in ok([{"id": "a"}])
     assert "空" in ok([])
     assert "evidence" not in ex.audits_out([_audit()])[0]
@@ -420,7 +423,13 @@ def test_audits_file_is_well_formed():
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(ex.__file__)))))
     with open(os.path.join(root, "public", "data", "local-gov", "fukuoka-pref", "settlement-2024.json"), encoding="utf-8") as f:
         funds = {x["name"] for x in json.load(f)["funds"]["items"]}
-    assert ex.audits_problem(audits, sources, funds, lambda s, p: "".join(e for a in audits for e in a["evidence"])) is None
+    # 原本の代わりのページの文字: evidence と、額の千円の書き方を空白で区切って並べる（額は1つの数として探す）
+    amounts = []
+    for a in audits:
+        bd = a.get("breakdown") or {}
+        amounts += [v // 1000 for v in (a.get("amount"), bd.get("checked"), bd.get("unused")) if v]
+    page = " ".join([e for a in audits for e in a["evidence"]] + [f"{v:,}" for v in amounts])
+    assert ex.audits_problem(audits, sources, funds, lambda s, p: page) is None
 
 
 def test_fund_balances_fails_on_mismatch_missing_and_year():
