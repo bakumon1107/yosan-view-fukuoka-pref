@@ -8,7 +8,7 @@
  * - 行の before に当初の額、supplements に回ごとの補正額を残す（詳細パネルで「当初 → 補正後」を見せる）
  * 値の出典（src）は当初の値のものを残す（足した額は議案・総括との照合と回の鎖で確かめてある）。
  */
-import type { Funding, Item, LocalBudgetFile, LocalGovIndex, MokuRow, Setsu, Value } from '@/types/local-gov';
+import type { Funding, GeneralFundFlow, Item, LocalBudgetFile, LocalGovIndex, MokuRow, Setsu, Value } from '@/types/local-gov';
 
 const add = (a: Value, b: Value | undefined): Value =>
   b === undefined ? a : { ...a, v: a.v === null || b.v === null ? null : a.v + b.v };
@@ -200,6 +200,9 @@ export function composeLatest(initial: LocalBudgetFile, supplements: LocalBudget
     }
   }
   const last = supplements[supplements.length - 1];
+  const composedRows = order.map(id => rows.get(id)!);
+  const flows = composeFlows(initial, supplements, composedRows);
+  const estimatedParts = initial.general_fund?.rows.find(r => r.basis === 'residual')?.split;
   return {
     ...initial,
     // 一般財源の中身（general_fund）は当初の一般財源の内訳。補正で一般財源の額が変わり、合計が合わなくなる（validate.ts の
@@ -207,11 +210,56 @@ export function composeLatest(initial: LocalBudgetFile, supplements: LocalBudget
     general_fund: undefined,
     // 前年度にだけあった款は当初予算の前年度比のためのもの（補正後は前年度比を出さない）。補正で同じ款が加わると食い違うので外す
     previous_only_kan: undefined,
-    rows: order.map(id => rows.get(id)!),
+    rows: composedRows,
     composed: {
       through: last ? last.supplementary!.round : '当初予算',
       rounds: supplements.map(s => ({ round: s.supplementary!.round, kind: s.supplementary!.kind })),
       ...(initial.general_fund?.notes?.length ? { funding_notes: initial.general_fund.notes } : {}),
+      ...(flows ? { flows, ...(estimatedParts?.length ? { estimated_parts: estimatedParts } : {}) } : {}),
     },
   };
+}
+
+/**
+ * 補正後の「歳入の款 → 財源」の帯（かんたんの図の3列。設計: docs/local-gov/tasks/20261204_1614_かんたんの図を補正後に広げる設計.md 3章）。
+ * 当初の帯（general_fund.flows）に各回の帯（supplementary_flows）を足す。同じ款・財源の帯は足し、概算の印は当初の帯のものを残す。
+ * 次のときは undefined（かんたんの図は今の2列）: 当初か、どれかの回に帯がない・足した帯が負・財源ごとの合計が合成後の
+ * 一般会計の歳出の財源内訳の合計と合わない（読めない額がある）・款ごとの合計が合成後の歳入の款の額と合わない
+ */
+export function composeFlows(initial: LocalBudgetFile, supplements: LocalBudgetFile[], rows: MokuRow[]): GeneralFundFlow[] | undefined {
+  const base = initial.general_fund?.flows;
+  if (!base?.length || supplements.some(s => !s.supplementary_flows)) return undefined;
+  const sum = new Map<string, GeneralFundFlow>();
+  for (const f of [...base, ...supplements.flatMap(s => s.supplementary_flows!)]) {
+    const k = `${f.kan}:${f.funding}`;
+    const e = sum.get(k);
+    if (e) e.amount += f.amount;
+    else sum.set(k, { ...f });
+  }
+  const flows = [...sum.values()].filter(f => f.amount !== 0);
+  if (flows.some(f => !Number.isInteger(f.amount) || f.amount < 0)) return undefined;
+  const want = new Map<string, number>(FUNDING_KEYS.map(k => [k, 0]));
+  const kanAmount = new Map<number, number>();
+  for (const r of rows) {
+    if (r.account !== 'general') continue;
+    if (r.side === 'expense') {
+      for (const k of FUNDING_KEYS) {
+        const v = r.funding?.[k].v;
+        if (v == null) return undefined;
+        want.set(k, want.get(k)! + v);
+      }
+    } else {
+      if (r.amount.v === null) return undefined;
+      kanAmount.set(r.kan.no, (kanAmount.get(r.kan.no) ?? 0) + r.amount.v);
+    }
+  }
+  for (const k of FUNDING_KEYS) {
+    if (flows.filter(f => f.funding === k).reduce((s, f) => s + f.amount, 0) !== want.get(k)) return undefined;
+  }
+  const byKan = new Map<number, number>();
+  for (const f of flows) byKan.set(f.kan, (byKan.get(f.kan) ?? 0) + f.amount);
+  for (const k of new Set([...byKan.keys(), ...kanAmount.keys()])) {
+    if ((byKan.get(k) ?? 0) !== (kanAmount.get(k) ?? 0)) return undefined;
+  }
+  return flows.sort((a, b) => a.kan - b.kan || FUNDING_KEYS.indexOf(a.funding) - FUNDING_KEYS.indexOf(b.funding));
 }

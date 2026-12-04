@@ -294,6 +294,56 @@ test('composeLatest rejects mismatched files', () => {
   assert.throws(() => composeLatest(init, [{ ...file('supplementary', [], '6月'), year: 2025 }]), /年度・自治体が違います/);
 });
 
+test('composeLatest adds the revenue → funding flows of each round, and drops them when they do not add up', () => {
+  const fund = (national: number, general: number) => ({
+    national: v(national), bond: v(0), other: v(0), general: v(general),
+  });
+  const init = {
+    ...file('initial', [
+      row('general/revenue/1-1-1', 100, { kan: { no: 1, name: '県税' } }),
+      row('general/revenue/9-1-1', 50, { kan: { no: 9, name: '国庫支出金' } }),
+      row('general/expense/2-1-1', 150, { funding: fund(40, 110) }),
+    ]),
+    general_fund: {
+      rows: [{ label: '差し引き', amount: 0, basis: 'residual' as const, split: [{ kan: 1, amount: 3 }] }],
+      total: 110, notes: [], checked_on: '2026-11-14',
+      flows: [
+        { kan: 1, kan_name: '県税', funding: 'general' as const, amount: 100, estimated: true as const },
+        { kan: 9, kan_name: '国庫支出金', funding: 'general' as const, amount: 10 },
+        { kan: 9, kan_name: '国庫支出金', funding: 'national' as const, amount: 40 },
+      ],
+    },
+  };
+  const sup = {
+    ...file('supplementary', [
+      row('general/revenue/9-1-1', 20, { kan: { no: 9, name: '国庫支出金' } }),
+      row('general/expense/2-1-1', 20, { funding: fund(0, 20) }),
+    ], '6月'),
+    supplementary_flows: [{ kan: 9, kan_name: '国庫支出金', funding: 'general' as const, amount: 20 }],
+  };
+  const out = composeLatest(init, [sup]);
+  assert.deepEqual(out.composed?.flows, [
+    { kan: 1, kan_name: '県税', funding: 'general', amount: 100, estimated: true },
+    { kan: 9, kan_name: '国庫支出金', funding: 'national', amount: 40 },
+    { kan: 9, kan_name: '国庫支出金', funding: 'general', amount: 30 },
+  ]);
+  assert.deepEqual(out.composed?.estimated_parts, [{ kan: 1, amount: 3 }]);
+  assert.equal(out.general_fund, undefined);
+  // 回に帯がない・帯が財源内訳と合わない・帯が負になるときは置かない（かんたんの図は2列）
+  assert.equal(composeLatest(init, [{ ...sup, supplementary_flows: undefined }]).composed?.flows, undefined);
+  const wrong = { ...sup, supplementary_flows: [{ kan: 9, kan_name: '国庫支出金', funding: 'national' as const, amount: 20 }] };
+  assert.equal(composeLatest(init, [wrong]).composed?.flows, undefined);
+  const minus = {
+    ...sup,
+    rows: [
+      row('general/revenue/9-1-1', -60, { kan: { no: 9, name: '国庫支出金' } }),
+      row('general/expense/2-1-1', -60, { funding: fund(-60, 0) }),
+    ],
+    supplementary_flows: [{ kan: 9, kan_name: '国庫支出金', funding: 'national' as const, amount: -60 }],
+  };
+  assert.equal(composeLatest(init, [minus]).composed?.flows, undefined);
+});
+
 // 書き出した実データがあれば、補正後の合計が最後の回の議案の総額（9月補正（第4号）後 2,313,266,114 千円）と一致することを確かめる
 // 実データがない（.gz を展開していない）・補正が4回そろっていないときは、黙って通さず skip と出す
 // 回の順は画面と同じ supplementDatasets（ファイル名の回の番号の順）で決める。index.json が読めなくても、このファイルのほかのテストは動かす

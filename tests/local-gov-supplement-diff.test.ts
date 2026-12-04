@@ -144,12 +144,12 @@ test('実データ R8: 図の箱の増減 = 補正後の箱の額 − 当初の�
     assert.equal(grossDelta(initial, view, after.totals.gross), after.totals.gross - initialGraph.totals.gross);
   }
   // かんたんの図: 見方の左2列で、総計・箱の額はくわしくの図と同じ（推計しない）。
-  // 一般会計の当初予算だけ、左に歳入の款の列が付く（歳入の款 → 財源 → 歳出の款。simple-flow のテスト）
+  // 一般会計の予算（当初・補正後）は、左に歳入の款の列が付く（歳入の款 → 財源 → 歳出の款。simple-flow のテスト）
   for (const file of [initial, composed]) {
     for (const view of ['general', 'all'] as const) {
       const s = simpleDisplay(file, view).graph;
       const full = buildLocalGraph(file, { view });
-      const three = view === 'general' && file === initial;
+      const three = view === 'general';
       assert.deepEqual(
         s.columns.map(c => c.key),
         [...(three ? ['revenue'] : []), ...full.columns.slice(0, SIMPLE_DEPTH).map(c => c.key)]
@@ -160,6 +160,17 @@ test('実データ R8: 図の箱の増減 = 補正後の箱の額 − 当初の�
         assert.equal(n.value, full.nodes.find(x => x.id === n.id)?.value, `${view} ${n.id}`);
       }
     }
+  }
+  // かんたんの3列（補正後）の歳入の款の箱の増減 = 補正の回の歳入のその款の増減の合計（当初の3列の図の額と比べる。全額にならない）
+  const simpleAfter = simpleDisplay(composed, 'general').graph;
+  const simpleDeltas = boxDeltas(simpleAfter, initialBoxValues(initial, 'general', true), initialBoxIds(initial));
+  const sups = [1, 2, 3, 4].map(n => read(`budget-2026-supplementary-${n}.json`));
+  for (const n of simpleAfter.nodes.filter(x => x.col === 'revenue')) {
+    const want = sups
+      .flatMap(f => f.rows)
+      .filter(r => r.account === 'general' && r.side === 'revenue' && `revenue:${r.kan.name}` === n.id)
+      .reduce((s, r) => s + (r.amount.v ?? 0), 0);
+    assert.equal(simpleDeltas.get(n.id)?.delta, want, `かんたんの ${n.id} の増減`);
   }
   // 一般会計の歳出の増減 = 一般会計の歳出の増減の表の合計
   const tree = supplementDiffTree(composed, { side: 'expense', byAccount: false });

@@ -2189,5 +2189,43 @@
   "external": {
    "総括_目の合計": "29 款で照合"
   }
- }
+ },
+ "supplementary_flows": [
+  {
+   "kan": 7,
+   "kan_name": "分担金及び負担金",
+   "funding": "other",
+   "amount": 39280000
+  },
+  {
+   "kan": 9,
+   "kan_name": "国庫支出金",
+   "funding": "national",
+   "amount": 7203902000
+  },
+  {
+   "kan": 12,
+   "kan_name": "繰入金",
+   "funding": "other",
+   "amount": 273854000
+  },
+  {
+   "kan": 13,
+   "kan_name": "繰越金",
+   "funding": "general",
+   "amount": 307473000
+  },
+  {
+   "kan": 14,
+   "kan_name": "諸収入",
+   "funding": "other",
+   "amount": 110774000
+  },
+  {
+   "kan": 15,
+   "kan_name": "県債",
+   "funding": "bond",
+   "amount": 762500000
+  }
+ ]
 }

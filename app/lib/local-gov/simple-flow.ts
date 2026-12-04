@@ -1,8 +1,9 @@
 /**
- * かんたんの図の3列（一般会計・当初予算）: 歳入の款 → 財源 → 歳出の款。純粋関数（HTTP・React なし）。
- * 設計: docs/local-gov/tasks/20261128_1408_かんたんの図に歳入から財源への振り分けを足す設計.md
+ * かんたんの図の3列（一般会計・当初予算と補正後）: 歳入の款 → 財源 → 歳出の款。純粋関数（HTTP・React なし）。
+ * 設計: docs/local-gov/tasks/20261128_1408_かんたんの図に歳入から財源への振り分けを足す設計.md・20261204_1614_かんたんの図を補正後に広げる設計.md
  *
- * - 歳入の款 → 財源 の帯は、書き出しが作った general_fund.flows（財源ごとの合計 = 歳出の財源内訳の合計を確かめたもの）
+ * - 歳入の款 → 財源 の帯は、書き出しが作った general_fund.flows（財源ごとの合計 = 歳出の財源内訳の合計を確かめたもの）。
+ *   補正後は、当初の帯に補正の回の帯を足して照合した composed.flows（supplement.ts の composeFlows）
  * - 財源 → 歳出の款 の帯は、今の一般会計の見方のグラフと同じ（呼ぶ側が fullGraph で渡す）
  * - 帯の色を財源で塗るため、帯・箱ごとの財源（funding）と、概算の帯（estimated）も返す
  */
@@ -29,7 +30,8 @@ export const OTHER_REVENUE_ID = 'revenue:__others';
 const FUNDING_KEYS = new Set<string>(FUNDING_KINDS.map(f => f.key));
 
 /**
- * 3列のグラフ。作れないとき（一般会計の見方でない・当初予算でない・general_fund.flows がない・財源の記載のない目がある）は null
+ * 3列のグラフ。作れないとき（一般会計の見方でない・予算でない・帯がない（当初は general_fund.flows、補正後は composed.flows）・
+ * 財源の記載のない目がある）は null
  * （呼ぶ側は今の2列にする）。
  * groupBelow: 歳入の款のうち、額が歳入の合計のこの割合より小さいものを「その他の収入」にまとめる（スマートフォンの幅。0 ならまとめない）
  */
@@ -40,8 +42,9 @@ export function simpleFundingFlow(
   /** 全会計の見方の歳入の款の箱（同じ ID）の印。押すと開く箱と ※ をそろえる（graph-view の fullGraph(file, 'all', 1)） */
   revenueFlags?: Map<string, string[] | undefined>
 ): FundingFlowGraph | null {
-  const flows = file.general_fund?.flows;
-  if (file.basis !== 'initial' || file.composed || !flows?.length) return null;
+  // 当初は general_fund.flows、補正後（composed）は合成で照合の通った composed.flows（設計: かんたんの図を補正後に広げる設計 3章）
+  const flows = file.composed ? file.composed.flows : file.general_fund?.flows;
+  if (file.basis !== 'initial' || !flows?.length) return null;
   // base: 一般会計の見方の左2列（財源 → 款）の全体のグラフ（graph-view の fullGraph(file, 'general', 2)）
   if (!base.columns.some(c => c.key === 'funding')) return null;
   // 財源の記載のない目（funding:none）があると、歳入から入る帯と合わないので作らない
@@ -131,7 +134,7 @@ export function simpleFundingFlow(
     // 額の大きい順（並びの順は主な財源の順なので並べ直す）
     groupedNames: groupedNames.sort((a, b) => (totalByName.get(b) ?? 0) - (totalByName.get(a) ?? 0)),
     // 概算の分だけ（差し引きの款ごとの内訳 split）。帯は確かな分と足し合わさっていることがある
-    estimatedParts: (file.general_fund?.rows.find(r => r.basis === 'residual')?.split ?? [])
+    estimatedParts: ((file.composed ? file.composed.estimated_parts : file.general_fund?.rows.find(r => r.basis === 'residual')?.split) ?? [])
       .filter(s => s.amount > 0)
       .map(s => ({ name: nameOfKan.get(s.kan) ?? revenueName(s.kan) ?? `${s.kan}款`, value: s.amount }))
       .sort((a, b) => b.value - a.value),

@@ -269,7 +269,7 @@ export function windowColumns(display: LocalGraphDisplay, size = 3): LocalGraphD
 
 /**
  * かんたんの図の列の数（見方の左から。一般会計は 財源 → 款、全会計は 歳入の款 → 会計。公営企業会計の見方には出さない）。
- * 一般会計の当初予算で歳入の款 → 財源の帯があるときは、左に歳入の款を足して3列（simpleDisplay）
+ * 一般会計の予算（当初・補正後）で歳入の款 → 財源の帯があるときは、左に歳入の款を足して3列（simpleDisplay）
  */
 export const SIMPLE_DEPTH = 2;
 
@@ -279,8 +279,8 @@ export const SIMPLE_DEPTH = 2;
  */
 export function simpleDisplay(file: LocalBudgetFile, view: LocalGraphView, groupBelow = 0): LocalGraphDisplay {
   const empty = { selected: null, highlight: new Map(), highlightNodes: new Set<string>(), row: null, note: null };
-  // 一般会計の当初予算で歳入の款 → 財源の帯（general_fund.flows）があれば、歳入の款 → 財源 → 歳出の款の3列にし、財源の色で塗る
-  // （設計: かんたんの図に歳入から財源への振り分けを足す設計）。ほかは今の2列
+  // 一般会計の予算で歳入の款 → 財源の帯（当初は general_fund.flows、補正後は composed.flows）があれば、歳入の款 → 財源 → 歳出の款の
+  // 3列にし、財源の色で塗る（設計: かんたんの図に歳入から財源への振り分けを足す設計・かんたんの図を補正後に広げる設計）。ほかは今の2列
   if (view === 'general') {
     // 歳入の款の箱の ※ は、押すと開く全会計の見方の歳入の款の箱と同じにする
     const revenueFlags = new Map(fullGraph(file, 'all', 1).nodes.map(n => [n.id, n.flags]));

@@ -574,5 +574,13 @@
   "external": {
    "総括_目の合計": "29 款で照合"
   }
- }
+ },
+ "supplementary_flows": [
+  {
+   "kan": 9,
+   "kan_name": "国庫支出金",
+   "funding": "general",
+   "amount": 2545648000
+  }
+ ]
 }

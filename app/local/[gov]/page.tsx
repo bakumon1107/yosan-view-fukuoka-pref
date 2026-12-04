@@ -195,7 +195,7 @@ function LocalGovContent() {
   );
   // かんたんの図は見方の左2列だけ。スマートフォン（縦・横）のくわしくの図は、選んだ箱の列を真ん中にした3列だけを描く（設計書 4.3）
   const shown = useMemo(() => {
-    // かんたんの3列（一般会計の当初予算）: スマートフォン（縦・指で操作する横）では、歳入の 1% 未満の款を「その他の収入」にまとめる
+    // かんたんの3列（一般会計の当初予算・補正後）: スマートフォン（縦・指で操作する横）では、歳入の 1% 未満の款を「その他の収入」にまとめる
     // （名前が詰まるので）。パソコンの高さの低いウィンドウ（landscapePhone に当たる）は幅があるのでまとめない
     if (state.status === 'ready' && simple) return simpleDisplay(state.file, view, simpleFirstNow ? SIMPLE_GROUP_BELOW : 0);
     return display && compact ? windowColumns(display) : display;
@@ -265,8 +265,8 @@ function LocalGovContent() {
   // 補正後の見方: 当初の図の箱の額（当初のファイルから同じ見方を組み立てる）、箱ごとの増減、見出しの総計の増減
   // （設計: 補正後予算の当初からの増減の表示 3章。当初のファイルは補正後を組み立てるときに読んだもの）
   const initialValues = useMemo(
-    () => (state.status === 'ready' && state.initial && view !== 'enterprise' ? initialBoxValues(state.initial, view) : null),
-    [state, view]
+    () => (state.status === 'ready' && state.initial && view !== 'enterprise' ? initialBoxValues(state.initial, view, simple) : null),
+    [state, view, simple]
   );
   // 当初予算のファイルにある箱の ID（「新」の判定。データを読んだときに一度だけ）
   const initialIds = useMemo(() => (state.status === 'ready' && state.initial ? initialBoxIds(state.initial) : null), [state]);
@@ -502,7 +502,11 @@ function LocalGovContent() {
             )}
             {file.basis === 'settlement' && (
               <>
-                {view === 'all' ? '。公営企業会計は含みません' : ''}。歳入（収入済額・調定額など）は
+                {view === 'all' ? '。公営企業会計は含みません' : ''}
+                {/* 予算のかんたんの図は「歳入の款 → 財源 → 歳出の款」。決算の資料には歳出の財源内訳がなく、同じ形にできない
+                    （設計: かんたんの図を補正後に広げる設計 1章・調査 3章） */}
+                {simple && view === 'general' && '。決算の資料には歳出の財源の内訳がないため、歳入から財源への流れは描けません（部局 → 款で見せます）'}
+                。歳入（収入済額・調定額など）は
                 <Link href={aboutHref('#revenue')} className="text-primary-accent underline">
                   データについて
                 </Link>

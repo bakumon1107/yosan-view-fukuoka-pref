@@ -167,14 +167,29 @@ test('実データ R8: 歳入の款の ※ は、押すと開く全会計の見�
   }
 });
 
-test('実データ R8: 3列は一般会計の当初予算だけ（補正後・決算・全会計は今の2列）', { skip: !has }, () => {
+test('実データ R8: 3列は一般会計の当初予算と補正後（決算・全会計は今の2列）', { skip: !has }, () => {
   const initial = read('budget-2026-initial.json');
   assert.ok(simpleDisplay(initial, 'general').fundingColors);
   assert.equal(simpleDisplay(initial, 'general').graph.columns.length, 3);
   assert.equal(simpleDisplay(initial, 'all').fundingColors, undefined);
-  const composed = composeLatest(initial, [1, 2, 3, 4].map(n => read(`budget-2026-supplementary-${n}.json`)));
-  assert.equal(simpleDisplay(composed, 'general').fundingColors, undefined);
-  assert.equal(simpleDisplay(composed, 'general').graph.columns.length, 2);
+  const sups = [1, 2, 3, 4].map(n => read(`budget-2026-supplementary-${n}.json`));
+  const composed = composeLatest(initial, sups);
+  const shown = simpleDisplay(composed, 'general');
+  assert.ok(shown.fundingColors);
+  assert.equal(shown.graph.columns.length, 3);
+  // 補正後の3列: 歳入の款の箱の合計 = 財源の箱の合計 = 補正後の一般会計の歳出。6月補正の臨時交付金（25.46億円）は国庫支出金 → 一般財源
+  const sum = (col: string) => shown.graph.nodes.filter(n => n.col === col).reduce((s, n) => s + n.value, 0);
+  const expense = composed.rows.filter(r => r.account === 'general' && r.side === 'expense').reduce((s, r) => s + (r.amount.v ?? 0), 0);
+  assert.equal(sum('revenue'), expense);
+  assert.equal(sum('funding'), expense);
+  const initialToGeneral = initial.general_fund!.flows!.find(f => f.kan_name === '国庫支出金' && f.funding === 'general')!.amount;
+  assert.equal(composed.composed!.flows!.find(f => f.kan_name === '国庫支出金' && f.funding === 'general')!.amount, initialToGeneral + 2_545_648_000);
+  // 概算の帯と凡例の概算の内訳は当初のまま
+  assert.deepEqual(shown.fundingColors!.estimatedParts, simpleDisplay(initial, 'general').fundingColors!.estimatedParts);
+  // どれかの回に帯がなければ今の2列
+  const without = composeLatest(initial, sups.map((s, i) => (i === 2 ? { ...s, supplementary_flows: undefined } : s)));
+  assert.equal(simpleDisplay(without, 'general').fundingColors, undefined);
+  assert.equal(simpleDisplay(without, 'general').graph.columns.length, 2);
   const settlement = read('settlement-2024.json');
   assert.equal(simpleDisplay(settlement, 'general').fundingColors, undefined);
   // flows のないデータは null

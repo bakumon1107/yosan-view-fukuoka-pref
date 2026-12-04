@@ -309,6 +309,55 @@ export function validateBudgetFile(file: LocalBudgetFile): ValidationResult {
     }
   }
 
+  // 補正の回の「歳入の款 → 財源」の帯（増減。符号あり）: 補正のファイルだけ。財源ごとの合計 = その回の歳出の財源内訳の増減、
+  // 款ごとの合計 = その回の歳入の款の増減（設計: かんたんの図を補正後に広げる設計 5章）
+  const sf = file.supplementary_flows;
+  if (sf !== undefined) {
+    if (file.basis !== 'supplementary') err('supplementary_flows は補正のファイルだけ');
+    if (!Array.isArray(sf)) err('supplementary_flows が一覧でない');
+    else {
+      const keys = ['national', 'bond', 'other', 'general'] as const;
+      const kanName = new Map<number, string>();
+      const revenueByKan = new Map<number, number>();
+      for (const r of file.rows) {
+        if (r.account === 'general' && r.side === 'revenue') {
+          kanName.set(r.kan.no, r.kan.name);
+          revenueByKan.set(r.kan.no, (revenueByKan.get(r.kan.no) ?? 0) + (r.amount.v ?? 0));
+        }
+      }
+      const byKan = new Map<number, number>();
+      const byFunding = new Map<string, number>();
+      sf.forEach((f, i) => {
+        if (typeof f !== 'object' || f === null) {
+          err(`supplementary_flows[${i}]: 帯がオブジェクトでない`);
+          return;
+        }
+        if (!keys.includes(f.funding)) err(`supplementary_flows[${i}]: funding が不正（${f.funding}）`);
+        if (!Number.isInteger(f.amount) || f.amount === 0) err(`supplementary_flows[${i}]: 額が 0 以外の整数でない（${f.amount}）`);
+        if (kanName.get(f.kan) !== f.kan_name) err(`supplementary_flows[${i}]: 歳入の ${f.kan}款「${f.kan_name}」がない・名前が違う`);
+        if (f.estimated) err(`supplementary_flows[${i}]: 補正の帯に概算の印がある`);
+        byKan.set(f.kan, (byKan.get(f.kan) ?? 0) + f.amount);
+        byFunding.set(f.funding, (byFunding.get(f.funding) ?? 0) + f.amount);
+      });
+      for (const k of new Set([...revenueByKan.keys(), ...byKan.keys()])) {
+        if ((byKan.get(k) ?? 0) !== (revenueByKan.get(k) ?? 0)) err(`supplementary_flows: 歳入の ${k}款の帯の合計 ${byKan.get(k) ?? 0} ≠ 款の増減 ${revenueByKan.get(k) ?? 0}`);
+      }
+      // 財源内訳の読めない（ない・null の）歳出の目・額の読めない歳入の目は 0 円にせず誤りにする（足りない額と照合して通さない。
+      // general_fund の検証と同じ）
+      const expense = file.rows.filter(r => r.account === 'general' && r.side === 'expense');
+      for (const r of expense) {
+        if (keys.some(k => r.funding?.[k]?.v == null)) err(`supplementary_flows: ${r.id} の財源内訳が読めない（帯と照合できない）`);
+      }
+      for (const r of file.rows) {
+        if (r.account === 'general' && r.side === 'revenue' && r.amount.v == null) err(`supplementary_flows: ${r.id} の額が読めない（帯と照合できない）`);
+      }
+      for (const k of keys) {
+        const want = expense.reduce((s, r) => s + (r.funding?.[k]?.v ?? 0), 0);
+        if ((byFunding.get(k) ?? 0) !== want) err(`supplementary_flows: ${k} の帯の合計 ${byFunding.get(k) ?? 0} ≠ 歳出の財源内訳の増減 ${want}`);
+      }
+    }
+  }
+
   // 基金: 決算のファイルだけ。区分ごとに 前年度末 + 増減 = 年度末、年度末 + 出納整理 = 出納閉鎖日。基金の額 = 区分の合計。
   // 推移の決算年度の値 = 年度末。年度ごとの合計 = その年度の基金の推移の合計（今ある基金の分を含む。廃止した基金があるので ≧）
   const funds = file.funds;
