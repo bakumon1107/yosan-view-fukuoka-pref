@@ -137,7 +137,6 @@ function LocalFundsContent() {
       <main className="mx-auto max-w-4xl space-y-6 px-4 pb-16 pt-4 text-mirai-text">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <h1 className="text-xl font-bold">{index.gov.name} 基金と財政の指標</h1>
-          <span className="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-800">試作</span>
           <Link href={`/local/${gov}`} className="text-sm text-primary-accent underline">
             予算・決算の流れ（サンキー図）へ
           </Link>
@@ -179,6 +178,18 @@ function LocalFundsContent() {
           </section>
         )}
 
+        {/* 県の財政の全体を、基金の細部（推移・基金ごとの表）より先に見せる（2026-12-04 ユーザー決定） */}
+        {fiscal.status === 'ready' && (
+          <section className="space-y-2">
+            <h2 className="text-base font-bold">財政の指標（決算）</h2>
+            <p className="text-xs text-mirai-text-muted">
+              総務省「地方公共団体の主要財政指標一覧」の値。比べる線は47都道府県の中央値です（平均だと東京都など飛び抜けた団体に引っぱられるため）。
+              順位は良い方から数えています。最新の年度の決算の値は、総務省の一覧が出たら足します
+            </p>
+            <FiscalIndicators file={fiscal.file} />
+          </section>
+        )}
+
         <section className="space-y-2">
           <h2 className="text-base font-bold">年度末の現在高の推移（決算）</h2>
           <FundsTrendChart totals={funds.totals} />
@@ -205,17 +216,6 @@ function LocalFundsContent() {
 
         {fiscal.status === 'ready' && fiscal.file.audits && fiscal.file.audits.length > 0 && (
           <AuditsSection audits={fiscal.file.audits} index={fiscal.index} />
-        )}
-
-        {fiscal.status === 'ready' && (
-          <section className="space-y-2">
-            <h2 className="text-base font-bold">財政の指標（決算）</h2>
-            <p className="text-xs text-mirai-text-muted">
-              総務省「地方公共団体の主要財政指標一覧」の値。比べる線は47都道府県の中央値です（平均だと東京都など飛び抜けた団体に引っぱられるため）。
-              順位は良い方から数えています。最新の年度の決算の値は、総務省の一覧が出たら足します
-            </p>
-            <FiscalIndicators file={fiscal.file} />
-          </section>
         )}
 
         <section className="space-y-1 text-xs text-mirai-text-muted">
