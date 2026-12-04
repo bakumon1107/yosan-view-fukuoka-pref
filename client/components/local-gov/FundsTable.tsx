@@ -142,6 +142,10 @@ export function FundsTable({ rows, asOfLabel, budgetLabel, budgetHead = budgetLa
             const flaggedBy = [...new Set(checks.filter(a => a.finding).map(a => a.body))];
             // 詳細グラフの棒の中に描く内数（指摘に、調べた分と使う見込みのない分があるとき）
             const inner = checks.find(a => a.breakdown)?.breakdown;
+            // 詳細グラフを出すか（調書の年度がすべて 0 円でも、基金積立状況の最新の年度末が正なら出す: R7 末・R8 末の試算の棒を描ける）。
+            // 出さないときは、内数の注記（「斜線の分」）も出さない（AuditNote に調書の最後の年度を渡さない）
+            const chartShown = !!r.fund && !r.fund.no_figures && r.fund.history.length > 1 &&
+              (r.fund.history.some(h => h.end > 0) || (estimates?.get(r.name)?.latest?.end ?? 0) > 0);
             return (
               <Fragment key={r.name}>
                 <tr className="border-t border-mirai-border align-top">
@@ -193,12 +197,11 @@ export function FundsTable({ rows, asOfLabel, budgetLabel, budgetHead = budgetLa
                       )}
                       {checks.map(a => (
                         <AuditNote key={a.id} a={a} estimate={estimates?.get(r.name)} sourceUrl={sourceUrl}
-                          lastStatementYear={r.fund && r.fund.history.length > 0 ? r.fund.history[r.fund.history.length - 1].year : null} />
+                          lastStatementYear={chartShown && r.fund ? r.fund.history[r.fund.history.length - 1].year : null} />
                       ))}
                       {/* その基金の年度末現在高の推移（大きめの棒グラフ） */}
                       {/* 調書の年度がすべて 0 円でも、基金積立状況の最新の年度末が正ならグラフを出す（R7 末・R8 末の試算の棒を描ける） */}
-                      {r.fund && !r.fund.no_figures && r.fund.history.length > 1 &&
-                        (r.fund.history.some(h => h.end > 0) || (estimates?.get(r.name)?.latest?.end ?? 0) > 0) && (
+                      {chartShown && r.fund && (
                         <div className="rounded-xl bg-card p-2">
                           <FundHistoryChart name={r.name} history={r.fund.history} estimate={estimates?.get(r.name)} budgetLabel={budgetLabel}
                             closingEnd={r.fund.after_closing} inner={inner} />

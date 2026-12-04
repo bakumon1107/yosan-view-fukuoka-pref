@@ -1134,7 +1134,7 @@ def main():
             print(f"外部の検査・監査: {problem}\n→ fiscal-indicators.json に audits を書かない", file=sys.stderr)
             audits = None
         else:
-            print(f"外部の検査・監査: {len(audits)} 件（指摘 {sum(1 for x in audits if x['finding'])}）の文を出典のページで確かめた",
+            print(f"外部の検査・監査: {len(audits)} 件（指摘 {sum(1 for x in audits if x['finding'])}）の文と額を出典のページで確かめた",
                   file=sys.stderr)
     os.makedirs(a.out, exist_ok=True)
     for name, data in [(f"budget-{YEAR}-initial.json", budget), (settlement_file, settlement),
