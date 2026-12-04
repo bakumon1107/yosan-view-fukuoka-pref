@@ -7,7 +7,7 @@
  */
 import Link from 'next/link';
 import { Fragment, useState } from 'react';
-import type { FundEstimate, FundProfile, FundRow } from '@/app/lib/local-gov/funds';
+import { visibleBreakdown, type FundEstimate, type FundProfile, type FundRow } from '@/app/lib/local-gov/funds';
 import type { LocalAudit } from '@/types/local-gov';
 import { formatBudgetFromYen } from '@/client/lib/formatBudget';
 import { formatManYen, formatSignedYen } from '@/client/lib/local-gov-yen';
@@ -50,8 +50,15 @@ interface Props {
 }
 
 /** 行を開いたときの、外部の検査・監査の1件 */
-function AuditNote({ a, estimate, sourceUrl }: { a: LocalAudit; estimate?: FundEstimate; sourceUrl?: (id: string) => string | undefined }) {
+function AuditNote({ a, estimate, lastStatementYear, sourceUrl }: {
+  a: LocalAudit;
+  estimate?: FundEstimate;
+  /** 調書の最後の年度（詳細グラフが内数を描くかの判定に使う） */
+  lastStatementYear: number | null;
+  sourceUrl?: (id: string) => string | undefined;
+}) {
   const url = sourceUrl?.(a.source);
+  const inner = visibleBreakdown(a.breakdown, estimate, lastStatementYear);
   const where = `${a.report}（PDF の ${a.page} ページ目）`;
   return (
     <div className={`space-y-0.5 rounded-lg border px-2 py-1.5 ${a.finding ? 'border-amber-300 bg-amber-50 text-amber-950' : 'border-mirai-border bg-card'}`}>
@@ -66,10 +73,9 @@ function AuditNote({ a, estimate, sourceUrl }: { a: LocalAudit; estimate?: FundE
       {a.fund_note && <p className="text-[11px]">※{a.fund_note}</p>}
       {/* 斜線の分の出入り（国への返納など）はまだ予算に出ていないので、試算に入っていないことを断る。
           詳細グラフが内数と試算を描く条件（内数は最新の年度末と同じ年度で棒を超えない・試算はその次の年度）と同じときだけ */}
-      {a.breakdown && estimate?.latest && estimate.estimate && estimate.estimate.year === estimate.latest.year + 1 &&
-        a.breakdown.year === estimate.latest.year && a.breakdown.checked <= estimate.latest.end && (
+      {inner && estimate?.latest && estimate.estimate && estimate.estimate.year === estimate.latest.year + 1 && (
         <p className="text-[11px]">
-          ※{eraLabel(estimate.estimate.year)}年度末の試算には、斜線の分（{formatManYen(a.breakdown.unused)}）が基金から出ていくことは入っていません
+          ※{eraLabel(estimate.estimate.year)}年度末の試算には、斜線の分（{formatManYen(inner.unused)}）が基金から出ていくことは入っていません
         </p>
       )}
       <p className="text-[11px]">
@@ -186,7 +192,8 @@ export function FundsTable({ rows, asOfLabel, budgetLabel, budgetHead = budgetLa
                         </p>
                       )}
                       {checks.map(a => (
-                        <AuditNote key={a.id} a={a} estimate={estimates?.get(r.name)} sourceUrl={sourceUrl} />
+                        <AuditNote key={a.id} a={a} estimate={estimates?.get(r.name)} sourceUrl={sourceUrl}
+                          lastStatementYear={r.fund && r.fund.history.length > 0 ? r.fund.history[r.fund.history.length - 1].year : null} />
                       ))}
                       {/* その基金の年度末現在高の推移（大きめの棒グラフ） */}
                       {/* 調書の年度がすべて 0 円でも、基金積立状況の最新の年度末が正ならグラフを出す（R7 末・R8 末の試算の棒を描ける） */}

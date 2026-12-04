@@ -826,6 +826,11 @@ def audits_problem(audits, source_ids: set[str], fund_names: set[str], page_text
                 if not (integer(b["year"]) and integer(b["checked"]) and integer(b["unused"])
                         and 0 < b["unused"] <= b["checked"] and text(b["checked_label"]) and text(b["unused_label"])):
                     return f"{where}: breakdown の額（0 < unused ≤ checked）・年度・ラベルがおかしい"
+            # 額も同じページの文字で確かめる。報告書の表は千円単位なので、千円の位で割り切れ、千円の書き方（「76,983」）がページにあること
+            bd = b or {}
+            for k, v in (("amount", a.get("amount")), ("breakdown.checked", bd.get("checked")), ("breakdown.unused", bd.get("unused"))):
+                if v is not None and (v % 1000 != 0 or f"{v // 1000:,}" not in page):
+                    return f"{where}: {k} {v:,} 円の千円の額が {a['source']} の {a['page']} ページ目にない"
         except (KeyError, TypeError) as e:
             return f"audits の形が崩れている（{type(e).__name__}: {e}）"
     return None
@@ -1081,26 +1086,15 @@ def main():
         },
         **({"general_fund": gfund} if gfund else {}),
     }
-    os.makedirs(a.out, exist_ok=True)
-    with open(os.path.join(a.out, f"budget-{YEAR}-initial.json"), "w", encoding="utf-8") as f:
-        json.dump(budget, f, ensure_ascii=False, indent=1)
-        f.write("\n")
-
+    # 書き出すファイルは、下の確かめ（基金ごとの残高・設置目的・外部の検査・監査）がすべて通ってからまとめて書く
+    # （途中で止まったときに、出力先に新しい予算と古い財政の指標が混ざらないように）
     # R6 決算（export_settlement.py）。index.json をここ1か所で書くため、同じ main で組み立てる
     settlement, settlement_ok, settlement_lines = export_settlement.build(a.work, SPECIAL_SLUGS)
     settlement_file = f"settlement-{export_settlement.YEAR}.json"
-    with open(os.path.join(a.out, settlement_file), "w", encoding="utf-8") as f:
-        json.dump(settlement, f, ensure_ascii=False, indent=1)
-        f.write("\n")
 
     # R8 補正予算（export_hosei.py）。回ごとのファイル（差分）。入力（hosei-<回>.json・setsumeisho-hosei-<回>.json）のない回は書かない
     hosei_files = export_hosei.build(a.work, budget)
-    hosei_lines = []
-    for name, data, ok, lines in hosei_files:
-        with open(os.path.join(a.out, name), "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False, indent=1)
-            f.write("\n")
-        hosei_lines += lines
+    hosei_lines = [x for _, _, _, lines in hosei_files for x in lines]
 
     # 三基金の推移と見込み・財政の指標（上で読んで確かめた fiscal.json）。なければ書かない（index にも載せない）
     fiscal_file, fiscal_line, balances_line, audits = None, None, None, None
@@ -1139,6 +1133,12 @@ def main():
         else:
             print(f"外部の検査・監査: {len(audits)} 件（指摘 {sum(1 for x in audits if x['finding'])}）の文を出典のページで確かめた",
                   file=sys.stderr)
+    os.makedirs(a.out, exist_ok=True)
+    for name, data in [(f"budget-{YEAR}-initial.json", budget), (settlement_file, settlement),
+                       *[(name, data) for name, data, _, _ in hosei_files]]:
+        with open(os.path.join(a.out, name), "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=1)
+            f.write("\n")
     if fiscal is not None:
         res = fiscal["reserve"]
         fiscal_file = "fiscal-indicators.json"

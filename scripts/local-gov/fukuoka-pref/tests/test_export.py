@@ -375,7 +375,7 @@ def _audit(**kw):
 
 
 def test_audits_problem_checks_evidence_sources_funds_and_breakdown():
-    pages = {("r7-jbaudit", 77): "福岡県  5  信用保証料補助  76,983"}
+    pages = {("r7-jbaudit", 77): "福岡県  5  信用保証料補助  412,389  76,983"}
     text = lambda s, p: pages.get((s, p), "")  # noqa: E731
     ok = lambda xs: ex.audits_problem(xs, {"r7-jbaudit"}, {"減債基金"}, text)  # noqa: E731
     assert ok([_audit()]) is None
@@ -386,9 +386,14 @@ def test_audits_problem_checks_evidence_sources_funds_and_breakdown():
     assert "重複" in ok([_audit(), _audit()])
     assert "body" in ok([_audit(body="新聞")])
     assert "amount" in ok([_audit(amount=0, amount_label="x")])
-    bd = {"year": 2025, "checked": 100, "unused": 101, "checked_label": "c", "unused_label": "u"}
+    bd = {"year": 2025, "checked": 412_389_000, "unused": 500_000_000, "checked_label": "c", "unused_label": "u"}
     assert "breakdown" in ok([_audit(breakdown=bd)])
-    assert ok([_audit(breakdown={**bd, "unused": 50})]) is None
+    assert ok([_audit(breakdown={**bd, "unused": 76_983_000})]) is None
+    # 額は千円の書き方でページにあること（evidence を変えずに額だけ違うものは止める）
+    assert ok([_audit(amount=76_983_000, amount_label="x")]) is None
+    assert "千円の額" in ok([_audit(amount=76_984_000, amount_label="x")])
+    assert "千円の額" in ok([_audit(amount=76_983_500, amount_label="x")])
+    assert "千円の額" in ok([_audit(breakdown={**bd, "unused": 76_000_000})])
     assert "形が崩れている" in ok([{"id": "a"}])
     assert "空" in ok([])
     assert "evidence" not in ex.audits_out([_audit()])[0]

@@ -311,6 +311,21 @@ export function fundProfiles(balances: LocalFiscalFile['fund_balances'] | undefi
   return out;
 }
 
+/**
+ * 詳細グラフの最新の年度末の枠の中に、検査・監査の内数（breakdown）を描けるか。描けるなら breakdown、描けないなら null。
+ * 枠は調書の最後の年度の次の年度のときだけ描く（FundHistoryChart）。内数は枠と同じ年度で、枠の額を超えないときだけ。
+ * 表の行を開いたときの注記も同じ条件で出す（図に無い内数を文で説明しないように）
+ */
+export function visibleBreakdown(
+  breakdown: LocalAudit['breakdown'] | undefined,
+  estimate: Pick<FundEstimate, 'latest'> | undefined,
+  lastStatementYear: number | null,
+): NonNullable<LocalAudit['breakdown']> | null {
+  const latest = estimate?.latest;
+  if (!breakdown || !latest || lastStatementYear === null || latest.year !== lastStatementYear + 1) return null;
+  return breakdown.year === latest.year && breakdown.checked <= latest.end ? breakdown : null;
+}
+
 /** 基金の名前 → その基金に関わる外部の検査・監査（指摘を先に） */
 export function auditsByFund(audits: LocalAudit[] | undefined): Map<string, LocalAudit[]> {
   const out = new Map<string, LocalAudit[]>();

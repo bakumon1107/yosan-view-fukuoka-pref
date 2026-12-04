@@ -9,7 +9,7 @@
  */
 import { useId, useState } from 'react';
 import type { FundYearValue, LocalAudit } from '@/types/local-gov';
-import { niceStep, type FundEstimate } from '@/app/lib/local-gov/funds';
+import { niceStep, visibleBreakdown, type FundEstimate } from '@/app/lib/local-gov/funds';
 import { formatBudgetFromYen } from '@/client/lib/formatBudget';
 import { formatManYen, formatSignedYen } from '@/client/lib/local-gov-yen';
 import { eraLabel } from './FundsTrendChart';
@@ -73,7 +73,7 @@ export function FundHistoryChart({ name, history, estimate, budgetLabel = '予�
     };
   }
   // 内数は、最新の年度末の棒と同じ年度で、棒の額を超えないときだけ描く（時点の違う額を棒に重ねない）
-  const innerShown = latest && inner && inner.year === latest.year && inner.checked <= latest.end ? inner : null;
+  const innerShown = visibleBreakdown(inner, estimate, history.length > 0 ? history[lastStatement].year : null);
   if (latest) {
     bars.push({ year: latest.year, end: latest.end, kind: 'closing',
       text: `${eraLabel(latest.year)}年度末 ${formatBudgetFromYen(latest.end)}（基金積立状況。出納閉鎖日の額）` +

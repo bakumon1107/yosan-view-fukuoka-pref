@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { auditsByFund, fundEstimate, fundFlows, fundProfiles, fundRows, fundRulesFor, mergeFlows, niceStep } from '../app/lib/local-gov/funds';
+import { auditsByFund, fundEstimate, fundFlows, fundProfiles, fundRows, fundRulesFor, mergeFlows, niceStep, visibleBreakdown } from '../app/lib/local-gov/funds';
 import type { LocalBudgetFile, LocalFiscalFile, LocalFunds, LocalGovIndex, MokuRow, Value } from '../types/local-gov';
 
 test('基金ごとのグラフの目盛りの間隔は 1・2・5 × 10^k で、最大値を 4 本前後で区切る', () => {
@@ -243,6 +243,18 @@ test('公開データ: 補正後の出入りで各基金の試算が 0 円以上
   const names = new Set(rows.map(r => r.name));
   assert.deepEqual((fiscal.fund_balances.new_funds ?? []).map(n => n.name).filter(n => !names.has(n)), []);
   assert.deepEqual([...auditsByFund(fiscal.audits).keys()].filter(n => !names.has(n)), []);
+});
+
+test('検査・監査の内数は、枠（調書の次の年度）と同じ年度で枠の額を超えないときだけ描く', () => {
+  const b = { year: 2025, checked: 400, checked_label: 'c', unused: 70, unused_label: 'u' };
+  const est = { latest: { year: 2025, end: 700 } };
+  assert.equal(visibleBreakdown(b, est, 2024), b);
+  assert.equal(visibleBreakdown(b, est, 2023), null); // 枠の年度が調書の次でない（グラフが枠を描かない）
+  assert.equal(visibleBreakdown(b, est, null), null);
+  assert.equal(visibleBreakdown({ ...b, year: 2024 }, est, 2024), null);
+  assert.equal(visibleBreakdown({ ...b, checked: 800 }, est, 2024), null);
+  assert.equal(visibleBreakdown(b, { latest: null }, 2024), null);
+  assert.equal(visibleBreakdown(undefined, est, 2024), null);
 });
 
 test('設置目的は調書の後に設けた基金も予算の名前で引け、検査・監査は基金ごとに指摘を先に並べる', () => {

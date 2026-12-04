@@ -51,7 +51,7 @@ export function AuditsSection({ audits, index }: { audits: LocalAudit[]; index: 
       <h2 className="text-base font-bold">外部の検査・監査</h2>
       <p className="text-xs text-mirai-text-muted">
         県の外の目による検査・監査の結果のうち、県が対象になったもの・基金に関わるものを、報告書から写しています。
-        額と文言は、書き出すときに報告書のページの文字と突き合わせて確かめています。
+        文言（要旨の元の文）と額（千円の書き方）は、書き出すときに報告書のそのページの文字と突き合わせて確かめています。要旨はこのサイトの言い換えです。
       </p>
       {findings.length > 0 && (
         <>
