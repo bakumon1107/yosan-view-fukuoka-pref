@@ -91,6 +91,11 @@ def parse_row(cs: list[dict]) -> dict | None:
     return None
 
 
+def zero_with_parts(parts: dict) -> bool:
+    """計 0 で内訳が 0 でない行（予算現額 0 の目で、補正と流用が打ち消し合うなど）。項の行の内訳を目の行と違うものにする"""
+    return parts["total"] == 0 and any(v != 0 for k, v in parts.items() if k != "total")
+
+
 def find_parts(pages_rows: dict[int, list], setsu_moku: list[dict]) -> tuple[list[dict], list[str]]:
     """節の抽出の目の順に、内訳の行を探す。pages_rows: ページ番号（1から）→ 行の字のリスト"""
     out, fails = [], []
@@ -106,14 +111,11 @@ def find_parts(pages_rows: dict[int, list], setsu_moku: list[dict]) -> tuple[lis
     # 項・款ごとの、予算のある目の数（1つなら、項・款の行が目の行と同じ額・同じ内訳になる）
     sole_kou: Counter = Counter()
     sole_kan: Counter = Counter()
-    zero_kou: Counter = Counter()   # 項ごとの、予算 0 の目の数（内訳が 0 でないと、項の行の内訳が目の行と違うことがある）
     for m in setsu_moku:
-        acc = m.get("会計", "一般会計")
         if m["予算現額"]:
+            acc = m.get("会計", "一般会計")
             sole_kou[(acc, m["款"], m["項"])] += 1
             sole_kan[(acc, m["款"])] += 1
-        else:
-            zero_kou[(acc, m["款"], m["項"])] += 1
     for m in setsu_moku:
         where = f"{m.get('会計', '一般会計')} {m['款']}-{m['項']}-{m['目']} {m['目名']}"
         if not m["予算現額"]:
@@ -132,11 +134,12 @@ def find_parts(pages_rows: dict[int, list], setsu_moku: list[dict]) -> tuple[lis
         if k0 + 1 < len(rows) and rows[k0 + 1][2]["total"] == found[2]["total"] and rows[k0 + 1][2] != found[2]:
             fails.append(f"{where}: 同じ額 {m['予算現額']:,} で内訳の違う行が続く（p.{found[0]} {found[2]} / p.{rows[k0 + 1][0]} {rows[k0 + 1][2]}）")
             continue
-        # 項に予算 0 の目があると、その目が先に並んでいても（項 [150, ▲50] → 目 B [50, ▲50]（計 0）→ 目 A [100, 0]）、
-        # 項の行は目の行と同じ額で内訳が違う。そういう項では、同じ額の候補の最初の2つの内訳が違えば推測で選ばない
-        acc0 = m.get("会計", "一般会計")
-        if zero_kou[(acc0, m["款"], m["項"])] and len(cands) > 1 and cands[1][2] != found[2]:
-            fails.append(f"{where}: 予算 0 の目のある項で、同じ額 {m['予算現額']:,} の行の内訳が違う"
+        # 予算現額 0 で内訳が 0 でない目（計 0 の行。例: 補正 50・流用 ▲50）があると、その目が先に並んでいても
+        # （項 [150, ▲50] → 目 B [50, ▲50]（計 0）→ 目 A [100, 0]）、項の行は目の行と同じ額で内訳が違う。
+        # 節の抽出（kessan-setsu.json）は予算現額・支出済額とも 0 の目を出さないので、目の一覧ではなく PDF の行で見る:
+        # 探す範囲にそういう行があり、同じ額の候補の最初の2つの内訳が違えば推測で選ばない
+        if len(cands) > 1 and cands[1][2] != found[2] and any(zero_with_parts(r[2]) for r in rows):
+            fails.append(f"{where}: 計 0 で内訳のある行が範囲にあり、同じ額 {m['予算現額']:,} の行の内訳が違う"
                          f"（p.{found[0]} {found[2]} / p.{cands[1][0]} {cands[1][2]}）")
             continue
         # 項（款）に予算のある目が1つだけなら、項（款）の行は目の行と同じ額・同じ内訳で、目の行の前に並ぶ。
@@ -162,9 +165,13 @@ def main():
         setsu = json.load(f)
     moku = setsu["目"]
     need = {p for m in moku for p in (m["pdf_page"] - 1, m["pdf_page"])}
+    # 目のページの間のページもすべて読む（節の抽出に出ない目＝予算現額・支出済額とも 0 の目の行も数えるため）
+    span = range(min(need), max(need) + 1) if need else range(0)
     with pdfplumber.open(pdf_path) as pdf:
-        pages_rows = {p: row_chars(pdf.pages[p - 1]) for p in sorted(need) if 1 <= p <= len(pdf.pages)}
+        pages_rows = {p: row_chars(pdf.pages[p - 1]) for p in span if 1 <= p <= len(pdf.pages)}
     parts, fails = find_parts(pages_rows, moku)
+    # 計 0 で内訳が 0 でない行（予算現額 0 の目）の数。あれば項の行と目の行の内訳がずれうる（find_parts が範囲ごとに確かめる）
+    zero_rows = [p for p, rs in pages_rows.items() for cs in rs if (x := parse_row(cs)) and zero_with_parts(x)]
     # 予備費の充用と流用は会計の中の付け替えなので、会計ごとの「予備費支出及び流用増減額」の計は 0（R6 で一般会計・特別会計とも 0）。
     # 0 でなければ、どこかの目の符号（▲）か桁を読み違えている
     by_account: dict[str, int] = {}
@@ -179,6 +186,8 @@ def main():
     general = [x for x in parts if "会計" not in x]
     special = [x for x in parts if "会計" in x]
     print(f"内訳 {len(parts)}/{target} 目（一般会計 {len(general)}・特別会計 {len(special)}）", file=sys.stderr)
+    print(f"計 0 で内訳のある行: {len(zero_rows)}（p.{min(span, default=0)}〜{max(span, default=0)} を読んだ"
+          + (f"。p.{sorted(set(zero_rows))}" if zero_rows else "") + "）", file=sys.stderr)
     for label, xs in (("一般会計", general), ("特別会計", special)):
         if xs:
             s = {k: sum(x.get(k, 0) for x in xs) for k in ("initial", "supplementary", "carried_in", "reserve_and_transfer", "elastic", "total")}
