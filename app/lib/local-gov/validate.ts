@@ -515,8 +515,55 @@ export function validateFiscalFile(file: LocalFiscalFile, index?: LocalGovIndex)
         names.add(it.name);
         if (!isYen(it.end)) errors.push(`${where}: end が円の整数でない`);
         if (it.differs !== undefined && (typeof it.differs !== 'string' || !it.differs)) errors.push(`${where}: differs が文でない`);
+        for (const k of ['purpose', 'owner'] as const) {
+          if (it[k] !== undefined && (typeof it[k] !== 'string' || !it[k])) errors.push(`${where}: ${k} が文でない`);
+        }
+      }
+      if (fb.purpose_page !== undefined && (!Number.isInteger(fb.purpose_page) || fb.purpose_page < 1)) {
+        errors.push('fund_balances: purpose_page が 1 以上の整数でない');
+      }
+      if (fb.new_funds !== undefined) {
+        if (!Array.isArray(fb.new_funds)) errors.push('fund_balances: new_funds が一覧でない');
+        else if (fb.new_funds.some(n => typeof n?.name !== 'string' || !n.name || typeof n.purpose !== 'string' || !n.purpose || typeof n.owner !== 'string' || !n.owner)) {
+          errors.push('fund_balances: new_funds に名前・目的・所管のない行');
+        }
       }
       src('fund_balances', fb.source);
+    }
+  }
+  if (file.audits !== undefined) {
+    if (!Array.isArray(file.audits)) errors.push('audits が一覧でない');
+    else {
+      const ids = new Set<string>();
+      const breakdownFunds = new Set<string>();
+      const text = (v: unknown) => typeof v === 'string' && v.length > 0;
+      for (const a of file.audits) {
+        if (typeof a !== 'object' || a === null) {
+          errors.push('audits: 行がオブジェクトでない');
+          continue;
+        }
+        const where = `audits ${a.id}`;
+        if (!text(a.id) || ids.has(a.id)) errors.push(`${where}: id がない・重複`);
+        ids.add(a.id);
+        if (!['会計検査院', '監査委員', '包括外部監査'].includes(a.body)) errors.push(`${where}: body が知らない機関`);
+        if (![a.report, a.date, a.title, a.kind, a.summary].every(text)) errors.push(`${where}: report・date・title・kind・summary が文でない`);
+        if (typeof a.finding !== 'boolean') errors.push(`${where}: finding が真偽でない`);
+        if (a.amount !== undefined && (!isYen(a.amount) || a.amount === 0 || !text(a.amount_label))) errors.push(`${where}: amount が正の円の整数でない・amount_label がない`);
+        if (!Number.isInteger(a.page) || a.page < 1) errors.push(`${where}: page が 1 以上の整数でない`);
+        if (!Array.isArray(a.funds) || !a.funds.every(text)) errors.push(`${where}: funds が名前の一覧でない`);
+        if (a.fund_note !== undefined && !text(a.fund_note)) errors.push(`${where}: fund_note が文でない`);
+        const b = a.breakdown;
+        // 詳細グラフに描く内数と注記が説明する内数を同じものにするため、内訳は1つの基金に1つまで
+        if (b !== undefined && Array.isArray(a.funds) && a.funds.length === 1) {
+          if (breakdownFunds.has(a.funds[0])) errors.push(`${where}: 基金 ${a.funds[0]} の breakdown が2つ以上ある`);
+          breakdownFunds.add(a.funds[0]);
+        }
+        if (b !== undefined && !(Number.isInteger(b?.year) && isYen(b.checked) && isYen(b.unused) && b.unused > 0 && b.unused <= b.checked
+          && text(b.checked_label) && text(b.unused_label) && Array.isArray(a.funds) && a.funds.length === 1)) {
+          errors.push(`${where}: breakdown の額（0 < unused ≤ checked）・年度・ラベル・基金（1つ）がおかしい`);
+        }
+        src(where, a.source);
+      }
     }
   }
   return errors;

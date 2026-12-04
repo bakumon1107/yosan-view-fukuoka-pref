@@ -7,10 +7,12 @@
  */
 import Link from 'next/link';
 import { Fragment, useState } from 'react';
-import type { FundEstimate, FundRow } from '@/app/lib/local-gov/funds';
+import { visibleBreakdown, type FundEstimate, type FundProfile, type FundRow } from '@/app/lib/local-gov/funds';
+import type { LocalAudit } from '@/types/local-gov';
 import { formatBudgetFromYen } from '@/client/lib/formatBudget';
-import { formatSignedYen } from '@/client/lib/local-gov-yen';
+import { formatManYen, formatSignedYen } from '@/client/lib/local-gov-yen';
 import { FundHistoryChart } from './FundHistoryChart';
+import { eraLabel } from './FundsTrendChart';
 
 // 負の額（補正で減額した積み立て・取り崩しの計など）は △ で出す
 const yen = (v: number) => (v === 0 ? '—' : formatSignedYen(v));
@@ -39,6 +41,55 @@ interface Props {
   budgetHead?: string;
   /** 基金の名前 → 詳細グラフの最新の年度末と次の年度末の試算 */
   estimates?: Map<string, FundEstimate>;
+  /** 基金の名前 → 設置目的・所管 */
+  profiles?: Map<string, FundProfile>;
+  /** 基金の名前 → 関わる外部の検査・監査 */
+  audits?: Map<string, LocalAudit[]>;
+  /** 出典の id → リンク（なければ文字だけ） */
+  sourceUrl?: (id: string) => string | undefined;
+}
+
+/** 行を開いたときの、外部の検査・監査の1件 */
+function AuditNote({ a, estimate, lastStatementYear, sourceUrl }: {
+  a: LocalAudit;
+  estimate?: FundEstimate;
+  /** 調書の最後の年度（詳細グラフが内数を描くかの判定に使う） */
+  lastStatementYear: number | null;
+  sourceUrl?: (id: string) => string | undefined;
+}) {
+  const url = sourceUrl?.(a.source);
+  const inner = visibleBreakdown(a.breakdown, estimate, lastStatementYear);
+  const where = `${a.report}（PDF の ${a.page} ページ目）`;
+  return (
+    <div className={`space-y-0.5 rounded-lg border px-2 py-1.5 ${a.finding ? 'border-amber-300 bg-amber-50 text-amber-950' : 'border-mirai-border bg-card'}`}>
+      <p>
+        <b>{a.body}</b>（{a.kind}）: {a.summary}
+      </p>
+      {a.amount !== undefined && (
+        <p>
+          {a.amount_label} <b>{formatManYen(a.amount)}</b>
+        </p>
+      )}
+      {a.fund_note && <p className="text-[11px]">※{a.fund_note}</p>}
+      {/* 斜線の分の出入り（国への返納など）はまだ予算に出ていないので、試算に入っていないことを断る。
+          詳細グラフが内数と試算を描く条件（内数は最新の年度末と同じ年度で棒を超えない・試算はその次の年度）と同じときだけ */}
+      {inner && estimate?.latest && estimate.estimate && estimate.estimate.year === estimate.latest.year + 1 && (
+        <p className="text-[11px]">
+          ※{eraLabel(estimate.estimate.year)}年度末の試算には、斜線の分（{formatManYen(inner.unused)}）が基金から出ていくことは入っていません
+        </p>
+      )}
+      <p className="text-[11px]">
+        出典:{' '}
+        {url ? (
+          <a href={url} className="text-primary-accent underline" target="_blank" rel="noreferrer">
+            {where}
+          </a>
+        ) : (
+          where
+        )}
+      </p>
+    </div>
+  );
 }
 
 /** 額の列の見出し（「現在高」＋2行目に時点）。長い見出しが変なところで折り返さないよう、行を分けて小さく出す */
@@ -51,7 +102,7 @@ function AmountHead({ label, when }: { label: string; when: string }) {
   );
 }
 
-export function FundsTable({ rows, asOfLabel, budgetLabel, budgetHead = budgetLabel, gov, plan, estimates, latest = false }: Props) {
+export function FundsTable({ rows, asOfLabel, budgetLabel, budgetHead = budgetLabel, gov, plan, estimates, latest = false, profiles, audits, sourceUrl }: Props) {
   const [open, setOpen] = useState<string | null>(null);
   const planCell = (v: number) => (plan === 'ready' ? yen(v) : plan === 'loading' ? '…' : '?');
   // 額の列: 小さい画面でも横にはみ出さないよう、表の幅は画面に合わせ（最小幅を付けない）、基金の名前の列を早めに折り返す。
@@ -85,6 +136,16 @@ export function FundsTable({ rows, asOfLabel, budgetLabel, budgetHead = budgetLa
         <tbody>
           {rows.map(r => {
             const isOpen = open === r.name;
+            const profile = profiles?.get(r.name);
+            const checks = audits?.get(r.name) ?? [];
+            // 指摘をした機関の名前で印を付ける（会計検査院のほか、監査委員・包括外部監査の指摘もありうる）
+            const flaggedBy = [...new Set(checks.filter(a => a.finding).map(a => a.body))];
+            // 詳細グラフの棒の中に描く内数（指摘に、調べた分と使う見込みのない分があるとき）
+            const inner = checks.find(a => a.breakdown)?.breakdown;
+            // 詳細グラフを出すか（調書の年度がすべて 0 円でも、基金積立状況の最新の年度末が正なら出す: R7 末・R8 末の試算の棒を描ける）。
+            // 出さないときは、内数の注記（「斜線の分」）も出さない（AuditNote に調書の最後の年度を渡さない）
+            const chartShown = !!r.fund && !r.fund.no_figures && r.fund.history.length > 1 &&
+              (r.fund.history.some(h => h.end > 0) || (estimates?.get(r.name)?.latest?.end ?? 0) > 0);
             return (
               <Fragment key={r.name}>
                 <tr className="border-t border-mirai-border align-top">
@@ -99,6 +160,12 @@ export function FundsTable({ rows, asOfLabel, budgetLabel, budgetHead = budgetLa
                       {r.name}
                     </button>
                     {r.fund?.kind === 'operating' && <span className="ml-1 text-[10px] text-mirai-text-muted">運用基金</span>}
+                    {flaggedBy.length > 0 && (
+                      <span className="ml-1 inline-block rounded border border-amber-400 bg-amber-50 px-1 text-[10px] leading-tight text-amber-900">
+                        ⚠ {flaggedBy.join('・')}の指摘
+                      </span>
+                    )}
+                    {profile && <span className="block text-[10px] text-mirai-text-muted">{profile.owner}</span>}
                     {!r.fund && (
                       <span className="block text-[10px] text-mirai-text-muted">
                         {asOfLabel}の調書に同じ名前の基金がない（その後に設けたか、名前が違う）
@@ -122,13 +189,22 @@ export function FundsTable({ rows, asOfLabel, budgetLabel, budgetHead = budgetLa
                 {isOpen && (
                   <tr className="bg-mirai-surface">
                     <td colSpan={5} className="space-y-3 px-2 py-3 text-xs">
+                      {profile && (
+                        <p>
+                          <span className="text-mirai-text-muted">設置目的: </span>
+                          {profile.purpose}
+                        </p>
+                      )}
+                      {checks.map(a => (
+                        <AuditNote key={a.id} a={a} estimate={estimates?.get(r.name)} sourceUrl={sourceUrl}
+                          lastStatementYear={chartShown && r.fund ? r.fund.history[r.fund.history.length - 1].year : null} />
+                      ))}
                       {/* その基金の年度末現在高の推移（大きめの棒グラフ） */}
                       {/* 調書の年度がすべて 0 円でも、基金積立状況の最新の年度末が正ならグラフを出す（R7 末・R8 末の試算の棒を描ける） */}
-                      {r.fund && !r.fund.no_figures && r.fund.history.length > 1 &&
-                        (r.fund.history.some(h => h.end > 0) || (estimates?.get(r.name)?.latest?.end ?? 0) > 0) && (
+                      {chartShown && r.fund && (
                         <div className="rounded-xl bg-card p-2">
                           <FundHistoryChart name={r.name} history={r.fund.history} estimate={estimates?.get(r.name)} budgetLabel={budgetLabel}
-                            closingEnd={r.fund.after_closing} />
+                            closingEnd={r.fund.after_closing} inner={inner} />
                         </div>
                       )}
                       {r.fund && (

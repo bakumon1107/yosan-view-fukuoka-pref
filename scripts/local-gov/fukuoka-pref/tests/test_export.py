@@ -350,6 +350,92 @@ def test_fund_balances_links_names_and_checks_the_previous_year_end():
     assert [i["name"] for i in out["items"]] == ["減債基金", "財政調整基金", "職員退職手当基金"]
     assert "貸付金" in out["items"][1]["differs"] and "differs" not in out["items"][0]
     assert "調書の後に設けた基金 1" in line
+    # 設置目的の表を読んでいないとき（古い抽出）は purpose・new_funds を書かない
+    assert "purpose_page" not in out and "purpose" not in out["items"][0]
+
+
+def test_fund_balances_carries_purposes_and_new_fund_names():
+    funds = _funds(("減債基金", 777))
+    fb = _fb(("減債基金", 777, 759), ("ふるさと福岡県応援基金", 0, 1))
+    fb["purpose_page"] = 1
+    for i in fb["items"]:
+        i.update(purpose=f"{i['name']}の目的", department="総務部", division="財政課")
+    out, problem, _ = ex.fund_balances(fb, funds)
+    assert problem is None and out["purpose_page"] == 1
+    assert out["items"][0]["purpose"] == "減債基金の目的" and out["items"][0]["owner"] == "総務部 財政課"
+    # 調書の後に設けた基金は、予算の名前（ふるさと応援基金）で目的を持つ
+    assert out["new_funds"] == [{"name": "ふるさと応援基金", "purpose": "ふるさと福岡県応援基金の目的", "owner": "総務部 財政課"}]
+
+
+def _audit(**kw):
+    a = {"id": "a1", "body": "会計検査院", "report": "R7 決算検査報告", "date": "2026-11-05", "title": "t", "kind": "不当事項",
+         "finding": True, "summary": "s", "source": "r7-jbaudit", "page": 77, "evidence": ["76,983"], "funds": ["減債基金"]}
+    a.update(kw)
+    return a
+
+
+def test_audits_problem_checks_evidence_sources_funds_and_breakdown():
+    pages = {("r7-jbaudit", 77): "福岡県  5  信用保証料補助  412,389  76,983"}
+    text = lambda s, p: pages.get((s, p), "")  # noqa: E731
+    ok = lambda xs: ex.audits_problem(xs, {"r7-jbaudit"}, {"減債基金"}, text)  # noqa: E731
+    assert ok([_audit()]) is None
+    assert "ページ目にない" in ok([_audit(evidence=["76,984"])])
+    assert "ページ目にない" in ok([_audit(page=78)])
+    assert "sources.json にない" in ok([_audit(source="x")])
+    assert "調書の基金にない" in ok([_audit(funds=["謎基金"])])
+    assert "重複" in ok([_audit(), _audit()])
+    assert "body" in ok([_audit(body="新聞")])
+    assert "amount" in ok([_audit(amount=0, amount_label="x")])
+    bd = {"year": 2025, "checked": 412_389_000, "unused": 500_000_000, "checked_label": "c", "unused_label": "u"}
+    assert "breakdown" in ok([_audit(breakdown=bd)])
+    assert ok([_audit(breakdown={**bd, "unused": 76_983_000})]) is None
+    # 額は千円の書き方でページにあること（evidence を変えずに額だけ違うものは止める）
+    assert ok([_audit(amount=76_983_000, amount_label="x")]) is None
+    assert "千円の額" in ok([_audit(amount=76_984_000, amount_label="x")])
+    assert "千円の額" in ok([_audit(amount=76_983_500, amount_label="x")])
+    assert "千円の額" in ok([_audit(breakdown={**bd, "unused": 76_000_000})])
+    # 数の一部には当たらない（「6,983」は「76,983」の一部・「412,38」は「412,389」の一部）
+    assert "千円の額" in ok([_audit(amount=6_983_000, amount_label="x")])
+    assert "千円の額" in ok([_audit(amount=983_000, amount_label="x")])
+    assert "形が崩れている" in ok([{"id": "a"}])
+    assert "空" in ok([])
+    assert "evidence" not in ex.audits_out([_audit()])[0]
+    # 画面の検証（validate.ts）と同じ厳しさ: ページは 1 以上の整数・額は bool でない・基金は名前の一覧
+    assert "page" in ok([_audit(page="77")])
+    assert "amount" in ok([_audit(amount=True, amount_label="x")])
+    assert "funds" in ok([_audit(funds="減債基金")])
+    assert "breakdown" in ok([_audit(breakdown={**bd, "unused": 50, "checked_label": 1})])
+    # 注記は文だけ（オブジェクトだと画面が落ちる）。内訳は1つの基金に1つまで（グラフと注記が別の内訳を指さないように）
+    assert ok([_audit(fund_note="注記")]) is None
+    assert "fund_note" in ok([_audit(fund_note={"text": "注記"})])
+    assert "fund_note" in ok([_audit(fund_note="")])
+    good_bd = {**bd, "unused": 76_983_000}
+    assert "2つ以上" in ok([_audit(breakdown=good_bd), _audit(id="b", breakdown=good_bd)])
+
+    # ページが読めない（ページの番号の書き間違いで pdftotext が失敗する）ときは、落ちずに理由を返す
+    def broken(s, p):
+        raise ex.subprocess.CalledProcessError(99, "pdftotext")
+    assert "読めない" in ex.audits_problem([_audit()], {"r7-jbaudit"}, {"減債基金"}, broken)
+
+
+def test_audits_file_is_well_formed():
+    """手で書いた表（audit/audits.json）の形と、基金の名前が公開データの調書の基金にあること。
+    出典のページの文字との突き合わせは書き出し（原本が要る）で確かめる"""
+    import json
+    import os
+    audits = json.load(open(ex.AUDITS_FILE, encoding="utf-8"))["audits"]
+    sources = {s["id"] for s in json.load(open(ex.SOURCES_FILE, encoding="utf-8"))["sources"]}
+    # scripts/local-gov/fukuoka-pref/export_fukuoka_pref.py → リポジトリの根
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(ex.__file__)))))
+    with open(os.path.join(root, "public", "data", "local-gov", "fukuoka-pref", "settlement-2024.json"), encoding="utf-8") as f:
+        funds = {x["name"] for x in json.load(f)["funds"]["items"]}
+    # 原本の代わりのページの文字: evidence と、額の千円の書き方を空白で区切って並べる（額は1つの数として探す）
+    amounts = []
+    for a in audits:
+        bd = a.get("breakdown") or {}
+        amounts += [v // 1000 for v in (a.get("amount"), bd.get("checked"), bd.get("unused")) if v]
+    page = " ".join([e for a in audits for e in a["evidence"]] + [f"{v:,}" for v in amounts])
+    assert ex.audits_problem(audits, sources, funds, lambda s, p: page) is None
 
 
 def test_fund_balances_fails_on_mismatch_missing_and_year():

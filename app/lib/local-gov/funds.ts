@@ -10,7 +10,7 @@
  *   一般会計からその会計への繰出金は数えない（特別会計の積立金と同じお金なので、両方数えると重なる）
  * - 名前が基金と違う積み立て（公債管理特別会計の「県債元金償還金積立金」→ 減債基金）は rules.aliases で結ぶ
  */
-import type { FundItem, LocalBudgetFile, LocalFiscalFile, LocalFunds, Yen } from '@/types/local-gov';
+import type { FundItem, LocalAudit, LocalBudgetFile, LocalFiscalFile, LocalFunds, Yen } from '@/types/local-gov';
 
 export interface FundFlowRef {
   /** 目の行の ID */
@@ -294,6 +294,46 @@ export function fundRows(funds: LocalFunds, flows: FundFlows | null): FundRow[] 
     rows.push({ name, fund: null, deposit: sum(fl.deposit), withdraw: sum(fl.withdraw), refs: [...fl.deposit, ...fl.withdraw], ...unknownOf(name) });
   }
   return rows;
+}
+
+export interface FundProfile {
+  purpose: string;
+  owner: string;
+}
+
+/** 基金の名前 → 設置目的・所管（基金積立状況の 1 ページ目。調書の後に設けた基金は予算の名前で引く） */
+export function fundProfiles(balances: LocalFiscalFile['fund_balances'] | undefined): Map<string, FundProfile> {
+  const out = new Map<string, FundProfile>();
+  for (const i of balances?.items ?? []) {
+    if (i.purpose && i.owner) out.set(i.name, { purpose: i.purpose, owner: i.owner });
+  }
+  for (const n of balances?.new_funds ?? []) out.set(n.name, { purpose: n.purpose, owner: n.owner });
+  return out;
+}
+
+/**
+ * 詳細グラフの最新の年度末の枠の中に、検査・監査の内数（breakdown）を描けるか。描けるなら breakdown、描けないなら null。
+ * 枠は調書の最後の年度の次の年度のときだけ描く（FundHistoryChart）。内数は枠と同じ年度で、枠の額を超えないときだけ。
+ * 表の行を開いたときの注記も同じ条件で出す（図に無い内数を文で説明しないように）
+ */
+export function visibleBreakdown(
+  breakdown: LocalAudit['breakdown'] | undefined,
+  estimate: Pick<FundEstimate, 'latest'> | undefined,
+  lastStatementYear: number | null,
+): NonNullable<LocalAudit['breakdown']> | null {
+  const latest = estimate?.latest;
+  if (!breakdown || !latest || lastStatementYear === null || latest.year !== lastStatementYear + 1) return null;
+  return breakdown.year === latest.year && breakdown.checked <= latest.end ? breakdown : null;
+}
+
+/** 基金の名前 → その基金に関わる外部の検査・監査（指摘を先に） */
+export function auditsByFund(audits: LocalAudit[] | undefined): Map<string, LocalAudit[]> {
+  const out = new Map<string, LocalAudit[]>();
+  for (const a of audits ?? []) {
+    for (const name of a.funds) out.set(name, [...(out.get(name) ?? []), a]);
+  }
+  for (const xs of out.values()) xs.sort((a, b) => Number(b.finding) - Number(a.finding));
+  return out;
 }
 
 /**

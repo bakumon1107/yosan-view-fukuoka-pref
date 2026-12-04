@@ -7,11 +7,11 @@
  * 次の年度末の試算（点線の枠）を足す（設計: docs/local-gov/tasks/20261129_2158_基金のR8試算と予算現額の内訳の設計.md 2章）。
  * 最初・最後・最大の年度は棒の上に額を出し、ほかの年度は棒を押すと図の上に出す（ツールチップの <title> はスマートフォンで出ないため）。
  */
-import { useState } from 'react';
-import type { FundYearValue } from '@/types/local-gov';
-import { niceStep, type FundEstimate } from '@/app/lib/local-gov/funds';
+import { useId, useState } from 'react';
+import type { FundYearValue, LocalAudit } from '@/types/local-gov';
+import { niceStep, visibleBreakdown, type FundEstimate } from '@/app/lib/local-gov/funds';
 import { formatBudgetFromYen } from '@/client/lib/formatBudget';
-import { formatSignedYen } from '@/client/lib/local-gov-yen';
+import { formatManYen, formatSignedYen } from '@/client/lib/local-gov-yen';
 import { eraLabel } from './FundsTrendChart';
 
 /** 目盛りの額の末尾の 0 を外す（「1.50億円」→「1.5億円」、「2.00億円」→「2億円」） */
@@ -43,10 +43,16 @@ interface Props {
    * 基金がある。減債基金: 3月31日 7,493億 → R7 7,599億は増えて見えるが、出納閉鎖日どうしでは 7,775億 → 7,599億で減った）
    */
   closingEnd?: number;
+  /**
+   * 最新の年度末の棒の中に描く内数（会計検査院が調べた分と、そのうち使う見込みがないとされた分）。
+   * 棒（基金積立状況の年度末）と同じ年度のときだけ描く。設計: docs/local-gov/tasks/20261204_0418_会計検査院の指摘と基金の設置目的の設計.md
+   */
+  inner?: LocalAudit['breakdown'];
 }
 
-export function FundHistoryChart({ name, history, estimate, budgetLabel = '予算', closingEnd }: Props) {
+export function FundHistoryChart({ name, history, estimate, budgetLabel = '予算', closingEnd, inner }: Props) {
   const [picked, setPicked] = useState<number | null>(null);
+  const hatchId = `hatch-${useId().replace(/:/g, '')}`;
   const bars: Bar[] = history.map(h => ({
     year: h.year,
     end: h.end,
@@ -66,9 +72,14 @@ export function FundHistoryChart({ name, history, estimate, budgetLabel = '予�
       text: `${eraLabel(h.year)}年度末 ${formatBudgetFromYen(h.end)}（3月31日）・出納閉鎖日（5月31日） ${formatBudgetFromYen(closing)}`,
     };
   }
+  // 内数は、最新の年度末の棒と同じ年度で、棒の額を超えないときだけ描く（時点の違う額を棒に重ねない）
+  const innerShown = visibleBreakdown(inner, estimate, history.length > 0 ? history[lastStatement].year : null);
   if (latest) {
     bars.push({ year: latest.year, end: latest.end, kind: 'closing',
-      text: `${eraLabel(latest.year)}年度末 ${formatBudgetFromYen(latest.end)}（基金積立状況。出納閉鎖日の額）` });
+      text: `${eraLabel(latest.year)}年度末 ${formatBudgetFromYen(latest.end)}（基金積立状況。出納閉鎖日の額）` +
+        (innerShown
+          ? `。うち${innerShown.checked_label} ${formatManYen(innerShown.checked)}、そのうち${innerShown.unused_label} ${formatManYen(innerShown.unused)}`
+          : '') });
     const est = estimate?.estimate;
     if (est && est.year === latest.year + 1) {
       const signed = formatSignedYen;
@@ -137,6 +148,14 @@ export function FundHistoryChart({ name, history, estimate, budgetLabel = '予�
       </p>
       <div className="overflow-x-auto">
         <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full min-w-[560px] max-w-[720px]" role="img" aria-label={`${name}の年度末現在高の推移（年度ごとの棒）`}>
+          {innerShown && (
+            <defs>
+              <pattern id={hatchId} patternUnits="userSpaceOnUse" width={4} height={4} patternTransform="rotate(45)">
+                <rect width={4} height={4} className="fill-amber-100" />
+                <line x1={0} y1={0} x2={0} y2={4} className="stroke-amber-600" strokeWidth={2} />
+              </pattern>
+            </defs>
+          )}
           {ticks.map(t => (
             <g key={t}>
               <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} className="stroke-mirai-border" strokeWidth={1} />
@@ -182,6 +201,28 @@ export function FundHistoryChart({ name, history, estimate, budgetLabel = '予�
                     strokeDasharray={b.kind === 'estimate' ? '4 3' : undefined}
                   />
                 )}
+                {b.kind === 'closing' && innerShown && (
+                  // 内数: 下から検査院が調べた分（薄く塗る）、その上の端に使う見込みがないとされた分（斜線）
+                  <>
+                    <rect
+                      x={x + 1.5}
+                      y={y(innerShown.checked)}
+                      width={Math.max(0, bw * 0.7 - 3)}
+                      height={Math.max(0, y(0) - y(innerShown.checked))}
+                      className="fill-primary-accent"
+                      opacity={0.3}
+                    />
+                    <rect
+                      x={x + 1.5}
+                      y={y(innerShown.checked)}
+                      width={Math.max(0, bw * 0.7 - 3)}
+                      height={Math.max(1.5, y(innerShown.checked - innerShown.unused) - y(innerShown.checked))}
+                      fill={`url(#${hatchId})`}
+                      className="stroke-amber-600"
+                      strokeWidth={1}
+                    />
+                  </>
+                )}
                 {labeled.has(i) && b.end > 0 && (() => {
                   // 端の年度は棒の端にそろえる（真ん中にそろえると、最初は目盛りの文字に重なり、最後は図の右端で切れる）。
                   // 高さは文字がかかる棒のうち一番高いものの上（label）。
@@ -213,6 +254,19 @@ export function FundHistoryChart({ name, history, estimate, budgetLabel = '予�
               : `${eraLabel(latest.year)}は基金積立状況の年度末（出納閉鎖日の5月31日の額。塗らない枠）`}
             {bars[last].kind === 'estimate' &&
               `、${eraLabel(bars[last].year)}は${eraLabel(latest.year)}年度末に${budgetLabel}の積み立てを足し取り崩しを引いた、このサイトの試算（点線の枠。県の見込みではありません）`}
+          </span>
+        )}
+        {latest && innerShown && (
+          <span className="block">
+            <svg width="10" height="10" aria-hidden="true" className="mr-1 inline-block align-middle">
+              <rect width="10" height="10" className="fill-primary-accent" opacity={0.3} />
+            </svg>
+            {eraLabel(latest.year)}の枠の中の薄い塗りは{innerShown.checked_label} {formatManYen(innerShown.checked)}、
+            <svg width="10" height="10" aria-hidden="true" className="mx-1 inline-block align-middle">
+              <rect width="10" height="10" className="fill-amber-100 stroke-amber-600" strokeWidth={1} />
+              <line x1="0" y1="10" x2="10" y2="0" className="stroke-amber-600" strokeWidth={2} />
+            </svg>
+            斜線はそのうち{innerShown.unused_label} {formatManYen(innerShown.unused)}（会計検査院。どちらも{eraLabel(innerShown.year)}年度末の額の内数）
           </span>
         )}
         {estimate?.reason && estimate.reason !== '基金積立状況を取り込んでいない' && (

@@ -415,7 +415,46 @@ export interface LocalFiscalFile {
    * name は財産に関する調書の基金の名前（「福岡県」を除く）に結んだもの。調書の後に設けた基金は入れない。
    * differs: 調書と数え方が違う基金（棒を出さない理由）。設計: docs/local-gov/tasks/20261129_2158_基金のR8試算と予算現額の内訳の設計.md 2章
    */
-  fund_balances?: { year: number; source: string; page: number; items: { name: string; end: Yen; differs?: string }[] };
+  fund_balances?: {
+    year: number;
+    source: string;
+    page: number;
+    /** purpose: 設置目的・owner: 所管（「総務部 財政課」）。同じ資料の purpose_page ページ目の表から読む */
+    items: { name: string; end: Yen; differs?: string; purpose?: string; owner?: string }[];
+    purpose_page?: number;
+    /** 調書の後に設けた基金（予算にだけある行）の設置目的。name は予算の積み立て・取り崩しから読んだ名前 */
+    new_funds?: { name: string; purpose: string; owner: string }[];
+  };
+  /**
+   * 外部の検査・監査の結果（手で書いた表を、書き出しが出典のページの文字で確かめたもの）。
+   * 設計: docs/local-gov/tasks/20261204_0418_会計検査院の指摘と基金の設置目的の設計.md
+   */
+  audits?: LocalAudit[];
+}
+
+export interface LocalAudit {
+  id: string;
+  body: '会計検査院' | '監査委員' | '包括外部監査';
+  /** 報告書の名前（「令和7年度決算検査報告」） */
+  report: string;
+  date: string;
+  title: string;
+  /** 種類（「不当事項」「改善の処置を要求したもの」「審査の意見」など） */
+  kind: string;
+  /** 指摘（直すよう求められた）なら true。指摘のない審査の結果は false */
+  finding: boolean;
+  ministry?: string;
+  amount?: Yen;
+  amount_label?: string;
+  summary: string;
+  source: string;
+  page: number;
+  /** 関係する基金（調書の名前） */
+  funds: string[];
+  /** 基金との結びつきの断り（報告に基金の名前がないときなど） */
+  fund_note?: string;
+  /** 基金の残高のうち、検査が調べた分と、そのうち使う見込みがないとされた分（年度末。詳細グラフの棒の中に描く） */
+  breakdown?: { year: number; checked: Yen; checked_label: string; unused: Yen; unused_label: string };
 }
 
 export interface FiscalIndicator {
