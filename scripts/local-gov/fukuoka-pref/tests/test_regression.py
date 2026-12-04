@@ -30,6 +30,14 @@ def test_missed_steps():
     assert reg.missed_steps({"a": {"exit": 0}, "b": {"exit": 1}, "c": {"skipped": "x"}}, want) == []
 
 
+def test_compare_reports_steps_missing_from_expected():
+    want = {"a": {"exit": 0, "summary": ["x"]}}
+    got = {"a": {"exit": 0, "summary": ["x"]}, "b": {"exit": 0, "summary": ["y"]}, "c": {"skipped": "入力がない"}}
+    # 新しく足したステップ b は差分。飛ばしたステップ c は数えない
+    diffs = reg.compare(got, want)
+    assert len(diffs) == 1 and diffs[0].startswith("[b] 期待値にないステップ")
+
+
 def test_export_deps_cover_work_files_and_sources():
     deps = reg.STEP_DEPS["共通 JSON 形式の書き出し"]
     assert "{out:cross.json}" in deps and "{out:yosansho.json}" in deps

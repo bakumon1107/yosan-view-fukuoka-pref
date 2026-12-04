@@ -51,6 +51,9 @@ STEPS = [
     ("決算 特別会計", "extract_kessan_toku.py", ["{pdf:272595}"], "kessan-toku.json", [r"^会計 \d+", r"^WARN", r"FAIL="]),
     ("決算 節", "extract_kessan_setsu.py", ["{pdf:272615}", "{out:kessan-kmk.json}", "--toku", "{out:kessan-toku.json}"],
      "kessan-setsu.json", [r"^節", r"FAIL="]),
+    # 目ごとの予算現額の内訳（当初・補正・前年度からの繰越・予備費と流用）。節の抽出の目の順とページで目の行を探す
+    ("決算 予算現額の内訳", "extract_kessan_budget_parts.py", ["{pdf:272615}", "{out:kessan-setsu.json}"],
+     "kessan-budget-parts.json", [r"^内訳", r"^一般会計", r"^特別会計", r"FAIL"]),
     # 引数の順: 歳入（277210）・歳出（277211）・特別会計（277212）・総括（277209）・決算の款項目（款名の照合）
     ("計上額調", "extract_keijougaku.py", ["{pdf:277210}", "{pdf:277211}", "{pdf:277212}", "{pdf:277209}",
                                          "{out:kessan-kmk.json}"], "keijougaku.json", [r"FAIL=", r"^総括", r"^(歳入|歳出|特別会計): \d+ 行"]),
@@ -155,7 +158,7 @@ def _export_deps():
     """書き出し（export_fukuoka_pref.py）が読む入力: 前のステップの出力と、sources.json の資料の PDF（SHA256 を確かめる）。
     引数は --work <dir> だけなので、ここで並べる（どれかが欠けたら、書き出しのステップを飛ばす）"""
     # 決算の書き出し（export_settlement.build）が読む kessan-bukyoku・kessan-toku・kessan-setsu も入れる
-    outs = ["kessan-kmk.json", "kessan-bukyoku.json", "kessan-toku.json", "kessan-setsu.json",
+    outs = ["kessan-kmk.json", "kessan-bukyoku.json", "kessan-toku.json", "kessan-setsu.json", "kessan-budget-parts.json",
             "keijougaku.json", "yosansho.json", "cross.json", "cross-toku.json",
             "setsumeisho-ocr.json", "setsumeisho-v4.json", "setsumeisho-tl.json", "setsumeisho-ndl.json",
             "setsumeisho-toku.json", "setsumeisho-toku-v4.json", "setsumeisho-toku-tl.json", "setsumeisho-toku-ndl.json",
@@ -259,6 +262,11 @@ def compare(got, want):
         for line in gs:
             if line not in ws:
                 diffs.append(f"[{name}] 増えた行: {line}")
+    # 期待値にないステップ（新しく足したステップ）も差分にする（見ないと、足したステップの要約を確かめないまま通る。
+    # 2026-12-03 に「決算 予算現額の内訳」を足したとき、差分 0 件で通った）
+    for name, g in got.items():
+        if name not in want and "skipped" not in g:
+            diffs.append(f"[{name}] 期待値にないステップ（要約を確かめて --update で足す）: {g.get('summary', [])}")
     return diffs
 
 

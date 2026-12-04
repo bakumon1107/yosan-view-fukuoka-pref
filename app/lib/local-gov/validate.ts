@@ -172,6 +172,17 @@ export function validateBudgetFile(file: LocalBudgetFile): ValidationResult {
       const bc = vOf(row.budget_current);
       if (s !== null && bc !== null && s !== bc) err(`${where}: 支出済 + 繰越 + 不用 ${s} ≠ 予算現額 ${bc}`);
     }
+    // 予算現額の内訳（決算の歳出の目）: 当初 + 補正 + 前年度からの繰越 + 予備費と流用（+ 弾力条項）= 予算現額
+    if (row.budget_parts) {
+      const p = row.budget_parts;
+      if (file.basis !== 'settlement' || row.side !== 'expense') err(`${where}: 予算現額の内訳は決算の歳出の目だけ`);
+      for (const k of ['initial', 'supplementary', 'carried_in', 'reserve_and_transfer'] as const) checkValue(`${where} budget_parts.${k}`, p[k], true);
+      // 弾力条項は特別会計で額があるときだけ書く（省略は可）。書いたなら額は必須（null だと和の確かめが黙って飛ぶ）
+      if (p.elastic !== undefined) checkValue(`${where} budget_parts.elastic`, p.elastic, true);
+      const s = sumKnown([p.initial, p.supplementary, p.carried_in, p.reserve_and_transfer, ...(p.elastic ? [p.elastic] : [])]);
+      const bc = vOf(row.budget_current);
+      if (s !== null && bc !== null && s !== bc) err(`${where}: 予算現額の内訳の合計 ${s} ≠ 予算現額 ${bc}`);
+    }
     if (row.by_department && row.by_department.length > 0) {
       row.by_department.forEach((d, i) => {
         if (!d.name) err(`${where} by_department[${i}]: 部局の名前がない`);

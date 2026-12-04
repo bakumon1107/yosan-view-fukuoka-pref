@@ -8,7 +8,16 @@ es = load("export_settlement.py", "export_settlement")
 M = {"予算現額": 400, "支出済額": 300, "翌年度繰越額": 0, "不用額": 100}
 
 
-def _write(tmp_path, kmk=None, bukyoku=None, toku=None, setsu=None):
+PARTS = {"fails": [], "目": [
+    # 目の行が節のページ（46）の前のページにある形
+    {"款": 2, "項": 1, "目": 1, "initial": 300, "supplementary": 120, "carried_in": 0, "reserve_and_transfer": -20, "total": 400,
+     "pdf_page": 45},
+    {"会計": "福岡県住宅管理特別会計", "款": 1, "項": 1, "目": 1, "initial": 60, "supplementary": 0, "carried_in": 0,
+     "reserve_and_transfer": 0, "elastic": 0, "total": 60},
+]}
+
+
+def _write(tmp_path, kmk=None, bukyoku=None, toku=None, setsu=None, parts=None):
     kmk = kmk or {
         "totals": {"expense": [400, 300, 0, 100, 100]},
         "expense": [{"no": 2, "name": "総務費", "children": [{"no": 1, "name": "総務管理費", "children": [
@@ -34,7 +43,7 @@ def _write(tmp_path, kmk=None, bukyoku=None, toku=None, setsu=None):
         {"会計": "福岡県住宅管理特別会計", "款": 1, "項": 1, "目": 1, "pdf_page": 300, "節": [{"no": 27, "支出済額": 50}]},
     ]}
     for name, d in (("kessan-kmk.json", kmk), ("kessan-bukyoku.json", bukyoku), ("kessan-toku.json", toku),
-                    ("kessan-setsu.json", setsu)):
+                    ("kessan-setsu.json", setsu), ("kessan-budget-parts.json", parts or PARTS)):
         (tmp_path / name).write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
 
 
@@ -62,6 +71,25 @@ def test_build_rows_and_checks(tmp_path):
     # 特別会計の過誤納金は差額から求めた値。印字の合計と照合できたので出典は text（根拠を note に残す）
     assert rk[("special:jutaku-kanri", 1)]["overpaid"]["src"] == "text" and "印字" in rk[("special:jutaku-kanri", 1)]["overpaid"]["note"]
     assert f["checks"]["all_ok"] == 2
+    # 予算現額の内訳（流用の減は負）。弾力条項は 0 なら入れない
+    assert {k: x["v"] for k, x in g["budget_parts"].items()} == {
+        "initial": 300, "supplementary": 120, "carried_in": 0, "reserve_and_transfer": -20}
+    assert "elastic" not in t["budget_parts"] and f["checks"]["rules"]["予算現額の内訳"] == 2
+    # 内訳を読んだページも出典に入る（節のページと違うときだけ足す）
+    assert {"source": "r6-kessan-jikou", "page": 45} in g["pages"] and {"source": "r6-kessan-jikou", "page": 46} in g["pages"]
+
+
+def test_budget_parts_must_add_up_and_extraction_must_pass(tmp_path):
+    import copy
+    import pytest
+    bad = copy.deepcopy(PARTS)
+    bad["目"][0]["initial"] = 301
+    _write(tmp_path, parts=bad)
+    _, ok, lines = es.build(str(tmp_path), {"住宅管理": "jutaku-kanri"})
+    assert not ok and any("general/expense/2-1-1" in x for x in lines)
+    _write(tmp_path, parts={"fails": ["x"], "目": []})
+    with pytest.raises(SystemExit):
+        es.build(str(tmp_path), {"住宅管理": "jutaku-kanri"})
 
 
 def test_special_account_extraction_must_pass(tmp_path):
