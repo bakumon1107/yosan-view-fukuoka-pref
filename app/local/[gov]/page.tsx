@@ -271,7 +271,10 @@ function LocalGovContent() {
   // 当初予算のファイルにある箱の ID（「新」の判定。データを読んだときに一度だけ）
   const initialIds = useMemo(() => (state.status === 'ready' && state.initial ? initialBoxIds(state.initial) : null), [state]);
   const deltas = useMemo(
-    () => (initialValues && initialIds && shown ? boxDeltas(shown.graph, initialValues, initialIds) : undefined),
+    () =>
+      initialValues && initialIds && shown
+        ? boxDeltas(shown.graph, initialValues, initialIds, shown.fundingColors?.groupedNames)
+        : undefined,
     [initialValues, initialIds, shown]
   );
   const breakdownDelta = useMemo(

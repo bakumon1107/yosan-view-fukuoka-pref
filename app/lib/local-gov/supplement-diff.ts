@@ -11,6 +11,7 @@
 import type { LocalBudgetFile, LocalGraph, Side, Yen } from '@/types/local-gov';
 import { buildLocalGraph, rowBoxIds, type LocalGraphView } from './graph';
 import { simpleDisplay } from './graph-view';
+import { OTHER_REVENUE_ID } from './simple-flow';
 
 /** 増減を出す列。財源の箱には出さない（財源内訳を足し合わせられない目があり、財源の実際の増減と合わない。2026-11-27 ユーザー決定）。
  * 事項・節は補正で並びが変わることがある（同じ ID が同じものを指すとは限らない）ので出さない */
@@ -46,11 +47,23 @@ export function initialBoxIds(initial: LocalBudgetFile): Set<string> {
 /**
  * 補正後の図の箱ごとの増減。増減を出さない列・「その他」にまとめた箱は入れない。
  * 「新」（added）は当初予算のファイルのどの行もその箱に入らない箱（補正で新しく設けた目・項・款・歳入の款）。
- * 当初 0 円の目とその上の箱は当初 0 からの増として扱う（新ではない）
+ * 当初 0 円の目とその上の箱は当初 0 からの増として扱う（新ではない）。
+ * groupedRevenue: かんたんの3列で「その他の収入」にまとめた歳入の款の名前（simpleDisplay の fundingColors.groupedNames）。
+ * 渡すと「その他の収入」の箱にも、まとめた款の当初の額の合計からの増減を出す（まとめた款の補正が見えなくならないように。CodeRabbit の指摘）
  */
-export function boxDeltas(graph: LocalGraph, before: Map<string, Yen>, initialIds: Set<string>): Map<string, BoxDelta> {
+export function boxDeltas(
+  graph: LocalGraph,
+  before: Map<string, Yen>,
+  initialIds: Set<string>,
+  groupedRevenue: string[] = []
+): Map<string, BoxDelta> {
   const out = new Map<string, BoxDelta>();
   for (const n of graph.nodes) {
+    if (n.id === OTHER_REVENUE_ID && groupedRevenue.length > 0) {
+      const was = groupedRevenue.reduce((s, name) => s + (before.get(`revenue:${name}`) ?? 0), 0);
+      out.set(n.id, { delta: n.value - was, added: false });
+      continue;
+    }
     if (!DELTA_COLUMNS.has(n.col) || n.flags?.includes('aggregate')) continue;
     out.set(n.id, { delta: n.value - (before.get(n.id) ?? 0), added: !initialIds.has(n.id) });
   }

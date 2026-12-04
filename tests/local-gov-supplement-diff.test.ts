@@ -172,6 +172,18 @@ test('実データ R8: 図の箱の増減 = 補正後の箱の額 − 当初の�
       .reduce((s, r) => s + (r.amount.v ?? 0), 0);
     assert.equal(simpleDeltas.get(n.id)?.delta, want, `かんたんの ${n.id} の増減`);
   }
+  // スマートフォンの幅で「その他の収入」にまとめたときも、その箱に、まとめた款の当初の額の合計からの増減を出す（CodeRabbit の指摘）
+  const grouped = simpleDisplay(composed, 'general', 0.01);
+  const names = grouped.fundingColors!.groupedNames;
+  assert.ok(names.includes('繰越金'));
+  const groupedDeltas = boxDeltas(grouped.graph, initialBoxValues(initial, 'general', true), initialBoxIds(initial), names);
+  const wantOthers = sups
+    .flatMap(f => f.rows)
+    .filter(r => r.account === 'general' && r.side === 'revenue' && names.includes(r.kan.name))
+    .reduce((s, r) => s + (r.amount.v ?? 0), 0);
+  assert.deepEqual(groupedDeltas.get('revenue:__others'), { delta: wantOthers, added: false });
+  // 渡さなければ今までどおり出さない
+  assert.equal(boxDeltas(grouped.graph, initialBoxValues(initial, 'general', true), initialBoxIds(initial)).get('revenue:__others'), undefined);
   // 一般会計の歳出の増減 = 一般会計の歳出の増減の表の合計
   const tree = supplementDiffTree(composed, { side: 'expense', byAccount: false });
   const t = diffTotal(tree);
