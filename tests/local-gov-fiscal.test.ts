@@ -134,6 +134,10 @@ test('財政の指標のファイルの検証: 設置目的と外部の検査・
   assert.ok(errs(fiscal({ audits: [{ ...audit, amount: 0 }] })).some(e => e.includes('amount')));
   assert.ok(errs(fiscal({ audits: [{ ...audit, breakdown: { ...audit.breakdown, unused: 60 } }] })).some(e => e.includes('breakdown')));
   assert.ok(errs(fiscal({ audits: [{ ...audit, funds: [] }] })).some(e => e.includes('breakdown')));
+  // 注記は文だけ（オブジェクトだと画面が落ちる）。内訳は1つの基金に1つまで（グラフと注記が別の内訳を指さないように）
+  assert.deepEqual(errs(fiscal({ audits: [{ ...audit, fund_note: '注記' }] })), []);
+  assert.ok(errs(fiscal({ audits: [{ ...audit, fund_note: { text: '注記' } as unknown as string }] })).some(e => e.includes('fund_note')));
+  assert.ok(errs(fiscal({ audits: [audit, { ...audit, id: 'a2' }] })).some(e => e.includes('2つ以上')));
 });
 
 // 書き出した実データ（index.json の fiscal が指すファイル）を検証する。まだなければ飛ばす

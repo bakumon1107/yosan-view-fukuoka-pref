@@ -405,6 +405,12 @@ def test_audits_problem_checks_evidence_sources_funds_and_breakdown():
     assert "amount" in ok([_audit(amount=True, amount_label="x")])
     assert "funds" in ok([_audit(funds="減債基金")])
     assert "breakdown" in ok([_audit(breakdown={**bd, "unused": 50, "checked_label": 1})])
+    # 注記は文だけ（オブジェクトだと画面が落ちる）。内訳は1つの基金に1つまで（グラフと注記が別の内訳を指さないように）
+    assert ok([_audit(fund_note="注記")]) is None
+    assert "fund_note" in ok([_audit(fund_note={"text": "注記"})])
+    assert "fund_note" in ok([_audit(fund_note="")])
+    good_bd = {**bd, "unused": 76_983_000}
+    assert "2つ以上" in ok([_audit(breakdown=good_bd), _audit(id="b", breakdown=good_bd)])
 
     # ページが読めない（ページの番号の書き間違いで pdftotext が失敗する）ときは、落ちずに理由を返す
     def broken(s, p):

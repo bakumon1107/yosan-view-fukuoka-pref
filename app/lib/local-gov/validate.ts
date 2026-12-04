@@ -535,6 +535,7 @@ export function validateFiscalFile(file: LocalFiscalFile, index?: LocalGovIndex)
     if (!Array.isArray(file.audits)) errors.push('audits が一覧でない');
     else {
       const ids = new Set<string>();
+      const breakdownFunds = new Set<string>();
       const text = (v: unknown) => typeof v === 'string' && v.length > 0;
       for (const a of file.audits) {
         if (typeof a !== 'object' || a === null) {
@@ -550,7 +551,13 @@ export function validateFiscalFile(file: LocalFiscalFile, index?: LocalGovIndex)
         if (a.amount !== undefined && (!isYen(a.amount) || a.amount === 0 || !text(a.amount_label))) errors.push(`${where}: amount が正の円の整数でない・amount_label がない`);
         if (!Number.isInteger(a.page) || a.page < 1) errors.push(`${where}: page が 1 以上の整数でない`);
         if (!Array.isArray(a.funds) || !a.funds.every(text)) errors.push(`${where}: funds が名前の一覧でない`);
+        if (a.fund_note !== undefined && !text(a.fund_note)) errors.push(`${where}: fund_note が文でない`);
         const b = a.breakdown;
+        // 詳細グラフに描く内数と注記が説明する内数を同じものにするため、内訳は1つの基金に1つまで
+        if (b !== undefined && Array.isArray(a.funds) && a.funds.length === 1) {
+          if (breakdownFunds.has(a.funds[0])) errors.push(`${where}: 基金 ${a.funds[0]} の breakdown が2つ以上ある`);
+          breakdownFunds.add(a.funds[0]);
+        }
         if (b !== undefined && !(Number.isInteger(b?.year) && isYen(b.checked) && isYen(b.unused) && b.unused > 0 && b.unused <= b.checked
           && text(b.checked_label) && text(b.unused_label) && Array.isArray(a.funds) && a.funds.length === 1)) {
           errors.push(`${where}: breakdown の額（0 < unused ≤ checked）・年度・ラベル・基金（1つ）がおかしい`);

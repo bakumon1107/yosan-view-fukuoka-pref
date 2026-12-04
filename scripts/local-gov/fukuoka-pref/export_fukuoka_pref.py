@@ -787,6 +787,7 @@ def audits_problem(audits, source_ids: set[str], fund_names: set[str], page_text
         return isinstance(x, str) and bool(x)
 
     ids = set()
+    breakdown_funds = set()
     for a in audits:
         try:
             where = f"audits {a['id']}"
@@ -820,10 +821,16 @@ def audits_problem(audits, source_ids: set[str], fund_names: set[str], page_text
             for n in a["funds"]:
                 if n not in fund_names:
                     return f"{where}: 基金 {n} が調書の基金にない"
+            if "fund_note" in a and not text(a["fund_note"]):
+                return f"{where}: fund_note が文でない"
             b = a.get("breakdown")
             if b is not None:
                 if len(a["funds"]) != 1:
                     return f"{where}: breakdown は基金が1つのときだけ"
+                # 詳細グラフに描く内数と、注記が説明する内数を同じものにするため、内訳は1つの基金に1つまで
+                if a["funds"][0] in breakdown_funds:
+                    return f"{where}: 基金 {a['funds'][0]} の breakdown が2つ以上ある"
+                breakdown_funds.add(a["funds"][0])
                 if not (integer(b["year"]) and integer(b["checked"]) and integer(b["unused"])
                         and 0 < b["unused"] <= b["checked"] and text(b["checked_label"]) and text(b["unused_label"])):
                     return f"{where}: breakdown の額（0 < unused ≤ checked）・年度・ラベルがおかしい"
