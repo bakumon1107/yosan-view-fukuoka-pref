@@ -138,6 +138,13 @@ export interface MokuRow {
   before?: Value; // 補正前の額（補正）
   after?: Value; // 計（補正）
   budget_current?: Value; // 予算現額（決算）
+  /**
+   * 予算現額の内訳（決算の歳出の目。決算事項別明細書の目の行）。和は予算現額。
+   * initial: 当初予算額 / supplementary: 補正予算額（減額は負） / carried_in: 前年度からの繰越（継続費及び繰越事業費繰越額） /
+   * reserve_and_transfer: 予備費支出及び流用増減額（減は負） / elastic: 弾力条項適用額（特別会計。0 なら持たない）。
+   * 設計: docs/local-gov/tasks/20261129_2158_基金のR8試算と予算現額の内訳の設計.md 3章
+   */
+  budget_parts?: { initial: Value; supplementary: Value; carried_in: Value; reserve_and_transfer: Value; elastic?: Value };
   carried_over?: Value; // 翌年度繰越額（決算）
   unused?: Value; // 不用額（決算）
   funding?: Funding; // 財源内訳（歳出）
