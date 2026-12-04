@@ -342,9 +342,17 @@ export function validateBudgetFile(file: LocalBudgetFile): ValidationResult {
       for (const k of new Set([...revenueByKan.keys(), ...byKan.keys()])) {
         if ((byKan.get(k) ?? 0) !== (revenueByKan.get(k) ?? 0)) err(`supplementary_flows: 歳入の ${k}款の帯の合計 ${byKan.get(k) ?? 0} ≠ 款の増減 ${revenueByKan.get(k) ?? 0}`);
       }
+      // 財源内訳の読めない（ない・null の）歳出の目・額の読めない歳入の目は 0 円にせず誤りにする（足りない額と照合して通さない。
+      // general_fund の検証と同じ）
       const expense = file.rows.filter(r => r.account === 'general' && r.side === 'expense');
+      for (const r of expense) {
+        if (keys.some(k => r.funding?.[k]?.v == null)) err(`supplementary_flows: ${r.id} の財源内訳が読めない（帯と照合できない）`);
+      }
+      for (const r of file.rows) {
+        if (r.account === 'general' && r.side === 'revenue' && r.amount.v == null) err(`supplementary_flows: ${r.id} の額が読めない（帯と照合できない）`);
+      }
       for (const k of keys) {
-        const want = expense.reduce((s, r) => s + (r.funding?.[k].v ?? 0), 0);
+        const want = expense.reduce((s, r) => s + (r.funding?.[k]?.v ?? 0), 0);
         if ((byFunding.get(k) ?? 0) !== want) err(`supplementary_flows: ${k} の帯の合計 ${byFunding.get(k) ?? 0} ≠ 歳出の財源内訳の増減 ${want}`);
       }
     }

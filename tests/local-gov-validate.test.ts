@@ -105,6 +105,20 @@ test('補正の回の帯（supplementary_flows）: 補正のファイルだけ�
   assert.ok(errs([{ ...ok[0], kan_name: '県債' }, ok[1], ok[2]]).some(e => e.includes('名前が違う')));
   assert.ok(errs([null, ...ok]).some(e => e.includes('オブジェクトでない')));
   assert.ok(errs([{ ...ok[0], estimated: true }, ok[1], ok[2]]).some(e => e.includes('概算の印')));
+  // 財源内訳のない歳出の目（+100 と −100 で合計は変わらない）・額の読めない歳入の目は、0 円として照合せず誤り（CodeRabbit の指摘）
+  const plus = row({ id: 'general/expense/2-1-2', moku: { no: 2, name: 'x' }, amount: v(100), funding: undefined, items: undefined, setsu: undefined, previous: undefined });
+  const minus = row({ id: 'general/expense/2-1-3', moku: { no: 3, name: 'y' }, amount: v(-100), funding: undefined, items: undefined, setsu: undefined, previous: undefined });
+  const noFunding = { ...sup(ok), rows: [...sup(ok).rows, plus, minus] };
+  assert.ok(validateBudgetFile(noFunding).errors.some(e => e.includes('2-1-2 の財源内訳が読めない')));
+  const nullRevenue = { ...sup(ok), rows: [...sup(ok).rows, rev(1, '県税', 0)].map(r => (r.kan.no === 1 ? { ...r, amount: v(null) } : r)) };
+  assert.ok(validateBudgetFile(nullRevenue).errors.some(e => e.includes('1-1-1 の額が読めない')));
+  // 減額の回（符号付き）も通る
+  const down = file([{ ...exp, amount: v(-300), funding: { national: v(-100), bond: v(0), other: v(0), general: v(-200) } }, rev(9, '国庫支出金', -150), rev(13, '繰越金', -150)], {
+    basis: 'supplementary',
+    supplementary: { round: '6月補正', kind: '定例' },
+    supplementary_flows: ok.map(f => ({ ...f, amount: -f.amount })) as LocalBudgetFile['supplementary_flows'],
+  });
+  assert.deepEqual(validateBudgetFile(down).errors.filter(e => e.includes('supplementary_flows')), []);
   // 当初のファイルには置かない
   assert.ok(validateBudgetFile(file([row()], { supplementary_flows: [] })).errors.some(e => e.includes('補正のファイルだけ')));
 });
