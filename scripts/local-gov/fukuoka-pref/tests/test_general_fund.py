@@ -184,3 +184,6 @@ def test_supplementary_flows_stop_instead_of_guessing():
     assert flows([rev("a", 1, "県税", None), fexp("x", general=1)])[0] is None
     assert flows([rev("a", 1, "県税", 1), {**fexp("x", general=1), "funding": None}])[0] is None
     assert gf.build_supplementary_flows([rev("a", 1, "県税", 1), fexp("x", general=1)], {"歳入の款と財源": {}})[1] == ["表に「款そのもの」がない"]
+    bad_table = {**SUP_TABLE, "歳入の款と財源": {"国庫支出金": "kokko"}}
+    assert gf.build_supplementary_flows([rev("a", 9, "国庫支出金", 1), fexp("x", national=1)], bad_table)[1] == [
+        "表の「歳入の款と財源」の 国庫支出金 の財源が不正（kokko）"]

@@ -189,6 +189,7 @@ def build_supplementary_flows(rows: list[dict], table: dict) -> tuple[list[dict]
     general_kans = set(table.get("款そのもの") or [])
     if not general_kans:
         problems.append("表に「款そのもの」がない")
+    problems += [f"表の「歳入の款と財源」の {name} の財源が不正（{f}）" for name, f in mapping.items() if f not in FUNDING_KEYS]
     if problems:
         return None, problems
     left = dict(want)

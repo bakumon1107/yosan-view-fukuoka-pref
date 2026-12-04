@@ -328,10 +328,14 @@ export function validateBudgetFile(file: LocalBudgetFile): ValidationResult {
       const byKan = new Map<number, number>();
       const byFunding = new Map<string, number>();
       sf.forEach((f, i) => {
-        if (!keys.includes(f?.funding)) err(`supplementary_flows[${i}]: funding が不正（${f?.funding}）`);
-        if (!Number.isInteger(f?.amount) || f.amount === 0) err(`supplementary_flows[${i}]: 額が 0 でない整数でない（${f?.amount}）`);
-        if (kanName.get(f?.kan) !== f?.kan_name) err(`supplementary_flows[${i}]: 歳入の ${f?.kan}款「${f?.kan_name}」がない・名前が違う`);
-        if (f?.estimated) err(`supplementary_flows[${i}]: 補正の帯に概算の印がある`);
+        if (typeof f !== 'object' || f === null) {
+          err(`supplementary_flows[${i}]: 帯がオブジェクトでない`);
+          return;
+        }
+        if (!keys.includes(f.funding)) err(`supplementary_flows[${i}]: funding が不正（${f.funding}）`);
+        if (!Number.isInteger(f.amount) || f.amount === 0) err(`supplementary_flows[${i}]: 額が 0 以外の整数でない（${f.amount}）`);
+        if (kanName.get(f.kan) !== f.kan_name) err(`supplementary_flows[${i}]: 歳入の ${f.kan}款「${f.kan_name}」がない・名前が違う`);
+        if (f.estimated) err(`supplementary_flows[${i}]: 補正の帯に概算の印がある`);
         byKan.set(f.kan, (byKan.get(f.kan) ?? 0) + f.amount);
         byFunding.set(f.funding, (byFunding.get(f.funding) ?? 0) + f.amount);
       });
