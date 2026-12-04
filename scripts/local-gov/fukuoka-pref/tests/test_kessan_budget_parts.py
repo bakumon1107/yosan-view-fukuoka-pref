@@ -89,3 +89,13 @@ def test_find_parts_fails_when_kou_row_has_same_total_but_other_parts():
             {"款": 1, "項": 1, "目": 2, "目名": "B", "予算現額": 0, "pdf_page": 10}]
     parts, fails = bp.find_parts(rows, moku)
     assert parts == [] and len(fails) == 1 and "内訳の違う行が続く" in fails[0]
+
+
+def test_find_parts_fails_when_zero_moku_comes_first():
+    """予算 0 の目が対象の目より先に並ぶ形（CodeRabbit の再々指摘）。項の行と目の行が隣り合わなくても、推測で選ばずに FAIL"""
+    rows = {10: [row(["150", "▲50", "0", "0", "100"], 317.3), row(["50", "▲50", "0", "0", "0"], 317.3),
+                 row(["100", "0", "0", "0", "100"], 317.3)]}
+    moku = [{"款": 1, "項": 1, "目": 1, "目名": "B", "予算現額": 0, "pdf_page": 10},
+            {"款": 1, "項": 1, "目": 2, "目名": "A", "予算現額": 100, "pdf_page": 10}]
+    parts, fails = bp.find_parts(rows, moku)
+    assert parts == [] and len(fails) == 1 and "予算 0 の目のある項" in fails[0]

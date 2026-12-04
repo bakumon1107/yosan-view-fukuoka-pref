@@ -106,11 +106,14 @@ def find_parts(pages_rows: dict[int, list], setsu_moku: list[dict]) -> tuple[lis
     # 項・款ごとの、予算のある目の数（1つなら、項・款の行が目の行と同じ額・同じ内訳になる）
     sole_kou: Counter = Counter()
     sole_kan: Counter = Counter()
+    zero_kou: Counter = Counter()   # 項ごとの、予算 0 の目の数（内訳が 0 でないと、項の行の内訳が目の行と違うことがある）
     for m in setsu_moku:
+        acc = m.get("会計", "一般会計")
         if m["予算現額"]:
-            acc = m.get("会計", "一般会計")
             sole_kou[(acc, m["款"], m["項"])] += 1
             sole_kan[(acc, m["款"])] += 1
+        else:
+            zero_kou[(acc, m["款"], m["項"])] += 1
     for m in setsu_moku:
         where = f"{m.get('会計', '一般会計')} {m['款']}-{m['項']}-{m['目']} {m['目名']}"
         if not m["予算現額"]:
@@ -128,6 +131,13 @@ def find_parts(pages_rows: dict[int, list], setsu_moku: list[dict]) -> tuple[lis
         k0 = rows.index(found)
         if k0 + 1 < len(rows) and rows[k0 + 1][2]["total"] == found[2]["total"] and rows[k0 + 1][2] != found[2]:
             fails.append(f"{where}: 同じ額 {m['予算現額']:,} で内訳の違う行が続く（p.{found[0]} {found[2]} / p.{rows[k0 + 1][0]} {rows[k0 + 1][2]}）")
+            continue
+        # 項に予算 0 の目があると、その目が先に並んでいても（項 [150, ▲50] → 目 B [50, ▲50]（計 0）→ 目 A [100, 0]）、
+        # 項の行は目の行と同じ額で内訳が違う。そういう項では、同じ額の候補の最初の2つの内訳が違えば推測で選ばない
+        acc0 = m.get("会計", "一般会計")
+        if zero_kou[(acc0, m["款"], m["項"])] and len(cands) > 1 and cands[1][2] != found[2]:
+            fails.append(f"{where}: 予算 0 の目のある項で、同じ額 {m['予算現額']:,} の行の内訳が違う"
+                         f"（p.{found[0]} {found[2]} / p.{cands[1][0]} {cands[1][2]}）")
             continue
         # 項（款）に予算のある目が1つだけなら、項（款）の行は目の行と同じ額・同じ内訳で、目の行の前に並ぶ。
         # 見つけた行がその項（款）の行でも目の行まで読み進める（残すと、次の目を探すときにこの目の行を拾ってしまう）。
