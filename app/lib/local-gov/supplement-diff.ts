@@ -10,15 +10,22 @@
  */
 import type { LocalBudgetFile, LocalGraph, Side, Yen } from '@/types/local-gov';
 import { buildLocalGraph, rowBoxIds, type LocalGraphView } from './graph';
+import { simpleDisplay } from './graph-view';
 
 /** 増減を出す列。財源の箱には出さない（財源内訳を足し合わせられない目があり、財源の実際の増減と合わない。2026-11-27 ユーザー決定）。
  * 事項・節は補正で並びが変わることがある（同じ ID が同じものを指すとは限らない）ので出さない */
 export const DELTA_COLUMNS = new Set(['revenue', 'account', 'kan', 'kou', 'moku']);
 
 /** 当初の図の箱の額（箱の ID → 額）。補正後の見方の箱と ID で対応させる。当初の図は全部の列まで組み立てる */
-export function initialBoxValues(initial: LocalBudgetFile, view: LocalGraphView): Map<string, Yen> {
+export function initialBoxValues(initial: LocalBudgetFile, view: LocalGraphView, simple = false): Map<string, Yen> {
   const g = buildLocalGraph(initial, { view });
-  return new Map(g.nodes.map(n => [n.id, n.value]));
+  const values = new Map(g.nodes.map(n => [n.id, n.value]));
+  // かんたんの3列（補正後）の歳入の款の箱は、一般会計の見方の当初の図にない。当初の3列の図の歳入の款の額を足す
+  // （足さないと、歳入の款の箱の増減が補正後の全額になる。「その他の収入」は増減を出さない箱なので、まとめずに組み立てる）
+  if (simple && view === 'general') {
+    for (const n of simpleDisplay(initial, view).graph.nodes) if (n.col === 'revenue') values.set(n.id, n.value);
+  }
+  return values;
 }
 
 export interface BoxDelta {

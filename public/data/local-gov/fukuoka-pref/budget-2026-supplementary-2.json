@@ -347,5 +347,13 @@
   "external": {
    "総括_目の合計": "29 款で照合"
   }
- }
+ },
+ "supplementary_flows": [
+  {
+   "kan": 13,
+   "kan_name": "繰越金",
+   "funding": "general",
+   "amount": 34721000
+  }
+ ]
 }

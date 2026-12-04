@@ -141,3 +141,46 @@ def test_flows_stop_when_totals_do_not_match():
     assert out is None and any("負になる（[10]款" in f for f in fails)
     # 表に「歳入の款と財源」がなければ flows を作らない（今までどおり）
     assert "flows" not in gf.build(ROWS, TABLE)[0]
+
+
+def fexp(id_, national=0, bond=0, other=0, general=0):
+    return {"id": id_, "account": "general", "side": "expense", "kan": {"no": 2, "name": "総務費"},
+            "amount": v(national + bond + other + general),
+            "funding": {"national": v(national), "bond": v(bond), "other": v(other), "general": v(general)}}
+
+
+SUP_TABLE = {"款そのもの": [1, 13], "歳入の款と財源": {"説明": "x", "国庫支出金": "national", "県債": "bond"}}
+
+
+def test_supplementary_flows_follow_the_r8_rounds():
+    """R8 の補正の4回の形（かんたんの図を補正後に広げる設計 2章）"""
+    flows = lambda rows: gf.build_supplementary_flows(rows, SUP_TABLE)  # noqa: E731
+    # 6月補正: 国庫支出金の全額が一般財源（地方創生臨時交付金。財源の国庫は 0）
+    out, why = flows([rev("r1", 9, "国庫支出金", 2545), fexp("e1", general=2545)])
+    assert why == [] and out == [{"kan": 9, "kan_name": "国庫支出金", "funding": "general", "amount": 2545}]
+    # 9月補正（第3号）: 国庫 → 国庫、県債 → 地方債、繰越金（款そのもの）→ 一般財源、残りの款 → その他
+    rows = [rev("a", 7, "分担金及び負担金", 39), rev("b", 9, "国庫支出金", 7203), rev("c", 12, "繰入金", 273),
+            rev("d", 13, "繰越金", 307), rev("e", 15, "県債", 762),
+            fexp("x", national=7203, bond=762, other=312, general=307)]
+    out, why = flows(rows)
+    assert why == []
+    assert {(f["kan_name"], f["funding"]): f["amount"] for f in out} == {
+        ("分担金及び負担金", "other"): 39, ("国庫支出金", "national"): 7203, ("繰入金", "other"): 273,
+        ("繰越金", "general"): 307, ("県債", "bond"): 762}
+    # 減額の回（増減が負）も同じ規則で振る
+    out, why = flows([rev("r", 9, "国庫支出金", -50), fexp("e", national=-50)])
+    assert why == [] and out == [{"kan": 9, "kan_name": "国庫支出金", "funding": "national", "amount": -50}]
+
+
+def test_supplementary_flows_stop_instead_of_guessing():
+    flows = lambda rows: gf.build_supplementary_flows(rows, SUP_TABLE)  # noqa: E731
+    # 残りの款（繰入金）の一部が一般財源に入る形は、この規則では合わない（推測で振り分けない）
+    out, why = flows([rev("a", 12, "繰入金", 100), fexp("x", other=60, general=40)])
+    assert out is None and any("general" in w for w in why)
+    # 国庫支出金の款と財源の国庫が逆向き（款は増、財源は減）
+    out, why = flows([rev("a", 9, "国庫支出金", 100), rev("b", 1, "県税", 0), fexp("x", national=-20, general=120)])
+    assert out is None
+    # 読めない額・財源内訳のない目・表に款そのものがない
+    assert flows([rev("a", 1, "県税", None), fexp("x", general=1)])[0] is None
+    assert flows([rev("a", 1, "県税", 1), {**fexp("x", general=1), "funding": None}])[0] is None
+    assert gf.build_supplementary_flows([rev("a", 1, "県税", 1), fexp("x", general=1)], {"歳入の款と財源": {}})[1] == ["表に「款そのもの」がない"]

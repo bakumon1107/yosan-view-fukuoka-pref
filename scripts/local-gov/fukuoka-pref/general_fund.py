@@ -155,6 +155,64 @@ def build_flows(general: list[dict], gf_rows: list[dict], table: dict, fails: li
     return flows
 
 
+def build_supplementary_flows(rows: list[dict], table: dict) -> tuple[list[dict] | None, list[str]]:
+    """補正の回の「歳入の款 → 財源」の帯（額は増減で符号あり。設計: docs/local-gov/tasks/20261204_1614_かんたんの図を補正後に広げる設計.md 2章）。
+    表（当初の組み替えの表）の「歳入の款と財源」の款は、その財源の増減まで（同じ向きの分だけ）、残りは一般財源へ。
+    表の「款そのもの」（款そのものが一般財源の款。番号）は全額を一般財源へ。ほかの款は全額をその他へ。
+    返り値: (帯, 作れない理由)。財源ごとの合計が歳出の財源内訳の増減と円まで合わなければ (None, 理由)。推測で振り分けない"""
+    general = [r for r in rows if r["account"] == "general"]
+    problems: list[str] = []
+    kan_name: dict[int, str] = {}
+    kan_total: dict[int, int] = {}
+    want = {f: 0 for f in FUNDING_KEYS}
+    for r in general:
+        v = r["amount"]["v"]
+        if r["side"] == "revenue":
+            if v is None:
+                problems.append(f"{r['id']}: 歳入の補正額が読めない")
+                continue
+            k = r["kan"]["no"]
+            kan_name[k] = r["kan"]["name"]
+            kan_total[k] = kan_total.get(k, 0) + v
+        elif r["side"] == "expense":
+            fu = r.get("funding")
+            if not fu:
+                problems.append(f"{r['id']}: 歳出の財源内訳がない")
+                continue
+            for f in FUNDING_KEYS:
+                fv = (fu.get(f) or {}).get("v")
+                if fv is None:
+                    problems.append(f"{r['id']}: 財源内訳の {f} が読めない")
+                    continue
+                want[f] += fv
+    mapping = {k: v for k, v in table.get("歳入の款と財源", {}).items() if k != "説明"}
+    general_kans = set(table.get("款そのもの") or [])
+    if not general_kans:
+        problems.append("表に「款そのもの」がない")
+    if problems:
+        return None, problems
+    left = dict(want)
+    flows = []
+    for k in sorted(kan_total):
+        name, v = kan_name[k], kan_total[k]
+        if name in mapping:
+            f = mapping[name]
+            # 財源の増減と同じ向きの分だけ、その財源へ（逆向きなら全額を一般財源へ回し、最後の照合で止まる）
+            part = (1 if v > 0 else -1) * min(abs(v), abs(left[f])) if v * left[f] > 0 else 0
+            left[f] -= part
+            parts = [(f, part), ("general", v - part)]
+        elif k in general_kans:
+            parts = [("general", v)]
+        else:
+            parts = [("other", v)]
+        flows += [{"kan": k, "kan_name": name, "funding": f, "amount": a} for f, a in parts if a]
+    got = {f: sum(x["amount"] for x in flows if x["funding"] == f) for f in FUNDING_KEYS}
+    bad = [f"{f} の帯の合計 {got[f]:,} 円 ≠ 歳出の財源内訳の増減 {want[f]:,} 円" for f in FUNDING_KEYS if got[f] != want[f]]
+    if bad:
+        return None, bad
+    return flows, []
+
+
 def build_for(here: str, year: int, basis: str, rows: list[dict]) -> tuple[dict | None, list[str]]:
     """組み替えの表があれば作る。なければ (None, [])"""
     p = table_path(here, year, basis)

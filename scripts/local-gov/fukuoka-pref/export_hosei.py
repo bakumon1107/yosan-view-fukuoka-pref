@@ -19,6 +19,7 @@ from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kessan_common import SETSU_NAMES  # noqa: E402
+import general_fund  # noqa: E402
 
 YEAR, YEAR_LABEL = 2026, "令和8年度"
 # 回の一覧（古い順）。id は extract_hosei.py の --id、src は説明書の資料 id（sources.json）、text は説明書がテキストか
@@ -235,6 +236,9 @@ def check_glyphs(rid: str, x: dict, known: dict, fails: list[str]) -> None:
 def build(work: str, initial: dict, rounds=ROUNDS):
     """返り値: [(ファイル名, データ, 検算が通ったか, 要約の行)]"""
     out = []
+    # 当初の組み替えの表（歳入の款と財源・款そのもの）。補正の回の帯に使う
+    tp = general_fund.table_path(os.path.dirname(os.path.abspath(__file__)), YEAR, "initial")
+    table = json.load(open(tp, encoding="utf-8")) if os.path.exists(tp) else None
     # 目の鎖: 目の ID → 当初の額 + それより前の回の補正額（円）。各回の目の補正前の額がこれと一致すること
     cur = Counter()
     # 目の ID → 当初とそれより前の回の事項・細節の名前（字形の照合）
@@ -263,8 +267,16 @@ def build(work: str, initial: dict, rounds=ROUNDS):
             cur[x["id"]] += x["amount"]["v"] or 0
             for key, names in breakdown_names(x).items():
                 known.setdefault(x["id"], {}).setdefault(key, set()).update(names)
+        # かんたんの図の「歳入の款 → 財源」の帯（設計: かんたんの図を補正後に広げる設計 2章）。作れない回は帯を書かずに知らせる
+        # （画面は補正後を今の2列で出す。書き出し自体は止めない）
+        flows, why = general_fund.build_supplementary_flows(data["rows"], table) if table else (None, ["組み替えの表がない"])
+        warn = []
+        if flows is not None:
+            data["supplementary_flows"] = flows
+        else:
+            warn = [f"WARN 補正 {r['id']}: 歳入の款 → 財源の帯を作らない（{'; '.join(why)}）"]
         n = int(r["id"].rsplit("-", 1)[1])
-        lines = [f"FAIL 補正 {f}" for f in fails] + [
+        lines = [f"FAIL 補正 {f}" for f in fails] + warn + [
             f"補正 {r['id']}: 目 {len(data['rows'])} 件（全検算一致 {data['checks']['all_ok']}）、補正額 歳出 "
             f"{sum(x['amount']['v'] or 0 for x in data['rows'] if x['side'] == 'expense'):,} 円"]
         out.append((f"budget-{YEAR}-supplementary-{n}.json", data, not fails, lines))

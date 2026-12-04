@@ -353,6 +353,11 @@ export interface LocalBudgetFile {
    * 補正後（composed）では外す（一般財源の額が変わる）。説明文だけ composed.funding_notes に残る
    */
   general_fund?: GeneralFund;
+  /**
+   * 補正の回の「歳入の款 → 財源」の帯（補正のファイルだけ。額はその回の増減で符号あり。書き出しが財源ごとの合計を
+   * 歳出の財源内訳の増減と照合したもの。作れない回は書かない）。設計: docs/local-gov/tasks/20261204_1614_かんたんの図を補正後に広げる設計.md
+   */
+  supplementary_flows?: GeneralFundFlow[];
   /** 基金の現在高と推移（決算のファイルだけ） */
   funds?: LocalFunds;
   /**
@@ -364,6 +369,13 @@ export interface LocalBudgetFile {
     rounds: { round: string; kind: string }[];
     /** 当初の general_fund.notes（財源内訳と歳入の款の違いの説明。補正後でも当てはまる。general_fund 自体は外す） */
     funding_notes?: string[];
+    /**
+     * 補正後の「歳入の款 → 財源」の帯（当初の general_fund.flows ＋ 各回の supplementary_flows。かんたんの図の3列）。
+     * 合計の照合が通ったときだけ置く（通らなければ、かんたんの図は今の2列）
+     */
+    flows?: GeneralFundFlow[];
+    /** 当初の差し引きの款ごとの概算（かんたんの図の凡例の概算の分。補正で変わらない） */
+    estimated_parts?: { kan: number; amount: number }[];
   };
 }
 
