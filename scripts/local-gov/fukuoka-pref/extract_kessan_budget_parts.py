@@ -137,10 +137,12 @@ def find_parts(pages_rows: dict[int, list], setsu_moku: list[dict]) -> tuple[lis
         # 予算現額 0 で内訳が 0 でない目（計 0 の行。例: 補正 50・流用 ▲50）があると、その目が先に並んでいても
         # （項 [150, ▲50] → 目 B [50, ▲50]（計 0）→ 目 A [100, 0]）、項の行は目の行と同じ額で内訳が違う。
         # 節の抽出（kessan-setsu.json）は予算現額・支出済額とも 0 の目を出さないので、目の一覧ではなく PDF の行で見る:
-        # 探す範囲にそういう行があり、同じ額の候補の最初の2つの内訳が違えば推測で選ばない
-        if len(cands) > 1 and cands[1][2] != found[2] and any(zero_with_parts(r[2]) for r in rows):
-            fails.append(f"{where}: 計 0 で内訳のある行が範囲にあり、同じ額 {m['予算現額']:,} の行の内訳が違う"
-                         f"（p.{found[0]} {found[2]} / p.{cands[1][0]} {cands[1][2]}）")
+        # 探す範囲にそういう行があり、同じ額の候補の内訳が1つにそろわなければ推測で選ばない
+        # （最初の2つだけでなく全部を比べる。款と項の行がどちらも同じ内訳で目の行だけ違う並びもある）
+        kinds = {tuple(sorted(c[2].items())) for c in cands}
+        if len(kinds) > 1 and any(zero_with_parts(r[2]) for r in rows):
+            fails.append(f"{where}: 計 0 で内訳のある行が範囲にあり、同じ額 {m['予算現額']:,} の行の内訳が {len(kinds)} 通りある（"
+                         + "・".join(f"p.{c[0]} {c[2]}" for c in cands) + "）")
             continue
         # 項（款）に予算のある目が1つだけなら、項（款）の行は目の行と同じ額・同じ内訳で、目の行の前に並ぶ。
         # 見つけた行がその項（款）の行でも目の行まで読み進める（残すと、次の目を探すときにこの目の行を拾ってしまう）。

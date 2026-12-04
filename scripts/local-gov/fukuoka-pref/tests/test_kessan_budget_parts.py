@@ -102,5 +102,10 @@ def test_find_parts_fails_when_zero_moku_comes_first():
     # 節の抽出に予算 0 の目が出ない（予算現額・支出済額とも 0 の目は除かれる）実際の入力経路でも、PDF の行で見つける
     parts, fails = bp.find_parts(rows, moku[1:])
     assert parts == [] and len(fails) == 1 and "計 0 で内訳のある行" in fails[0]
+    # 款と項の行が同じ内訳で、その下に計 0 の目と対象の目が並ぶ形（CodeRabbit の指摘）。最初の2つが同じでも FAIL
+    rows2 = {10: [row(["150", "▲50", "0", "0", "100"], 317.3), row(["150", "▲50", "0", "0", "100"], 317.3),
+                  row(["50", "▲50", "0", "0", "0"], 317.3), row(["100", "0", "0", "0", "100"], 317.3)]}
+    parts, fails = bp.find_parts(rows2, [{"款": 1, "項": 1, "目": 2, "目名": "B", "予算現額": 100, "pdf_page": 10}])
+    assert parts == [] and len(fails) == 1 and "2 通り" in fails[0]
     assert bp.zero_with_parts({"initial": 50, "supplementary": -50, "total": 0})
     assert not bp.zero_with_parts({"initial": 0, "supplementary": 0, "total": 0})
