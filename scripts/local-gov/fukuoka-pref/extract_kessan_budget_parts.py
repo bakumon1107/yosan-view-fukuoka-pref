@@ -95,6 +95,14 @@ def find_parts(pages_rows: dict[int, list], setsu_moku: list[dict]) -> tuple[lis
     """節の抽出の目の順に、内訳の行を探す。pages_rows: ページ番号（1から）→ 行の字のリスト"""
     out, fails = [], []
     cursor = (0, -1)   # 前の目で見つけた行（ページ, 行の番号）。これより後ろから探す
+    # 行の内訳は一度だけ読む（目ごとに同じ2ページの行を読み直すと、目の数だけ遅くなる）
+    cache: dict[tuple[int, int], dict | None] = {}
+
+    def parsed(p: int, i: int, cs: list[dict]) -> dict | None:
+        if (p, i) not in cache:
+            cache[(p, i)] = parse_row(cs)
+        return cache[(p, i)]
+
     # 項・款ごとの、予算のある目の数（1つなら、項・款の行が目の行と同じ額・同じ内訳になる）
     sole_kou: Counter = Counter()
     sole_kan: Counter = Counter()
@@ -109,7 +117,7 @@ def find_parts(pages_rows: dict[int, list], setsu_moku: list[dict]) -> tuple[lis
             continue
         # 探す範囲（前の目の行より後ろ・その目のページと前のページ）の、内訳の読める行
         rows = [(p, i, parts) for p in (m["pdf_page"] - 1, m["pdf_page"]) for i, cs in enumerate(pages_rows.get(p, []))
-                if (p, i) > cursor and (parts := parse_row(cs))]
+                if (p, i) > cursor and (parts := parsed(p, i, cs))]
         cands = [r for r in rows if r[2]["total"] == m["予算現額"]]
         if not cands:
             fails.append(f"{where}: 予算現額 {m['予算現額']:,} の内訳の行がない（p.{m['pdf_page'] - 1}〜{m['pdf_page']}）")
