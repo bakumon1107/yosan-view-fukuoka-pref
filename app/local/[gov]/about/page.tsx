@@ -25,7 +25,7 @@ import {
 } from '@/app/lib/local-gov/summary';
 import type { Basis, MokuRow, SourceUse, ValueSource } from '@/types/local-gov';
 import { SOURCE_GROUP_LABEL, buildSourceMap, sourceInGroup } from '@/app/lib/local-gov/source-map';
-import { DOCS } from '@/app/lib/local-gov/doc-map';
+import { DOCS, DOC_MAP_GOV_ID } from '@/app/lib/local-gov/doc-map';
 import { SourceFlowMap } from '@/client/components/local-gov/SourceFlowMap';
 import { DocTimeline } from '@/client/components/local-gov/DocTimeline';
 import {
@@ -88,7 +88,7 @@ function LocalGovAboutContent() {
   // 資料と設計書の関連図。上段は資料に使い道（use）のある自治体だけ、下段（設計書の一覧）は今は福岡県だけ（設計 4.2）
   const sources = state.status === 'ready' ? state.index.sources : null;
   const sourceMap = useMemo(() => (sources ? buildSourceMap(sources) : null), [sources]);
-  const showDocTimeline = gov === 'fukuoka-pref';
+  const showDocTimeline = gov === DOC_MAP_GOV_ID;
   // 上段の資料のまとまりの箱を押したとき: 資料の一覧でそのまとまりの資料に色を付け、一覧へ移る
   const [picked, setPicked] = useState<SourceUse | null>(null);
   const pickGroup = useCallback((use: SourceUse) => {

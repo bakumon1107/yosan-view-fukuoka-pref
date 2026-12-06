@@ -30,6 +30,9 @@ export interface DocEntry {
   from?: string[];
 }
 
+/** この一覧が対象とする自治体（「データについて」で下段を出す自治体。他の自治体の汎用化のときに見直す） */
+export const DOC_MAP_GOV_ID = 'fukuoka-pref';
+
 /** 公開した日（帯に縦の線を引く） */
 export const PUBLISHED_ON = '2026-11-27';
 
