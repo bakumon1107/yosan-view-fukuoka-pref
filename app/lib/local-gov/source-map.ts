@@ -1,0 +1,115 @@
+/**
+ * 「データについて」の資料と設計書の関連図の上段（資料 → 作り方 → 画面）。
+ * 資料のまとまり（index.json の sources[].use）・作り方・画面の箱と、そのあいだのつながりを作る純関数。
+ * 設計: docs/local-gov/tasks/20261206_1337_データについてのページに資料と設計書の関連図を載せる設計.md 3章
+ */
+import { SOURCE_USES, type SourceDocument, type SourceUse } from '@/types/local-gov';
+
+export type MethodId = 'ocr' | 'text' | 'names' | 'manual';
+export type ViewId = 'initial' | 'latest' | 'settlement' | 'simple' | 'funds' | 'indicators';
+
+/** 資料のまとまり。note は箱に乗せたときの説明 */
+export const SOURCE_GROUP_LABEL: Record<SourceUse, { label: string; note: string }> = {
+  initial: { label: '当初予算の資料', note: '予算に関する説明書・予算書の本体・当初予算計上額調' },
+  supplementary: { label: '補正予算の資料', note: '補正予算の議案と説明書（回ごと）' },
+  settlement: { label: '決算の資料', note: '歳入歳出決算概要説明書・事項別明細書' },
+  names: { label: '名前の裏付けの資料', note: '款・項・目や事項の名前が正しく読めたかを、別の資料の中から探して確かめるために使います' },
+  fund: { label: '基金の資料', note: '財産に関する調書・基金積立状況（過去の年度の分も）' },
+  indicator: { label: '財政の指標の資料', note: '総務省の主要財政指標一覧・財政状況資料集（Excel）' },
+  audit: { label: '監査・検査の報告', note: '会計検査院の決算検査報告・監査委員の意見書・包括外部監査の報告書' },
+};
+
+export const METHODS: { id: MethodId; label: string; note: string }[] = [
+  {
+    id: 'ocr',
+    label: '画像を文字に読む',
+    note: 'スキャン画像の PDF を文字認識（OCR）で読み取ります。読み方の違う複数の OCR で同じ値になるかを数え、合わないものは画像を見て確かめます',
+  },
+  { id: 'text', label: 'PDF・Excel の文字を取り出す', note: '文字の入った PDF や Excel から、印字された数字をそのまま取り出します' },
+  { id: 'names', label: '名前を確かめる', note: '読み取った名前を、別の資料の文字の中から探して裏付けます' },
+  { id: 'manual', label: '人が読んでまとめる', note: '報告書の該当の箇所を読み、基金に関わる指摘を拾います' },
+];
+
+/** 画面。href は自治体の id から組み立てる（basePath は Link が付ける） */
+export const VIEWS: { id: ViewId; label: string; href: (gov: string) => string }[] = [
+  { id: 'initial', label: '当初予算の図', href: gov => `/local/${gov}?basis=initial` },
+  { id: 'latest', label: '補正後の図', href: gov => `/local/${gov}?basis=latest` },
+  { id: 'settlement', label: '決算の図', href: gov => `/local/${gov}?basis=settlement` },
+  { id: 'simple', label: 'かんたんの図', href: gov => `/local/${gov}?mode=simple` },
+  { id: 'funds', label: '基金', href: gov => `/local/${gov}/funds` },
+  { id: 'indicators', label: '財政の指標', href: gov => `/local/${gov}/funds#indicators` },
+];
+
+/** まとまりごとの、通る作り方と行き先の画面（作り方 → 画面のつながりは、ここから集める） */
+const ROUTES: Record<SourceUse, { method: MethodId; views: ViewId[] }[]> = {
+  initial: [
+    { method: 'ocr', views: ['initial', 'latest', 'simple'] },
+    { method: 'text', views: ['initial', 'latest', 'simple'] },
+  ],
+  supplementary: [
+    { method: 'ocr', views: ['latest'] },
+    { method: 'text', views: ['latest'] },
+  ],
+  settlement: [{ method: 'text', views: ['settlement'] }],
+  names: [{ method: 'names', views: ['initial', 'latest', 'settlement'] }],
+  fund: [
+    { method: 'text', views: ['funds'] },
+    { method: 'ocr', views: ['funds'] },
+  ],
+  indicator: [{ method: 'text', views: ['indicators'] }],
+  audit: [{ method: 'manual', views: ['funds'] }],
+};
+
+export interface SourceGroup {
+  use: SourceUse;
+  label: string;
+  note: string;
+  count: number;
+}
+
+export interface SourceMap {
+  groups: SourceGroup[];
+  methods: typeof METHODS;
+  views: typeof VIEWS;
+  /** まとまり → 作り方 */
+  inLinks: { use: SourceUse; method: MethodId }[];
+  /** 作り方 → 画面（その作り方を通るまとまりを持つ） */
+  outLinks: { method: MethodId; view: ViewId; uses: SourceUse[] }[];
+}
+
+/**
+ * 資料の一覧から関連図の箱とつながりを作る。使い道（use）のない資料しかない自治体は null（上段を出さない）。
+ * 資料が1点もないまとまり・どこからもつながらない作り方と画面は出さない
+ */
+export function buildSourceMap(sources: SourceDocument[]): SourceMap | null {
+  const counts = new Map<SourceUse, number>();
+  for (const s of sources) for (const u of new Set(s.use ?? [])) counts.set(u, (counts.get(u) ?? 0) + 1);
+  if (counts.size === 0) return null;
+  const groups = SOURCE_USES.filter(u => counts.has(u)).map(u => ({ use: u, ...SOURCE_GROUP_LABEL[u], count: counts.get(u)! }));
+  const inLinks: SourceMap['inLinks'] = [];
+  const out = new Map<string, { method: MethodId; view: ViewId; uses: SourceUse[] }>();
+  for (const g of groups) {
+    for (const r of ROUTES[g.use]) {
+      inLinks.push({ use: g.use, method: r.method });
+      for (const v of r.views) {
+        const key = `${r.method}/${v}`;
+        const link = out.get(key) ?? { method: r.method, view: v, uses: [] };
+        link.uses.push(g.use);
+        out.set(key, link);
+      }
+    }
+  }
+  const outLinks = [...out.values()];
+  const methods = METHODS.filter(m => inLinks.some(l => l.method === m.id));
+  const views = VIEWS.filter(v => outLinks.some(l => l.view === v.id));
+  // 作り方・画面の並び順で並べる（線の重なりを毎回同じにする）
+  const mi = (m: MethodId) => METHODS.findIndex(x => x.id === m);
+  const vi = (v: ViewId) => VIEWS.findIndex(x => x.id === v);
+  outLinks.sort((a, b) => mi(a.method) - mi(b.method) || vi(a.view) - vi(b.view));
+  return { groups, methods, views, inLinks, outLinks };
+}
+
+/** 資料がそのまとまりに入るか（資料の一覧で強調する行） */
+export function sourceInGroup(s: SourceDocument, use: SourceUse): boolean {
+  return (s.use ?? []).includes(use);
+}
