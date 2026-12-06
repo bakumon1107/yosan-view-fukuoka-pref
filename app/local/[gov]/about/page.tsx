@@ -86,8 +86,11 @@ function LocalGovAboutContent() {
   }, [state]);
 
   // 資料と設計書の関連図。上段は資料に使い道（use）のある自治体だけ、下段（設計書の一覧）は今は福岡県だけ（設計 4.2）
-  const sources = state.status === 'ready' ? state.index.sources : null;
-  const sourceMap = useMemo(() => (sources ? buildSourceMap(sources) : null), [sources]);
+  const readyIndex = state.status === 'ready' ? state.index : null;
+  const sourceMap = useMemo(
+    () => (readyIndex ? buildSourceMap(readyIndex.sources, new Set(readyIndex.datasets.map(d => d.basis))) : null),
+    [readyIndex],
+  );
   const showDocTimeline = gov === DOC_MAP_GOV_ID;
   // 上段の資料のまとまりの箱を押したとき: 資料の一覧でそのまとまりの資料に色を付け、一覧へ移る
   const [picked, setPicked] = useState<SourceUse | null>(null);
@@ -476,7 +479,7 @@ function LocalGovAboutContent() {
                     basis: isSettlement ? 'settlement' : new URLSearchParams(back ?? '').get('basis') === 'latest' ? 'latest' : 'initial',
                     year: file.year,
                   }}
-                  checkLine={`このデータでは、目 ${c.rows.toLocaleString()} 件のうち ${c.all_ok.toLocaleString()} 件で、行った検算がすべて一致しています。`}
+                  checkLine={`${dataset.label}${isSettlement ? '決算' : '当初予算'}では、目 ${c.rows.toLocaleString()} 件のうち ${c.all_ok.toLocaleString()} 件で、行った検算がすべて一致しています。`}
                   onPickGroup={pickGroup}
                 />
               </div>

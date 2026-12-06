@@ -106,6 +106,20 @@ test('関連図の上段: 画面の箱の行き先は来た見方の年度・基
   assert.equal(href('simple', settle), '/local/fukuoka-pref?basis=settlement&year=2024&mode=simple');
   assert.equal(href('simple', { basis: 'latest', year: 2026 }), '/local/fukuoka-pref?basis=latest&year=2026&mode=simple');
   assert.equal(href('indicators', settle), '/local/fukuoka-pref/funds#indicators');
+  // 当初と補正後は同じ年度の予算なので、互いに年度を引き継ぐ
+  const initial: ViewOrigin = { basis: 'initial', year: 2025 };
+  assert.equal(href('latest', initial), '/local/fukuoka-pref?basis=latest&year=2025');
+  assert.equal(href('initial', { basis: 'latest', year: 2025 }), '/local/fukuoka-pref?basis=initial&year=2025');
+  assert.equal(href('settlement', initial), '/local/fukuoka-pref?basis=settlement');
+});
+
+test('関連図の上段: データのない基準の図（補正後・決算）へは線を引かない', () => {
+  const sources = [src('a', ['initial']), src('b', ['names'])];
+  const m = buildSourceMap(sources, new Set(['initial']));
+  assert.ok(m);
+  assert.deepEqual(m.views.map(v => v.id), ['initial', 'simple']);
+  // 基準を渡さなければ、これまでどおりすべての図へつなぐ
+  assert.deepEqual(buildSourceMap(sources)!.views.map(v => v.id), ['initial', 'latest', 'settlement', 'simple']);
 });
 
 test('関連図の上段: 使い道のない資料だけなら出さない', () => {

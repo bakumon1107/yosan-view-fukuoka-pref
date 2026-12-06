@@ -36,10 +36,13 @@ export interface ViewOrigin {
   year: number;
 }
 
-/** サンキー図のクエリ。来た見方と同じ基準なら年度も付ける（別の基準は年度が違うので付けず、その基準の最新の年度を開く） */
+/** 当初と補正後は同じ年度の予算（サンキー図のページも、この2つの切り替えでは年度を引き継ぐ） */
+const sameYears = (a: ViewOrigin['basis'], b: ViewOrigin['basis']) => a === b || (a !== 'settlement' && b !== 'settlement');
+
+/** サンキー図のクエリ。来た見方と同じ年度の基準なら年度も付ける（決算と予算は年度が違うので付けず、その基準の最新の年度を開く） */
 function sankeyHref(gov: string, basis: ViewOrigin['basis'], from: ViewOrigin, mode?: 'simple') {
   const q = new URLSearchParams({ basis });
-  if (basis === from.basis) q.set('year', String(from.year));
+  if (sameYears(basis, from.basis)) q.set('year', String(from.year));
   if (mode) q.set('mode', mode);
   return `/local/${gov}?${q.toString()}`;
 }
@@ -92,11 +95,23 @@ export interface SourceMap {
   outLinks: { method: MethodId; view: ViewId; uses: SourceUse[] }[];
 }
 
+/** サンキー図の基準ごとの画面（データのない基準の画面は出さない） */
+const BASIS_VIEW: Partial<Record<ViewId, 'initial' | 'supplementary' | 'settlement'>> = {
+  initial: 'initial',
+  latest: 'supplementary',
+  settlement: 'settlement',
+};
+
 /**
  * 資料の一覧から関連図の箱とつながりを作る。使い道（use）のない資料しかない自治体は null（上段を出さない）。
- * 資料が1点もないまとまり・どこからもつながらない作り方と画面は出さない
+ * 資料が1点もないまとまり・どこからもつながらない作り方と画面は出さない。
+ * bases（index.json の datasets にある基準）を渡すと、データのない基準の図（補正後・決算）へは線を引かない
  */
-export function buildSourceMap(sources: SourceDocument[]): SourceMap | null {
+export function buildSourceMap(sources: SourceDocument[], bases?: ReadonlySet<string>): SourceMap | null {
+  const hasView = (v: ViewId) => {
+    const b = BASIS_VIEW[v];
+    return !bases || !b || bases.has(b);
+  };
   const counts = new Map<SourceUse, number>();
   for (const s of sources) for (const u of new Set(s.use ?? [])) counts.set(u, (counts.get(u) ?? 0) + 1);
   if (counts.size === 0) return null;
@@ -105,8 +120,10 @@ export function buildSourceMap(sources: SourceDocument[]): SourceMap | null {
   const out = new Map<string, { method: MethodId; view: ViewId; uses: SourceUse[] }>();
   for (const g of groups) {
     for (const r of ROUTES[g.use]) {
+      const views = r.views.filter(hasView);
+      if (views.length === 0) continue;
       inLinks.push({ use: g.use, method: r.method });
-      for (const v of r.views) {
+      for (const v of views) {
         const key = `${r.method}/${v}`;
         const link = out.get(key) ?? { method: r.method, view: v, uses: [] };
         link.uses.push(g.use);
