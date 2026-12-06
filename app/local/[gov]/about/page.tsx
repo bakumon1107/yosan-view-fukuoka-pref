@@ -478,6 +478,7 @@ function LocalGovAboutContent() {
                     // 来た見方はサンキー図のクエリ（back）の basis で見分ける
                     basis: isSettlement ? 'settlement' : new URLSearchParams(back ?? '').get('basis') === 'latest' ? 'latest' : 'initial',
                     year: file.year,
+                    supplementYears: index.datasets.filter(d => d.basis === 'supplementary').map(d => d.year),
                   }}
                   checkLine={`${dataset.label}${isSettlement ? '決算' : '当初予算'}では、目 ${c.rows.toLocaleString()} 件のうち ${c.all_ok.toLocaleString()} 件で、行った検算がすべて一致しています。`}
                   onPickGroup={pickGroup}

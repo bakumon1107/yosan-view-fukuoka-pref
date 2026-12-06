@@ -82,12 +82,17 @@ function arrowPath(a: Placed, b: Placed) {
     const mx = (x1 + x2) / 2;
     return `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
   }
-  // 同じ週: まっすぐ縦に結ぶ。間に別の箱があるときは箱の左寄りを通す（線は箱の下に隠れ、矢じりだけが次の箱に届く）
-  const down = a.y < b.y;
-  const x = Math.abs(b.y - a.y) > ROW ? a.x + 14 : a.x + BOX_W / 2;
-  const y1 = down ? a.y + BOX_H : a.y;
-  const y2 = down ? b.y - 4 : b.y + BOX_H + 4;
-  return `M ${x} ${y1} L ${x} ${y2}`;
+  // 同じ週で隣り合う箱: まっすぐ縦に結ぶ
+  if (Math.abs(b.y - a.y) <= ROW) {
+    const down = a.y < b.y;
+    const x = a.x + BOX_W / 2;
+    return `M ${x} ${down ? a.y + BOX_H : a.y} L ${x} ${down ? b.y - 4 : b.y + BOX_H + 4}`;
+  }
+  // 同じ週で間に別の箱がある: 箱の列の左の隙間を通る「コ」の字にする（途中の箱に重ねない）
+  const gx = a.x - (COL_W - BOX_W) / 2 + 2;
+  const y1 = a.y + BOX_H / 2;
+  const y2 = b.y + BOX_H / 2;
+  return `M ${a.x} ${y1} H ${gx} V ${y2} H ${b.x - 4}`;
 }
 
 export function DocTimeline() {
@@ -184,7 +189,7 @@ export function DocTimeline() {
                 target="_blank"
                 rel="noreferrer"
                 title={`${docTitle(d.path)}${date ? `（${date}）` : ''} — GitHub で開く`}
-                className={`absolute flex items-center rounded-xl border px-2.5 text-[11px] font-bold leading-tight transition hover:-translate-y-0.5 hover:shadow-md ${
+                className={`absolute flex items-center rounded-xl border px-2.5 text-[11px] font-bold leading-tight transition motion-safe:hover:-translate-y-0.5 hover:shadow-md ${
                   d.base ? 'border-primary/50 bg-primary/20 text-mirai-text' : 'border-mirai-border bg-card text-mirai-text'
                 } ${faded ? 'opacity-30' : ''}`}
                 style={{ left: p.x, top: p.y, width: BOX_W, height: BOX_H }}
@@ -194,6 +199,15 @@ export function DocTimeline() {
                 onBlur={() => setActive(null)}
               >
                 {d.short}
+                {/* 矢印（SVG は読み上げない）が示すつながりを、読み上げでも分かるようにする */}
+                <span className="sr-only">
+                  {[
+                    date && `（${date}）`,
+                    d.from?.length && `元にした文書: ${d.from.map(f => byPath.get(f)?.doc.short ?? docTitle(f)).join('、')}`,
+                  ]
+                    .filter(Boolean)
+                    .join('')}
+                </span>
               </a>
             );
           })}

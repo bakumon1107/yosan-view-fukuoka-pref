@@ -34,6 +34,8 @@ export const METHODS: { id: MethodId; label: string; note: string }[] = [
 export interface ViewOrigin {
   basis: 'initial' | 'latest' | 'settlement';
   year: number;
+  /** 補正予算のデータがある年度（index.json の datasets）。当初から補正後の図へ年度を引き継ぐのは、その年度に補正があるときだけ */
+  supplementYears?: readonly number[];
 }
 
 /** 当初と補正後は同じ年度の予算（サンキー図のページも、この2つの切り替えでは年度を引き継ぐ） */
@@ -42,7 +44,9 @@ const sameYears = (a: ViewOrigin['basis'], b: ViewOrigin['basis']) => a === b ||
 /** サンキー図のクエリ。来た見方と同じ年度の基準なら年度も付ける（決算と予算は年度が違うので付けず、その基準の最新の年度を開く） */
 function sankeyHref(gov: string, basis: ViewOrigin['basis'], from: ViewOrigin, mode?: 'simple') {
   const q = new URLSearchParams({ basis });
-  if (sameYears(basis, from.basis)) q.set('year', String(from.year));
+  // 補正のない年度の補正後の図へは年度を付けない（補正後の図は、補正のある最新の年度を開く）
+  const noSupplement = basis === 'latest' && from.basis !== 'latest' && !(from.supplementYears ?? []).includes(from.year);
+  if (sameYears(basis, from.basis) && !noSupplement) q.set('year', String(from.year));
   if (mode) q.set('mode', mode);
   return `/local/${gov}?${q.toString()}`;
 }
@@ -69,7 +73,8 @@ const ROUTES: Record<SourceUse, { method: MethodId; views: ViewId[] }[]> = {
     { method: 'text', views: ['latest', 'simple'] },
   ],
   settlement: [{ method: 'text', views: ['settlement', 'simple'] }],
-  names: [{ method: 'names', views: ['initial', 'latest', 'settlement'] }],
+  // 名前の全文検索は当初予算の書き出しだけが使う（補正後は当初の目の名前をそのまま使う。決算は文字の PDF の名前をそのまま使う）
+  names: [{ method: 'names', views: ['initial', 'latest'] }],
   fund: [
     { method: 'text', views: ['funds'] },
     { method: 'ocr', views: ['funds'] },

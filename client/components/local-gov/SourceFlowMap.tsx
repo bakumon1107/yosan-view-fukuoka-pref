@@ -133,7 +133,7 @@ export function SourceFlowMap({
             type="button"
             onClick={() => onPickGroup(g.use)}
             title={`${g.note}（押すと下の資料の一覧で該当の資料を示します）`}
-            className={`absolute flex items-center gap-2 rounded-2xl border px-3 text-left transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 ${dim(`g:${g.use}`)}`}
+            className={`absolute flex items-center gap-2 rounded-2xl border px-3 text-left transition motion-safe:hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 ${dim(`g:${g.use}`)}`}
             style={{
               left: `${COL.left[0]}%`,
               width: `${COL.left[1] - COL.left[0]}%`,
@@ -178,7 +178,7 @@ export function SourceFlowMap({
               key={v.id}
               href={v.href(gov, origin)}
               title={isCurrent ? '今見ているデータの画面' : undefined}
-              className={`absolute flex items-center gap-2 rounded-2xl border px-3 transition hover:-translate-y-0.5 hover:shadow-md ${
+              className={`absolute flex items-center gap-2 rounded-2xl border px-3 transition motion-safe:hover:-translate-y-0.5 hover:shadow-md ${
                 isCurrent ? 'border-primary bg-primary text-white shadow-md' : 'border-primary/30 bg-card text-mirai-text'
               } ${dim(`v:${v.id}`)}`}
               style={{ left: `${COL.right[0]}%`, width: `${COL.right[1] - COL.right[0]}%`, top: y.view.get(v.id), height: BOX_H }}
@@ -254,7 +254,7 @@ export function SourceFlowMap({
             ✓
           </span>
           <span>
-            読み取った数字は、資料の合計と突き合わせる検算を通しています（1円でもずれたら止めます）。{checkLine}
+            読み取った数字は、資料の合計と突き合わせる検算で確かめています（合わない箇所が残ったデータは、画面に注意を出します）。{checkLine}
           </span>
         </p>
       )}
