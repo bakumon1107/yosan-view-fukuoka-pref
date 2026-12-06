@@ -1,34 +1,32 @@
 /**
- * 「データについて」の資料と設計書の関連図の上段（資料 → 作り方 → 画面）。
- * 資料のまとまり（index.json の sources[].use）・作り方・画面の箱と、そのあいだのつながりを作る純関数。
- * 設計: docs/local-gov/tasks/20261206_1337_データについてのページに資料と設計書の関連図を載せる設計.md 3章
+ * 「データについて」の資料と画面の関連図。
+ * 資料のまとまり（index.json の sources[].use）と、サイトの画面ごとの「元の資料」を作る純関数。
+ * 1つの資料のまとまりが複数の画面の元になる（当初予算は補正後の図・基金の試算にも使う）ことで、資料どうしのつながりを見せる。
+ * 設計: docs/local-gov/tasks/20261206_1538_関連図を資料どうしのつながりと画面の図にする設計.md
  */
-import { SOURCE_USES, type SourceDocument, type SourceUse } from '@/types/local-gov';
+import type { SourceDocument, SourceUse } from '@/types/local-gov';
 
-export type MethodId = 'ocr' | 'text' | 'names' | 'manual';
 export type ViewId = 'initial' | 'latest' | 'settlement' | 'simple' | 'funds' | 'indicators';
 
-/** 資料のまとまり。note は箱に乗せたときの説明 */
-export const SOURCE_GROUP_LABEL: Record<SourceUse, { label: string; note: string }> = {
-  initial: { label: '当初予算の資料', note: '予算に関する説明書・予算書の本体・当初予算計上額調' },
-  supplementary: { label: '補正予算の資料', note: '補正予算の議案と説明書（回ごと）' },
-  settlement: { label: '決算の資料', note: '歳入歳出決算概要説明書・事項別明細書' },
-  names: { label: '名前の裏付けの資料', note: '款・項・目や事項の名前が正しく読めたかを、別の資料の中から探して確かめるために使います' },
-  fund: { label: '基金の資料', note: '財産に関する調書・基金積立状況（過去の年度の分も）' },
-  indicator: { label: '財政の指標の資料', note: '総務省の主要財政指標一覧・財政状況資料集（Excel）' },
-  audit: { label: '監査・検査の報告', note: '会計検査院の決算検査報告・監査委員の意見書・包括外部監査の報告書' },
+/** 資料のまとまり。how は箱に乗せたときの説明（どう読み取ったか） */
+export const SOURCE_GROUP_LABEL: Record<SourceUse, { label: string; how: string }> = {
+  initial: {
+    label: '当初予算',
+    how: '予算に関する説明書・予算書の本体・当初予算計上額調。スキャン画像の PDF を、読み方の違う複数の OCR で読み、合わないものは画像を見て確かめます',
+  },
+  supplementary: { label: '補正予算', how: '補正予算の議案と説明書（回ごと）。文字の入った PDF から取り出し、文字のない部分は OCR で読みます' },
+  settlement: { label: '決算', how: '歳入歳出決算概要説明書・事項別明細書。文字の入った PDF から、印字された数字をそのまま取り出します' },
+  names: {
+    label: '名前の裏付け',
+    how: '読み取った款・項・目や事項の名前を、これらの資料の文字の中から探して裏付けます（決算の資料も含みます）',
+  },
+  fund: { label: '基金', how: '財産に関する調書・基金積立状況（過去の年度の分も）。文字の入った PDF から取り出し、古い年度は OCR で読みます' },
+  indicator: { label: '財政の指標', how: '総務省の主要財政指標一覧・財政状況資料集（Excel）から、数字をそのまま取り出します' },
+  audit: { label: '監査・検査', how: '会計検査院の決算検査報告・監査委員の意見書・包括外部監査の報告書。該当の箇所を読み、基金に関わる指摘を拾います' },
 };
 
-export const METHODS: { id: MethodId; label: string; note: string }[] = [
-  {
-    id: 'ocr',
-    label: '画像を文字に読む',
-    note: 'スキャン画像の PDF を文字認識（OCR）で読み取ります。読み方の違う複数の OCR で同じ値になるかを数え、合わないものは画像を見て確かめます',
-  },
-  { id: 'text', label: 'PDF・Excel の文字を取り出す', note: '文字の入った PDF や Excel から、印字された数字をそのまま取り出します' },
-  { id: 'names', label: '名前を確かめる', note: '読み取った名前を、別の資料の文字の中から探して裏付けます' },
-  { id: 'manual', label: '人が読んでまとめる', note: '報告書の該当の箇所を読み、基金に関わる指摘を拾います' },
-];
+/** 並び順（つながる資料を近くに置く） */
+export const GROUP_ORDER: readonly SourceUse[] = ['initial', 'supplementary', 'names', 'settlement', 'fund', 'audit', 'indicator'];
 
 /** 来た見方（「データについて」を開いたサンキー図の基準と年度）。画面の箱の行き先と、強調する箱を決める */
 export interface ViewOrigin {
@@ -51,53 +49,99 @@ function sankeyHref(gov: string, basis: ViewOrigin['basis'], from: ViewOrigin, m
   return `/local/${gov}?${q.toString()}`;
 }
 
-/** 画面。href は自治体の id と来た見方から組み立てる（basePath は Link が付ける） */
-export const VIEWS: { id: ViewId; label: string; href: (gov: string, from: ViewOrigin) => string }[] = [
-  { id: 'initial', label: '当初予算の図', href: (gov, from) => sankeyHref(gov, 'initial', from) },
-  { id: 'latest', label: '補正後の図', href: (gov, from) => sankeyHref(gov, 'latest', from) },
-  { id: 'settlement', label: '決算の図', href: (gov, from) => sankeyHref(gov, 'settlement', from) },
-  // かんたんの図は当初・補正後・決算のどれにもある。来た見方のかんたんの図を開く
-  { id: 'simple', label: 'かんたんの図', href: (gov, from) => sankeyHref(gov, from.basis, from, 'simple') },
-  { id: 'funds', label: '基金', href: gov => `/local/${gov}/funds` },
-  { id: 'indicators', label: '財政の指標', href: gov => `/local/${gov}/funds#indicators` },
-];
+/** 画面の元の資料の1つ。role は、その画面でその資料を何に使うか */
+export interface ViewPart {
+  use: SourceUse;
+  role: string;
+}
 
-/** まとまりごとの、通る作り方と行き先の画面（作り方 → 画面のつながりは、ここから集める） */
-const ROUTES: Record<SourceUse, { method: MethodId; views: ViewId[] }[]> = {
-  initial: [
-    { method: 'ocr', views: ['initial', 'latest', 'simple'] },
-    { method: 'text', views: ['initial', 'latest', 'simple'] },
-  ],
-  supplementary: [
-    { method: 'ocr', views: ['latest', 'simple'] },
-    { method: 'text', views: ['latest', 'simple'] },
-  ],
-  settlement: [{ method: 'text', views: ['settlement', 'simple'] }],
-  // 名前の全文検索は当初予算の書き出しだけが使う（補正後は当初の目の名前をそのまま使う。決算は文字の PDF の名前をそのまま使う）
-  names: [{ method: 'names', views: ['initial', 'latest'] }],
-  fund: [
-    { method: 'text', views: ['funds'] },
-    { method: 'ocr', views: ['funds'] },
-  ],
-  indicator: [{ method: 'text', views: ['indicators'] }],
-  audit: [{ method: 'manual', views: ['funds'] }],
-};
+export interface ViewDef {
+  id: ViewId;
+  label: string;
+  href: (gov: string, from: ViewOrigin) => string;
+  /** その画面の元の資料 */
+  parts: ViewPart[];
+  /**
+   * 主な資料。これがない自治体ではその画面を出さない（基金の資料がないのに、試算に使う当初予算だけで基金を出さない）。
+   * ないもの（かんたんの図）は、元の資料のどれか1つがあれば出す
+   */
+  main?: SourceUse;
+}
+
+/** 画面。href は自治体の id と来た見方から組み立てる（basePath は Link が付ける） */
+export const VIEWS: ViewDef[] = [
+  {
+    id: 'initial',
+    label: '当初予算の図',
+    href: (gov, from) => sankeyHref(gov, 'initial', from),
+    main: 'initial',
+    parts: [
+      { use: 'initial', role: '金額と名前' },
+      { use: 'names', role: '名前を確かめる' },
+    ],
+  },
+  {
+    id: 'latest',
+    label: '補正後の図',
+    href: (gov, from) => sankeyHref(gov, 'latest', from),
+    main: 'supplementary',
+    parts: [
+      { use: 'initial', role: '当初の額' },
+      { use: 'supplementary', role: '補正額を足す' },
+      // 補正後は当初の目の名前をそのまま使う（名前は当初予算の書き出しで裏付け済み）
+      { use: 'names', role: '名前を確かめる' },
+    ],
+  },
+  {
+    id: 'settlement',
+    label: '決算の図',
+    href: (gov, from) => sankeyHref(gov, 'settlement', from),
+    main: 'settlement',
+    parts:[{ use: 'settlement', role: '金額と名前' }],
+  },
+  {
+    // かんたんの図は当初・補正後・決算のどれにもある。来た見方のかんたんの図を開く
+    id: 'simple',
+    label: 'かんたんの図',
+    href: (gov, from) => sankeyHref(gov, from.basis, from, 'simple'),
+    parts: [
+      { use: 'initial', role: '当初予算の図と同じ' },
+      { use: 'supplementary', role: '補正後の図と同じ' },
+      { use: 'settlement', role: '決算の図と同じ' },
+    ],
+  },
+  {
+    id: 'funds',
+    label: '基金',
+    href: gov => `/local/${gov}/funds`,
+    main: 'fund',
+    parts: [
+      { use: 'fund', role: '残高と出入り' },
+      { use: 'initial', role: '今年度末の試算' },
+      { use: 'supplementary', role: '今年度末の試算' },
+      { use: 'audit', role: '指摘を添える' },
+    ],
+  },
+  {
+    id: 'indicators',
+    label: '財政の指標',
+    href: gov => `/local/${gov}/funds#indicators`,
+    main: 'indicator',
+    parts: [{ use: 'indicator', role: '指標の値' }],
+  },
+];
 
 export interface SourceGroup {
   use: SourceUse;
   label: string;
-  note: string;
+  how: string;
   count: number;
 }
 
 export interface SourceMap {
   groups: SourceGroup[];
-  methods: typeof METHODS;
-  views: typeof VIEWS;
-  /** まとまり → 作り方 */
-  inLinks: { use: SourceUse; method: MethodId }[];
-  /** 作り方 → 画面（その作り方を通るまとまりを持つ） */
-  outLinks: { method: MethodId; view: ViewId; uses: SourceUse[] }[];
+  /** 出す画面と、その元の資料（資料のあるまとまりだけ） */
+  views: ViewDef[];
 }
 
 /** サンキー図の基準ごとの画面（データのない基準の画面は出さない） */
@@ -108,42 +152,23 @@ const BASIS_VIEW: Partial<Record<ViewId, 'initial' | 'supplementary' | 'settleme
 };
 
 /**
- * 資料の一覧から関連図の箱とつながりを作る。使い道（use）のない資料しかない自治体は null（上段を出さない）。
- * 資料が1点もないまとまり・どこからもつながらない作り方と画面は出さない。
- * bases（index.json の datasets にある基準）を渡すと、データのない基準の図（補正後・決算）へは線を引かない
+ * 資料の一覧から関連図の資料のまとまりと画面を作る。使い道（use）のない資料しかない自治体は null（図を出さない）。
+ * 資料が1点もないまとまりは出さず、画面の元の資料からも外す。元の資料が残らない画面は出さない。
+ * bases（index.json の datasets にある基準）を渡すと、データのない基準の図（補正後・決算）を出さない
  */
 export function buildSourceMap(sources: SourceDocument[], bases?: ReadonlySet<string>): SourceMap | null {
-  const hasView = (v: ViewId) => {
-    const b = BASIS_VIEW[v];
-    return !bases || !b || bases.has(b);
-  };
   const counts = new Map<SourceUse, number>();
   for (const s of sources) for (const u of new Set(s.use ?? [])) counts.set(u, (counts.get(u) ?? 0) + 1);
   if (counts.size === 0) return null;
-  const groups = SOURCE_USES.filter(u => counts.has(u)).map(u => ({ use: u, ...SOURCE_GROUP_LABEL[u], count: counts.get(u)! }));
-  const inLinks: SourceMap['inLinks'] = [];
-  const out = new Map<string, { method: MethodId; view: ViewId; uses: SourceUse[] }>();
-  for (const g of groups) {
-    for (const r of ROUTES[g.use]) {
-      const views = r.views.filter(hasView);
-      if (views.length === 0) continue;
-      inLinks.push({ use: g.use, method: r.method });
-      for (const v of views) {
-        const key = `${r.method}/${v}`;
-        const link = out.get(key) ?? { method: r.method, view: v, uses: [] };
-        link.uses.push(g.use);
-        out.set(key, link);
-      }
-    }
-  }
-  const outLinks = [...out.values()];
-  const methods = METHODS.filter(m => inLinks.some(l => l.method === m.id));
-  const views = VIEWS.filter(v => outLinks.some(l => l.view === v.id));
-  // 作り方・画面の並び順で並べる（線の重なりを毎回同じにする）
-  const mi = (m: MethodId) => METHODS.findIndex(x => x.id === m);
-  const vi = (v: ViewId) => VIEWS.findIndex(x => x.id === v);
-  outLinks.sort((a, b) => mi(a.method) - mi(b.method) || vi(a.view) - vi(b.view));
-  return { groups, methods, views, inLinks, outLinks };
+  const groups = GROUP_ORDER.filter(u => counts.has(u)).map(u => ({ use: u, ...SOURCE_GROUP_LABEL[u], count: counts.get(u)! }));
+  const hasBasis = (v: ViewId) => {
+    const b = BASIS_VIEW[v];
+    return !bases || !b || bases.has(b);
+  };
+  const views = VIEWS.filter(v => hasBasis(v.id) && (!v.main || counts.has(v.main)))
+    .map(v => ({ ...v, parts: v.parts.filter(p => counts.has(p.use)) }))
+    .filter(v => v.parts.length > 0);
+  return { groups, views };
 }
 
 /** 資料がそのまとまりに入るか（資料の一覧で強調する行） */
