@@ -10,7 +10,7 @@
  */
 import Link from 'next/link';
 import { useMemo, useState, type ReactNode } from 'react';
-import type { SourceMap, MethodId, ViewId } from '@/app/lib/local-gov/source-map';
+import type { SourceMap, MethodId, ViewId, ViewOrigin } from '@/app/lib/local-gov/source-map';
 import type { SourceUse } from '@/types/local-gov';
 
 /** まとまりの色（帯の線・箱の面）。強い色は「来た見方」の箱だけに使う（設計 2.2） */
@@ -45,20 +45,22 @@ function band(x1: number, y1: number, x2: number, y2: number) {
 export function SourceFlowMap({
   gov,
   map,
-  current,
+  origin,
   checkLine,
   onPickGroup,
 }: {
   gov: string;
   map: SourceMap;
-  /** 来た見方（強調する画面の箱） */
-  current: ViewId;
+  /** 来た見方（その基準の画面の箱を強調し、画面の箱の行き先の年度・かんたんの図の基準に使う） */
+  origin: ViewOrigin;
   /** 検算の結果の一言（「目 1,107 件のうち 1,107 件で、行った検算がすべて一致」など） */
   checkLine?: string;
   /** 資料のまとまりの箱を押したとき（資料の一覧を絞り込んで、そこへ移る） */
   onPickGroup: (use: SourceUse) => void;
 }) {
   const [active, setActive] = useState<Active>(null);
+  // 強調する画面の箱は、来た見方の基準の図（当初・補正後・決算）
+  const current: ViewId = origin.basis;
   const { groups, methods, views, inLinks, outLinks } = map;
   const h = Math.max(groups.length, methods.length, views.length) * (BOX_H + GAP) - GAP;
   const y = {
@@ -174,7 +176,7 @@ export function SourceFlowMap({
           return (
             <Link
               key={v.id}
-              href={v.href(gov)}
+              href={v.href(gov, origin)}
               title={isCurrent ? '今見ているデータの画面' : undefined}
               className={`absolute flex items-center gap-2 rounded-2xl border px-3 transition hover:-translate-y-0.5 hover:shadow-md ${
                 isCurrent ? 'border-primary bg-primary text-white shadow-md' : 'border-primary/30 bg-card text-mirai-text'
@@ -235,7 +237,7 @@ export function SourceFlowMap({
           {views.map(v => (
             <Link
               key={v.id}
-              href={v.href(gov)}
+              href={v.href(gov, origin)}
               className={`rounded-2xl border px-3 py-2 text-xs font-bold ${
                 v.id === current ? 'border-primary bg-primary text-white' : 'border-primary/30 bg-card'
               }`}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DOCS, DOC_LANES, docDate, docTitle, docUrl, docWeek, firstDocDate, weekLabel } from '../app/lib/local-gov/doc-map';
-import { buildSourceMap, sourceInGroup } from '../app/lib/local-gov/source-map';
+import { VIEWS, buildSourceMap, sourceInGroup, type ViewOrigin } from '../app/lib/local-gov/source-map';
 import { SOURCE_USES, type LocalGovIndex, type SourceDocument } from '../types/local-gov';
 
 const DOCS_DIR = path.join(__dirname, '..', 'docs', 'local-gov');
@@ -90,8 +90,22 @@ test('関連図の上段: まとまりごとに数え、資料のないまとま
   assert.deepEqual(textToSettlement?.uses, ['settlement']);
   const namesToInitial = m.outLinks.find(l => l.method === 'names' && l.view === 'initial');
   assert.deepEqual(namesToInitial?.uses, ['names']);
+  // かんたんの図は決算の資料からもつながる（補正後・決算にもかんたんの図がある）
+  assert.ok(m.outLinks.some(l => l.view === 'simple' && l.uses.includes('settlement')));
   assert.equal(sourceInGroup(src('c', ['settlement', 'names']), 'names'), true);
   assert.equal(sourceInGroup(src('d'), 'names'), false);
+});
+
+test('関連図の上段: 画面の箱の行き先は来た見方の年度・基準を引き継ぐ', () => {
+  const href = (id: string, from: ViewOrigin) => VIEWS.find(v => v.id === id)!.href('fukuoka-pref', from);
+  const settle: ViewOrigin = { basis: 'settlement', year: 2024 };
+  // 来た見方と同じ基準の図は年度を付ける。別の基準の図は付けない（その基準の最新の年度を開く）
+  assert.equal(href('settlement', settle), '/local/fukuoka-pref?basis=settlement&year=2024');
+  assert.equal(href('initial', settle), '/local/fukuoka-pref?basis=initial');
+  // かんたんの図は来た見方の基準と年度で開く
+  assert.equal(href('simple', settle), '/local/fukuoka-pref?basis=settlement&year=2024&mode=simple');
+  assert.equal(href('simple', { basis: 'latest', year: 2026 }), '/local/fukuoka-pref?basis=latest&year=2026&mode=simple');
+  assert.equal(href('indicators', settle), '/local/fukuoka-pref/funds#indicators');
 });
 
 test('関連図の上段: 使い道のない資料だけなら出さない', () => {
@@ -110,4 +124,7 @@ test('関連図の上段: 福岡県の公開データはすべての資料が使
   assert.ok(m);
   assert.deepEqual(m.groups.map(g => g.use), [...SOURCE_USES]);
   assert.equal(m.views.length, 6);
+  // 基金の資料は財産に関する調書と基金積立状況だけ（監査委員の基金の意見書は監査・検査）
+  assert.equal(m.groups.find(g => g.use === 'fund')?.count, 21);
+  assert.ok(!index.sources.find(s => s.id === 'r7-kansa-kikin')?.use?.includes('fund'));
 });

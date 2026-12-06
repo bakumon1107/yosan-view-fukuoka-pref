@@ -470,7 +470,12 @@ function LocalGovAboutContent() {
                 <SourceFlowMap
                   gov={gov}
                   map={sourceMap}
-                  current={isSettlement ? 'settlement' : 'initial'}
+                  origin={{
+                    // 補正後の見方から来たときも、このページは当初予算のデータ（補正後は当初＋補正で組み立てるため）。
+                    // 来た見方はサンキー図のクエリ（back）の basis で見分ける
+                    basis: isSettlement ? 'settlement' : new URLSearchParams(back ?? '').get('basis') === 'latest' ? 'latest' : 'initial',
+                    year: file.year,
+                  }}
                   checkLine={`このデータでは、目 ${c.rows.toLocaleString()} 件のうち ${c.all_ok.toLocaleString()} 件で、行った検算がすべて一致しています。`}
                   onPickGroup={pickGroup}
                 />

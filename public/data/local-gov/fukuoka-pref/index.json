@@ -490,7 +490,6 @@
    "sha256": "b8aa66c3149988ef023182c2e15cfa2460847cc470656760c3f9c2e92c5aab45",
    "retrieved": "2026-12-04",
    "use": [
-    "fund",
     "audit"
    ]
   },

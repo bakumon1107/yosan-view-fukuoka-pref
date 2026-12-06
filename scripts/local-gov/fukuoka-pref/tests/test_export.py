@@ -431,6 +431,8 @@ def test_every_source_has_a_use():
     assert by_id["r7-kikin"] == ["fund"]
     assert by_id["r6-jokyo"] == ["indicator"]
     assert by_id["r6-gaibu"] == ["audit"]
+    # 監査委員の基金の運用状況審査意見書は、id の末尾が -kikin でも基金の資料ではない
+    assert by_id["r7-kansa-kikin"] == ["audit"]
 
 
 def test_audits_file_is_well_formed():

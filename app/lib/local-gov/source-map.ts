@@ -30,12 +30,27 @@ export const METHODS: { id: MethodId; label: string; note: string }[] = [
   { id: 'manual', label: '人が読んでまとめる', note: '報告書の該当の箇所を読み、基金に関わる指摘を拾います' },
 ];
 
-/** 画面。href は自治体の id から組み立てる（basePath は Link が付ける） */
-export const VIEWS: { id: ViewId; label: string; href: (gov: string) => string }[] = [
-  { id: 'initial', label: '当初予算の図', href: gov => `/local/${gov}?basis=initial` },
-  { id: 'latest', label: '補正後の図', href: gov => `/local/${gov}?basis=latest` },
-  { id: 'settlement', label: '決算の図', href: gov => `/local/${gov}?basis=settlement` },
-  { id: 'simple', label: 'かんたんの図', href: gov => `/local/${gov}?mode=simple` },
+/** 来た見方（「データについて」を開いたサンキー図の基準と年度）。画面の箱の行き先と、強調する箱を決める */
+export interface ViewOrigin {
+  basis: 'initial' | 'latest' | 'settlement';
+  year: number;
+}
+
+/** サンキー図のクエリ。来た見方と同じ基準なら年度も付ける（別の基準は年度が違うので付けず、その基準の最新の年度を開く） */
+function sankeyHref(gov: string, basis: ViewOrigin['basis'], from: ViewOrigin, mode?: 'simple') {
+  const q = new URLSearchParams({ basis });
+  if (basis === from.basis) q.set('year', String(from.year));
+  if (mode) q.set('mode', mode);
+  return `/local/${gov}?${q.toString()}`;
+}
+
+/** 画面。href は自治体の id と来た見方から組み立てる（basePath は Link が付ける） */
+export const VIEWS: { id: ViewId; label: string; href: (gov: string, from: ViewOrigin) => string }[] = [
+  { id: 'initial', label: '当初予算の図', href: (gov, from) => sankeyHref(gov, 'initial', from) },
+  { id: 'latest', label: '補正後の図', href: (gov, from) => sankeyHref(gov, 'latest', from) },
+  { id: 'settlement', label: '決算の図', href: (gov, from) => sankeyHref(gov, 'settlement', from) },
+  // かんたんの図は当初・補正後・決算のどれにもある。来た見方のかんたんの図を開く
+  { id: 'simple', label: 'かんたんの図', href: (gov, from) => sankeyHref(gov, from.basis, from, 'simple') },
   { id: 'funds', label: '基金', href: gov => `/local/${gov}/funds` },
   { id: 'indicators', label: '財政の指標', href: gov => `/local/${gov}/funds#indicators` },
 ];
@@ -47,10 +62,10 @@ const ROUTES: Record<SourceUse, { method: MethodId; views: ViewId[] }[]> = {
     { method: 'text', views: ['initial', 'latest', 'simple'] },
   ],
   supplementary: [
-    { method: 'ocr', views: ['latest'] },
-    { method: 'text', views: ['latest'] },
+    { method: 'ocr', views: ['latest', 'simple'] },
+    { method: 'text', views: ['latest', 'simple'] },
   ],
-  settlement: [{ method: 'text', views: ['settlement'] }],
+  settlement: [{ method: 'text', views: ['settlement', 'simple'] }],
   names: [{ method: 'names', views: ['initial', 'latest', 'settlement'] }],
   fund: [
     { method: 'text', views: ['funds'] },

@@ -682,7 +682,8 @@ SOURCE_USE_RULES = (
     ("initial", re.compile(r"^r8-(setsumeisho-|gian$|keijougaku-)")),
     ("supplementary", re.compile(r"^r8-hosei-")),
     ("settlement", re.compile(r"^r6-kessan-(gaiyou|jikou)$")),
-    ("fund", re.compile(r"-(zaisan|kikin)$")),
+    # 監査委員の基金の運用状況審査意見書（r7-kansa-kikin）も末尾が -kikin なので除く（audit だけ）
+    ("fund", re.compile(r"^(?!r\d+-kansa-).*-(zaisan|kikin)$")),
     ("indicator", re.compile(r"-(shihyo|jokyo)$")),
     ("audit", re.compile(r"^(r7-jbaudit|r7-kansa-.+|r6-gaibu)$")),
 )
