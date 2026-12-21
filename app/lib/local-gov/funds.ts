@@ -88,7 +88,13 @@ export const FUND_RULES: Record<string, FundRules> = {
       { account: 'general', name: '環境市民ファンド繰入金', fund: '環境市民ファンド', kind: 'withdraw' },
       { account: 'general', name: '事業系ごみ資源化推進ファンド繰入金', fund: '事業系ごみ資源化推進ファンド', kind: 'withdraw' },
       { account: 'general', name: '土地開発基金費', fund: '土地開発基金', kind: 'deposit' },
+      { account: 'general', name: 'スポーツ振興基金繰入金', fund: '福岡市スポーツ振興基金', kind: 'withdraw' },
+      { account: 'general', name: '退職手当基金繰入金', fund: '福岡市職員退職手当基金', kind: 'withdraw' },
+      { account: 'general', name: '港湾整備事業基金繰入金', fund: '港湾整備事業基金（一般会計）', kind: 'withdraw' },
+      { account: 'general', name: '港湾整備事業基金積立金', fund: '港湾整備事業基金（一般会計）', kind: 'deposit' },
+      { account: 'special:kowan-seibi', name: '港湾整備事業基金積立金', fund: '港湾整備事業基金（特別会計）', kind: 'deposit' },
       { account: 'general', name: '貝塚駅周辺土地区画整理事業等基金繰入金', fund: '貝塚駅周辺土地区画整理事業等基金（一般会計）', kind: 'withdraw' },
+      { account: 'special:kaizuka-kukaku-seiri', name: '貝塚駅周辺土地区画整理事業等基金繰入金', fund: '貝塚駅周辺土地区画整理事業等基金（特別会計）', kind: 'withdraw' },
       { account: 'special:kaizuka-kukaku-seiri', name: '貝塚駅周辺土地区画整理事業基金積立金', fund: '貝塚駅周辺土地区画整理事業等基金（特別会計）', kind: 'deposit' },
     ],
     flowNote:
