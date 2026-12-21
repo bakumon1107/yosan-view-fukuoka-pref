@@ -67,6 +67,7 @@ node scripts/local-gov/assemble-pages.mjs   # 公開物を out/ に組み立て�
 | `docs/local-gov/` | 方針・ブランチ運用・設計・調査・ノウハウ |
 
 - 地方版の方針・ブランチ運用・版の切り替え: [docs/local-gov/README.md](docs/local-gov/README.md)
+- 別自治体向けに fork して立ち上げる手順: [docs/local-gov/knowhow/別自治体向けforkガイド.md](docs/local-gov/knowhow/別自治体向けforkガイド.md)
 - 福岡県の資料の癖とデータの作り方: [docs/local-gov/fukuoka/](docs/local-gov/fukuoka/)
 - ブランチは `local-main` が本流です（`main` は本家のミラー）。`local-main` へのマージで公開し直されます
 
