@@ -226,6 +226,20 @@ function LocalGovAboutContent() {
             <li>歳入の款 → 財源の振り分けの合計が、歳出の財源内訳の合計と一致することを確かめる</li>
           </ul>
         </section>
+        ) : !c.readings ? (
+        <section className="space-y-2 rounded-2xl bg-card p-4 shadow-soft">
+          <h2 className="font-bold">数字の作り方</h2>
+          <p>
+            {index.gov.name}が公開している予算案説明書および予算書の本体（文字の入った PDF）から、目（もく）ごとの本年度・前年度・財源内訳・節・説明欄の事項を取り出しています。
+            金額は説明書に印字された{file.unit_source}単位の数字を円に直したもので、推計や按分はしていません。
+          </p>
+          <p>取り出した数字は、次の検算で確かめています（1円でも違えば止める）。</p>
+          <ul className="list-disc space-y-0.5 pl-5">
+            <li>目ごとに: 説明欄の事項の合計・財源内訳の合計・節の合計（細節がある節は細節の合計）がそれぞれ本年度と一致し、本年度 − 前年度 = 比較</li>
+            <li>目を足し上げた合計を、予算書の本体（議案）の項の額と説明書の総括表の款・合計額と突き合わせる</li>
+            <li>歳入の款 → 財源の振り分けの合計が、歳出の財源内訳の合計と一致することを確かめる</li>
+          </ul>
+        </section>
         ) : (
         <section className="space-y-2 rounded-2xl bg-card p-4 shadow-soft">
           <h2 className="font-bold">数字の作り方</h2>
