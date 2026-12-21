@@ -295,6 +295,10 @@ export interface FundItem {
   history: FundYearValue[];
   /** 改称前の名前（推移はつないである） */
   renamed_from?: string[];
+  /** 設置目的（基金概況調書などに直接載る自治体用） */
+  purpose?: string;
+  /** 所管課・所管局（基金概況調書などに直接載る自治体用） */
+  owner?: string;
   /** 調書の額がすべて「－」（OCR の年度は額の行がない） */
   no_figures?: true;
 }
@@ -436,6 +440,13 @@ export interface LocalGovIndex {
   sources: SourceDocument[];
 }
 
+/** 独立した基金ファイル（funds.json。決算ファイルがない段階でも基金タブを表示するための入れ物） */
+export interface LocalFundsFile {
+  schema_version: typeof LOCAL_GOV_SCHEMA_VERSION;
+  gov_id: string;
+  funds: LocalFunds;
+}
+
 /**
  * 三基金（財源調整分）の推移と見込み・財政の指標（fiscal-indicators.json）。
  * 設計: docs/local-gov/tasks/20261128_1646_基金と財政の指標のタブの設計.md 3章。金額は円
@@ -443,7 +454,10 @@ export interface LocalGovIndex {
 export interface LocalFiscalFile {
   schema_version: typeof LOCAL_GOV_SCHEMA_VERSION;
   gov_id: string;
-  reserve: {
+  /** 比べる相手の集団（省略時は 47都道府県）。政令市なら { label: '20政令市', count: 20 } */
+  peer_group?: { label: string; count: number };
+  /** 三基金の推移と見込み（財政改革プラン等の目標がある自治体だけ） */
+  reserve?: {
     /** 「財政調整基金等三基金（財源調整分）」 */
     label: string;
     /** 内訳の名前（history の parts の並び） */
